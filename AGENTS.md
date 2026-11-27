@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-Snowy Evening is a Godot game with a Cloudflare co-op backend and a download site. `project.godot` starts at `scenes/startup.tscn`. Gameplay scenes live in `scenes/`, GDScript and shaders in `scripts/`, and models, audio, and game data in `assets/`. The co-op Worker and Durable Object code lives in `server/src/`, with tests in `server/test/`. The download site lives in `site/`, with static files in `site/public/`.
+Snowy Evening is a Godot game with a Cloudflare co-op backend and a download site. `project.godot` starts at `scenes/startup.tscn`. Gameplay scenes live in `scenes/`, GDScript and shaders in `scripts/`, and models, audio, and game data in `assets/`. The co-op Worker and Durable Object code lives in `server/src/`, with tests in `server/test/`. The static download site lives in `site/` and is published to GitHub Pages.
 
 ## Build and Run
 
@@ -10,8 +10,9 @@ Use Godot 4.7.2 with the Mobile renderer. Run these commands from the project ro
 
 - `godot --path .` launches the game.
 - `godot --headless --path . --import` imports assets and generates Godot metadata.
-- `godot --headless --path . --export-release macOS 'build/macos/Snowy Evening.app'` exports the macOS release. Verify the bundle with `codesign --verify --deep --strict 'build/macos/Snowy Evening.app'`.
-- Run `npm ci` in `server/` or `site/` to install dependencies. In either directory, `npm run dev` starts the local Worker and `npm run typecheck` checks TypeScript.
+- After every change, run `sh tools/build.sh` before reporting the work complete. It rebuilds the macOS and Windows releases, verifies the macOS bundle signature, and refreshes both ZIP archives in `build/upload/`.
+- Run `npm ci` in `server/` to install dependencies. There, `npm run dev` starts the local Worker and `npm run typecheck` checks TypeScript.
+- `python3 -m http.server -d site` previews the download site. A push to `main` runs `.github/workflows/release.yml`: it builds both platforms, publishes the archives as a new GitHub release, and deploys `site/` to Pages with a generated `builds.json`.
 
 ## Coding Style
 
