@@ -37,7 +37,7 @@ func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
 	_track = track
 	_difficulty = difficulty
 	_speed = SPEEDS[difficulty] - slot * 0.08
-	_disc_speed = clampf(_speed, 4.35, SPRINT_SPEED)
+	_disc_speed = clampf(_speed, 4.35, RUN_SPEED)
 	_lane = LANES[slot]
 	_wait = START_DELAYS[difficulty] + slot * (0.08 if difficulty == Difficulty.HARD else 0.13)
 	_heading = track.spawn_heading
@@ -47,6 +47,7 @@ func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
 	_checkpoint = position
 	collision_layer = 0
 	_puppet = SausagePuppet.new(racer_name, racer_color)
+	_puppet.footfall.connect(track.footfall)
 	add_child(_puppet)
 	_pose(true)
 
@@ -76,7 +77,7 @@ func show_shoulder_windup(direction: Vector3) -> void:
 
 
 func wants_shoulder_check(delta: float, target_id: int) -> bool:
-	if _wait > 0.0 or horizontal_velocity.length_squared() < WALK_SPEED * WALK_SPEED:
+	if _wait > 0.0 or horizontal_velocity.length_squared() < JOG_SPEED * JOG_SPEED:
 		target_id = 0
 	if _shove_target != target_id:
 		_shove_target = target_id
@@ -118,7 +119,14 @@ func _navigate(delta: float, racers: Array[RaceRunner], look_for_shoulder: bool)
 		step(delta, _toward(Vector3.ZERO, _speed), false, _track)
 		return
 
-	var lane := _lane
+	var on_hazard_run := feet.x >= leg.oil_run.x and feet.x < leg.oil_run.y
+	var lane := 0.0 if on_hazard_run else _lane
+	for jet in leg.ketchup_jets:
+		var offset := feet.x - jet.nozzle.position.x
+		if offset >= -5.0 and offset <= RaceTrack.JET_RADIUS + 0.25:
+			lane = -signf(jet.nozzle.position.z) * 1.6
+			on_hazard_run = true
+			break
 	var jump := false
 	var on_jump_run := false
 	for run in leg.jump_runs:
@@ -136,7 +144,8 @@ func _navigate(delta: float, racers: Array[RaceRunner], look_for_shoulder: bool)
 		# К повороту смещаемся к середине площадки, чтобы не срезать над пропастью.
 		lane *= clampf((leg.length - feet.x) / 5.0, 0.0, 1.0)
 	var near_spinner := _track.near_spinner(global_position)
-	if look_for_shoulder and can_shoulder_check() and not on_jump_run and not near_spinner and feet.x < leg.length - 3.0:
+	var can_seek_rival := not on_jump_run and not on_hazard_run and not near_spinner
+	if look_for_shoulder and can_seek_rival and can_shoulder_check() and feet.x < leg.length - 3.0:
 		lane = _shoulder_lane(racers, leg, feet, lane)
 	var heading := Vector3(1.0, 0.0, clampf(lane - feet.z, -0.9, 0.9)).normalized()
 	var desired := leg.frame.global_basis * heading * _speed

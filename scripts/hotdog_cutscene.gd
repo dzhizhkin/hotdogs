@@ -11,6 +11,9 @@ signal finished
 ## Включает управление сосиской до кат-сцены
 @export var playable := false
 
+## Цветовое оформление сцены.
+@export_enum("Тёплый пикник", "Яркий мультфильм", "Пастельная кухня") var visual_style := 1
+
 # Тайминги фаз, секунды
 const RUN_END := 2.6
 const CROUCH_END := 2.9
@@ -65,7 +68,7 @@ const SFX := {
 # Глубже этой высоты сосиска точно летит в пропасть — свистим
 const FALL_WHISTLE_Y := -2.0
 
-const OUTLINE_COLOR := Color(0.16, 0.07, 0.05)
+const OUTLINE := preload("res://scripts/toon_outline.tres")
 const SAUSAGE_COLOR := Color(0.86, 0.34, 0.22)
 const BUN_COLOR := Color(0.94, 0.68, 0.36)
 const MAYO_COLOR := Color(1.0, 0.98, 0.93)
@@ -74,8 +77,8 @@ const GROUND_SHADER := """
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform vec3 color_a : source_color = vec3(0.85, 0.2, 0.18);
-uniform vec3 color_b : source_color = vec3(0.97, 0.94, 0.88);
+uniform vec3 color_a : source_color = vec3(0.76, 0.25, 0.20);
+uniform vec3 color_b : source_color = vec3(1.0, 0.91, 0.78);
 uniform float cell = 0.6;
 uniform float fade_from = 12.0;
 uniform float fade_to = 40.0;
@@ -87,8 +90,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 c = floor(world_pos.xz / cell);
-	vec3 col = mix(color_a, color_b, mod(c.x + c.y, 2.0));
+	vec2 uv = (world_pos.xz + world_pos.y) / cell;
+	vec2 stripe = smoothstep(vec2(-0.014), vec2(0.014), cos(uv * 3.14159));
+	vec3 col = mix(color_b, color_a, (stripe.x + stripe.y) * 0.5);
+	vec2 stitch = smoothstep(vec2(0.92), vec2(0.99), cos((uv + 0.14) * 6.28318));
+	col = mix(col, color_b, 0.36 * max(stitch.x, stitch.y));
 	// Вдали клетка сливается в средний цвет, чтобы не было муара
 	float fade = smoothstep(fade_from, fade_to, length(VERTEX));
 	ALBEDO = mix(col, (color_a + color_b) * 0.5, fade);
@@ -127,6 +133,7 @@ var _land_squash := 0.0
 var _safe_spots: Array[Vector3] = []
 var _safe_timer := 0.0
 var _body: RaceRunner
+var _balloons: Array[MeshInstance3D] = []
 var _track: RaceTrack
 var _bots: Array[RaceBot] = []
 var _racers: Array[RaceRunner] = []
@@ -324,7 +331,6 @@ func _setup_input() -> void:
 		"move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
-		"sprint": [KEY_SHIFT],
 		"jump": [KEY_SPACE],
 		"shoulder_check": [KEY_E],
 	}
@@ -364,8 +370,7 @@ func _update_play(delta: float) -> void:
 	# Движение относительно камеры
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish := Basis(Vector3.UP, _cam_yaw) * Vector3(input.x, 0.0, input.y)
-	var speed := RaceRunner.SPRINT_SPEED if Input.is_action_pressed("sprint") else RaceRunner.WALK_SPEED
-	_body.step(delta, wish * speed, Input.is_action_just_pressed("jump"), _track)
+	_body.step(delta, wish * RaceRunner.RUN_SPEED, Input.is_action_just_pressed("jump"), _track)
 	if _body.jumped:
 		_play_sfx("jump", 0.08)
 	if _body.bumped:
@@ -376,6 +381,7 @@ func _update_play(delta: float) -> void:
 		_land_squash = 1.0
 		# Сход с края на ступеньку ниже — не приземление, шлёпаем только после полёта
 		if _body.fall_speed > 4.0:
+			_track.footfall(_body.global_position, _heading, 0.0, true)
 			_play_sfx("land", 0.1)
 	_land_squash = move_toward(_land_squash, 0.0, delta * 6.0)
 
@@ -386,7 +392,7 @@ func _update_play(delta: float) -> void:
 	if _body.global_position.y < RaceTrack.FALL_Y:
 		_respawn()
 
-	_animate_player(delta, on_floor)
+	_animate_player(delta, on_floor, was_on_floor)
 	_follow_camera(delta)
 	if _ui.fade.visible:
 		_set_fade(1.0 - smoothstep(0.0, 0.5, _play_time))
@@ -452,18 +458,30 @@ func _update_solo(delta: float) -> void:
 			_cam_from_pos = _jump_from + Vector3(-3.5, 2.1, 4.2)
 
 
-func _animate_player(delta: float, on_floor: bool) -> void:
+func _animate_player(delta: float, on_floor: bool, can_step := false) -> void:
 	var flat_velocity := _body.horizontal_velocity
 	if flat_velocity.length() > 0.1:
 		_heading = lerp_angle(_heading, atan2(flat_velocity.x, flat_velocity.z), 1.0 - exp(-12.0 * delta))
 	var pace := _body.pace
-	var amount := minf(pace, 1.0) if on_floor else 0.0
+	var amount := minf(pace, 1.0) if on_floor and not _body.slipping else 0.0
+	var previous_step := floori(_run_phase / PI)
 	_run_phase += delta * STEP_RATE * minf(pace, 1.3)
+
+	var stride := floori(_run_phase / PI)
+	if can_step and on_floor and pace > 0.15 and stride != previous_step:
+		_track.footfall(_body.global_position, _heading, -1.0 if stride % 2 == 0 else 1.0, false)
 
 	var bob := absf(sin(_run_phase)) * 0.16 * amount
 	_sausage.position = _body.global_position + Vector3.UP * (STAND_Y + bob)
 	_sausage.quaternion = _run_rotation(_heading, minf(pace, 1.0))
-	if on_floor:
+	if on_floor and _body.slipping:
+		_sausage.quaternion = _run_rotation(_heading, -1.6)
+		_set_squash(0.92)
+		_legs[0].rotation.x = -0.25
+		_legs[1].rotation.x = 0.4
+		for arm in _arms:
+			arm.rotation.x = -1.1
+	elif on_floor:
 		# В движении пружинит от шагов, на месте — «дышит», после приземления сплющивается
 		_set_squash(1.0 + 0.06 * cos(_run_phase * 2.0) * amount
 			+ 0.02 * sin(_play_time * 3.0) * (1.0 - amount) - 0.2 * _land_squash)
@@ -485,9 +503,9 @@ func _animate_player(delta: float, on_floor: bool) -> void:
 
 
 func _remember_safe_spot(delta: float) -> void:
-	# Движущиеся огурцы не годятся: к моменту возрождения их там уже нет
+	# Не возрождаемся на скользком полу или на движущихся лаймах.
 	var floor_hit := _body.get_last_slide_collision()
-	if not _body.is_on_floor() or floor_hit == null or floor_hit.get_collider() is AnimatableBody3D:
+	if not _body.is_on_floor() or _body.slipping or floor_hit == null or floor_hit.get_collider() is AnimatableBody3D:
 		return
 	_safe_timer -= delta
 	if _safe_timer > 0.0:
@@ -723,6 +741,7 @@ func _on_player_state(peer_id: int, state: Array) -> void:
 		return
 	if not _puppets.has(peer_id):
 		var puppet := SausagePuppet.new(Net.nick_of(peer_id))
+		puppet.footfall.connect(_on_remote_footfall)
 		add_child(puppet)
 		_puppets[peer_id] = puppet
 	(_puppets[peer_id] as SausagePuppet).apply_state(state)
@@ -733,6 +752,11 @@ func _on_player_state(peer_id: int, state: Array) -> void:
 		_remote_shoulder_racers[peer_id] = RaceShoulderChecks.Racer.new(state[0], state[1])
 	else:
 		_remote_shoulder_racers.erase(peer_id)
+
+
+func _on_remote_footfall(feet: Vector3, heading: float, side: float, landing: bool) -> void:
+	if _playing:
+		_track.footfall(feet, heading, side, landing)
 
 
 func _on_player_left(peer_id: int) -> void:
@@ -1017,7 +1041,7 @@ func _build_mayo_blobs() -> void:
 
 	_mayo_blobs = MultiMesh.new()
 	_mayo_blobs.transform_format = MultiMesh.TRANSFORM_3D
-	_mayo_blobs.mesh = _sphere(0.055, 16, 8)
+	_mayo_blobs.mesh = _sphere(0.055, 12, 6)
 	_mayo_blobs.instance_count = _mayo_progress.size()
 	_mayo_blobs.visible_instance_count = 0
 	# Все капли с запасом помещаются в локальные границы сосиски.
@@ -1147,10 +1171,20 @@ func _set_fade(alpha: float) -> void:
 
 func _build_environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.36, 0.6, 0.92)
-	sky_mat.sky_horizon_color = Color(0.86, 0.9, 0.95)
-	sky_mat.ground_horizon_color = Color(0.86, 0.9, 0.95)
-	sky_mat.ground_bottom_color = Color(0.5, 0.45, 0.4)
+	sky_mat.sky_top_color = Color(0.32, 0.56, 0.78)
+	sky_mat.sky_horizon_color = Color(0.96, 0.82, 0.69)
+	sky_mat.ground_horizon_color = Color(0.96, 0.82, 0.69)
+	sky_mat.ground_bottom_color = Color(0.48, 0.37, 0.32)
+	if visual_style == 1:
+		sky_mat.sky_top_color = Color("428ee3")
+		sky_mat.sky_horizon_color = Color("b5e8f6")
+		sky_mat.ground_horizon_color = Color("b5e8f6")
+		sky_mat.ground_bottom_color = Color("a9d9eb")
+	elif visual_style == 2:
+		sky_mat.sky_top_color = Color("a4c5cc")
+		sky_mat.sky_horizon_color = Color("f4e6df")
+		sky_mat.ground_horizon_color = Color("f4e6df")
+		sky_mat.ground_bottom_color = Color("afa49e")
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 
@@ -1160,6 +1194,15 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Дальние части трассы растворяются в небе, сохраняя видимость ближайших препятствий.
+	env.fog_enabled = true
+	env.fog_light_color = Color("b8e5f3")
+	env.fog_light_energy = 1.0
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 32.0
+	env.fog_depth_end = 135.0
+	env.fog_depth_curve = 1.4
+	env.fog_sky_affect = 0.14
 
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
@@ -1167,7 +1210,11 @@ func _build_environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.light_color = Color(1.0, 0.95, 0.85)
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	if visual_style == 1:
+		sun.light_color = Color("fff3d8")
+	elif visual_style == 2:
+		sun.light_color = Color("fff3ee")
 	sun.light_energy = 1.2
 	# Настоящие тени в Mobile рябят на скатерти, вместо них мультяшные пятна
 	sun.shadow_enabled = false
@@ -1179,13 +1226,100 @@ func _build_environment() -> void:
 	_camera.current = true
 
 
+func _build_clouds() -> void:
+	var cloud_mesh := SphereMesh.new()
+	cloud_mesh.radius = 1.0
+	cloud_mesh.height = 2.0
+	cloud_mesh.radial_segments = 12
+	cloud_mesh.rings = 6
+	var groups: Dictionary[Vector2i, Array] = {}
+	var random := RandomNumberGenerator.new()
+	random.seed = 3842
+	for cluster in 36:
+		var side := -1.0 if cluster % 2 == 0 else 1.0
+		var center := Vector3(random.randf_range(-260.0, 45.0), random.randf_range(-22.0, -9.0), side * random.randf_range(24.0, 82.0))
+		var cell := Vector2i(floori(center.x / 64.0), int(side))
+		if not groups.has(cell):
+			groups[cell] = []
+		for puff in 5:
+			var offset := Vector3(random.randf_range(-6.0, 6.0), random.randf_range(-1.2, 1.2), random.randf_range(-3.0, 3.0))
+			var radius := random.randf_range(2.8, 5.8)
+			var size := Vector3(radius * 1.5, radius * 0.64, radius)
+			groups[cell].append(Transform3D(Basis.from_scale(size), center + offset))
+	var cloud_mat := StandardMaterial3D.new()
+	cloud_mat.albedo_color = Color("eefaff")
+	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Отдельные группы позволяют движку отбросить облака вне поля зрения камеры.
+	for transforms: Array in groups.values():
+		var clouds := MultiMesh.new()
+		clouds.transform_format = MultiMesh.TRANSFORM_3D
+		clouds.mesh = cloud_mesh
+		clouds.instance_count = transforms.size()
+		for i in transforms.size():
+			clouds.set_instance_transform(i, transforms[i])
+		var cloud_node := MultiMeshInstance3D.new()
+		cloud_node.multimesh = clouds
+		cloud_node.material_override = cloud_mat
+		cloud_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(cloud_node)
+
+	# Shared striped balloon envelope, narrowed at the mouth.
+	var balloon := SurfaceTool.new()
+	balloon.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var profile := [Vector2(0.46, -2.7), Vector2(0.92, -2.0), Vector2(1.9, -0.65), Vector2(2.25, 0.55), Vector2(2.04, 1.6), Vector2(1.32, 2.4), Vector2(0.0, 2.72)]
+	for panel in 16:
+		var angle := TAU * panel / 16.0
+		var next := TAU * (panel + 1) / 16.0
+		for j in profile.size() - 1:
+			var lo: Vector2 = profile[j]
+			var hi: Vector2 = profile[j + 1]
+			for corner in [Vector2(angle, 0), Vector2(next, 0), Vector2(next, 1), Vector2(angle, 0), Vector2(next, 1), Vector2(angle, 1)]:
+				var ring := lo.lerp(hi, corner.y)
+				balloon.set_uv(Vector2(float(panel % 2), 0.0))
+				balloon.add_vertex(Vector3(cos(corner.x) * ring.x, ring.y, sin(corner.x) * ring.x))
+	balloon.generate_normals()
+	var envelope := balloon.commit()
+	var basket := BoxMesh.new()
+	basket.size = Vector3(0.91, 0.63, 0.91)
+	var wicker := _toon(Color("bb8050"), false)
+	var cord := CylinderMesh.new()
+	cord.top_radius = 0.037
+	cord.bottom_radius = 0.037
+	cord.height = 0.9
+	cord.radial_segments = 6
+	cord.rings = 0
+	for i in 8:
+		var pigment: Color = [Color("ed675c"), Color("42afb1"), Color("e9ac46")][i % 3]
+		var striped := ShaderMaterial.new()
+		striped.shader = preload("res://scripts/balloon_stripes.gdshader")
+		striped.set_shader_parameter("paint", pigment)
+		var balloon_node := _mesh(self, envelope, striped, _balloon_position(i))
+		_balloons.append(balloon_node)
+		_mesh(balloon_node, basket, wicker, Vector3.DOWN * 3.72)
+		for x in [-0.31, 0.31]:
+			for z in [-0.31, 0.31]:
+				_mesh(balloon_node, cord, wicker, Vector3(x, -3.05, z))
+
+
+func _balloon_position(index: int) -> Vector3:
+	var side := -1.0 if index % 2 == 0 else 1.0
+	return Vector3(-240 + index * 39, -4.5 + (index % 3) * 2.4, side * (29 + index % 3 * 9))
+
+
 func _build_table() -> void:
 	var shader := Shader.new()
 	shader.code = GROUND_SHADER
 	var cloth_mat := ShaderMaterial.new()
 	cloth_mat.shader = shader
+	if visual_style == 1:
+		cloth_mat.set_shader_parameter("color_a", Color("e13e35"))
+		cloth_mat.set_shader_parameter("color_b", Color("fff7d6"))
+	elif visual_style == 2:
+		cloth_mat.set_shader_parameter("color_a", Color("dba8a0"))
+		cloth_mat.set_shader_parameter("color_b", Color("fff1e5"))
 	# Стол со скатертью: финиш трассы, верх на y = 0
 	var table := StaticBody3D.new()
+	table.set_meta(&"step_surface", FootstepEffects.Surface.CLOTH)
 	table.position = Vector3(0.0, -0.5, 0.0)
 	add_child(table)
 	var table_size := Vector3(-RaceTrack.TABLE_EDGE * 2.0, 1.0, -RaceTrack.TABLE_EDGE * 2.0)
@@ -1198,17 +1332,8 @@ func _build_table() -> void:
 	table_mesh.size = table_size
 	_mesh(table, table_mesh, cloth_mat)
 
-	# Далеко внизу — кафельный пол кухни, туда и падают
-	var tiles_mat := ShaderMaterial.new()
-	tiles_mat.shader = shader
-	tiles_mat.set_shader_parameter("color_a", Color(0.55, 0.72, 0.85))
-	tiles_mat.set_shader_parameter("color_b", Color(0.92, 0.95, 0.97))
-	tiles_mat.set_shader_parameter("cell", 4.0)
-	tiles_mat.set_shader_parameter("fade_from", 80.0)
-	tiles_mat.set_shader_parameter("fade_to", 250.0)
-	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(800.0, 800.0)
-	_mesh(self, floor_mesh, tiles_mat, Vector3(0.0, -40.0, 0.0))
+	# Мягкие облака под трассой: группы инстансов без коллизий и теней.
+	_build_clouds()
 
 	var plate := CylinderMesh.new()
 	plate.top_radius = 1.4
@@ -1217,6 +1342,13 @@ func _build_table() -> void:
 	plate.rings = 0
 	var plate_node := _mesh(self, plate, _toon(Color(0.98, 0.98, 1.0)), Vector3(0.0, 0.03, 0.0))
 	plate_node.scale = Vector3(1.0, 1.0, 0.6)
+
+	var rim := TorusMesh.new()
+	rim.inner_radius = 1.24
+	rim.outer_radius = 1.28
+	rim.rings = 64
+	rim.ring_segments = 8
+	_mesh(plate_node, rim, _toon(Color("4caaa8"), false), Vector3.UP * 0.03)
 
 	_shadow_mesh = CylinderMesh.new()
 	_shadow_mesh.top_radius = 1.0
@@ -1240,6 +1372,13 @@ func _build_track(layout_seed: int, elapsed: float) -> void:
 		_track.queue_free()
 	_track = RaceTrack.new(layout_seed, elapsed)
 	add_child(_track)
+	for i in _balloons.size():
+		var balloon := _balloons[i]
+		balloon.position = _balloon_position(i)
+		var side := signf(balloon.position.z)
+		# Оставляем место для широкой стартовой площадки, купола и запаса по краям.
+		while _track.distance_to_route(balloon.global_position) < 13.0:
+			balloon.position.z += side * 6.0
 
 
 func _build_bun() -> void:
@@ -1257,6 +1396,27 @@ func _build_bun() -> void:
 	for side in [-1.0, 1.0]:
 		var node := _mesh(_bun, half, mat, Vector3(0.0, 0.3, 0.25 * side))
 		node.rotation.z = PI * 0.5
+
+	var sesame := MultiMesh.new()
+	sesame.transform_format = MultiMesh.TRANSFORM_3D
+	sesame.mesh = _sphere(1.0, 10, 5)
+	sesame.instance_count = 24
+	var seed_index := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 397
+	for side in [-1, 1]:
+		for i in 12:
+			var x := -0.56 + i * 0.101 + rng.randf_range(-0.024, 0.024)
+			var angle := rng.randf_range(-0.8, 0.8)
+			var pos := Vector3(x, 0.3 + 0.258 * cos(angle), 0.25 * side + 0.258 * sin(angle))
+			var rotation := Basis.from_euler(Vector3(angle, rng.randf_range(-0.9, 0.9), 0.0))
+			var size := Basis.from_scale(Vector3(0.041, 0.012, 0.019))
+			sesame.set_instance_transform(seed_index, Transform3D(rotation * size, pos))
+			seed_index += 1
+	var seeds := MultiMeshInstance3D.new()
+	seeds.multimesh = sesame
+	seeds.material_override = _toon(Color("ffeac0"), false)
+	_bun.add_child(seeds)
 
 	var bottom := CapsuleMesh.new()
 	bottom.radius = 0.3
@@ -1279,6 +1439,7 @@ func _build_sausage() -> void:
 	body.rings = 12
 	_sausage_skin = _toon(SAUSAGE_COLOR)
 	_mesh(_sausage, body, _sausage_skin)
+	SausagePuppet.add_grill_marks(_sausage)
 
 	var white := _toon(Color.WHITE, false)
 	var black := _toon(Color(0.05, 0.03, 0.03), false)
@@ -1427,13 +1588,7 @@ func _toon(color: Color, outline := true) -> StandardMaterial3D:
 	mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	mat.roughness = 0.55
 	if outline:
-		var line := StandardMaterial3D.new()
-		line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		line.albedo_color = OUTLINE_COLOR
-		line.cull_mode = BaseMaterial3D.CULL_FRONT
-		line.grow = true
-		line.grow_amount = 0.018
-		mat.next_pass = line
+		mat.next_pass = OUTLINE
 	return mat
 
 

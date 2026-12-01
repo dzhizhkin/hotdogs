@@ -4,11 +4,13 @@ extends Node3D
 ## Сосиска соперника с именем над головой.
 ## Положение приходит по сети ~20 раз в секунду, между пакетами сглаживаем.
 
+signal footfall(feet_position: Vector3, heading: float, side: float, landing: bool)
+
 const STAND_Y := 1.17
 const SAUSAGE_RADIUS := 0.22
 const SAUSAGE_LENGTH := 1.8
 const STEP_RATE := 16.0
-const OUTLINE_COLOR := Color(0.16, 0.07, 0.05)
+const OUTLINE := preload("res://scripts/toon_outline.tres")
 const SAUSAGE_COLOR := Color(0.86, 0.34, 0.22)
 
 ## Точка под ногами по последнему пакету
@@ -18,6 +20,8 @@ var _heading := 0.0
 var _pace := 0.0
 var _on_floor := true
 var _phase := 0.0
+var _contact_pending := false
+var _landing_pending := false
 var _has_state := false
 var _shove_pose_left := 0.0
 var _shove_direction := Vector3.ZERO
@@ -65,6 +69,7 @@ static func animate_shove(model: Node3D, arms: Array[Node3D], direction: Vector3
 func apply_state(state: Array) -> void:
 	if state.size() < 4:
 		return
+	_landing_pending = _landing_pending or (_has_state and not _on_floor and state[3] and feet.distance_squared_to(state[0]) < 4.0)
 	feet = state[0]
 	_heading = state[1]
 	_pace = state[2]
@@ -83,7 +88,11 @@ func _process(delta: float) -> void:
 	# Возрождение — прыжок через полкарты, его не сглаживаем
 	position = feet if position.distance_to(feet) > 4.0 else position.lerp(feet, k)
 	var amount := minf(_pace, 1.0) if _on_floor else 0.0
+	var previous_step := floori(_phase / PI)
 	_phase += delta * STEP_RATE * minf(_pace, 1.3)
+
+	if _on_floor and _pace > 0.15 and previous_step != floori(_phase / PI):
+		_contact_pending = true
 
 	_model.position = Vector3.UP * (STAND_Y + absf(sin(_phase)) * 0.16 * amount)
 	var target := Quaternion(Vector3.UP, _heading) * Quaternion(Vector3.RIGHT, 0.15 * minf(_pace, 1.0))
@@ -104,6 +113,37 @@ func _process(delta: float) -> void:
 	animate_shove(_model, _arms, _shove_direction, _shove_pose_left)
 
 
+func _physics_process(_delta: float) -> void:
+	if _on_floor and (_contact_pending or _landing_pending):
+		var side := 0.0 if _landing_pending else (-1.0 if floori(_phase / PI) % 2 == 0 else 1.0)
+		footfall.emit(global_position, _heading, side, _landing_pending)
+	_contact_pending = false
+	_landing_pending = false
+
+
+static func add_grill_marks(model: Node3D) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for mark in 3:
+		for step in 14:
+			for corner: Vector2 in [Vector2(0, -1), Vector2(1, -1), Vector2(1, 1), Vector2(0, -1), Vector2(1, 1), Vector2(0, 1)]:
+				var t := (step + corner.x) / 14.0
+				var angle := lerpf(-1.05, 1.05, t) + 0.11 * sin(mark * 2.4)
+				var width := 0.028 * sin(PI * t)
+				var y := 0.33 - 0.24 * mark + 0.12 * t + corner.y * width
+				var radial := Vector3(sin(angle), 0.0, -cos(angle))
+				surface.set_normal(radial)
+				surface.add_vertex(radial * (SAUSAGE_RADIUS + 0.003) + Vector3.UP * y)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("b44e35")
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.94
+	var markings := MeshInstance3D.new()
+	markings.mesh = surface.commit()
+	markings.material_override = mat
+	model.add_child(markings)
+
+
 func _build(color: Color) -> void:
 	_model = Node3D.new()
 	add_child(_model)
@@ -114,6 +154,7 @@ func _build(color: Color) -> void:
 	body.radial_segments = 24
 	body.rings = 8
 	_mesh(_model, body, _toon(color))
+	add_grill_marks(_model)
 
 	var white := _toon(Color.WHITE, false)
 	var black := _toon(Color(0.05, 0.03, 0.03), false)
@@ -175,13 +216,7 @@ func _toon(color: Color, outline := true) -> StandardMaterial3D:
 	mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	mat.roughness = 0.55
 	if outline:
-		var line := StandardMaterial3D.new()
-		line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		line.albedo_color = OUTLINE_COLOR
-		line.cull_mode = BaseMaterial3D.CULL_FRONT
-		line.grow = true
-		line.grow_amount = 0.018
-		mat.next_pass = line
+		mat.next_pass = OUTLINE
 	return mat
 
 

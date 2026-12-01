@@ -18,6 +18,19 @@ class Spinner:
 	func angle_at(time: float) -> float:
 		return phase + time * speed
 
+class KetchupJet:
+	var nozzle: Node3D
+	var stream: Node3D
+	var warning: StandardMaterial3D
+	var phase: float
+
+	func cycle_at(time: float) -> float:
+		return fposmod(time + phase, JET_PERIOD)
+
+	func height_at(cycle: float) -> float:
+		var elapsed := cycle - JET_WARNING_TIME
+		return JET_HEIGHT * smoothstep(0.0, 0.14, elapsed) * (1.0 - smoothstep(0.50, 0.78, elapsed))
+
 class DiscCrossing:
 	var takeoff_x: float
 	var landing_x: float
@@ -36,6 +49,8 @@ class Leg:
 	var length: float
 	var start_distance: float
 	var top: float
+	var oil_run := Vector2.ZERO
+	var ketchup_jets: Array[KetchupJet] = []
 	var jump_runs: Array[JumpRun] = []
 	var crossings: Array[DiscCrossing] = []
 	var checkpoints := PackedVector3Array()
@@ -45,7 +60,10 @@ const THICKNESS := 0.6
 const FALL_Y := -8.0
 const TABLE_EDGE := -8.0
 const SPAWN_X := 4.0
-const TURN_RADIUS := 5.1
+const TURN_APPROACH := 5.1
+# Хорда шириной с дорожку. На самом крутом повороте обе хорды ещё разделены дугой.
+const JOIN_DISTANCE := WIDTH * 0.5
+const TURN_RADIUS := sqrt(JOIN_DISTANCE ** 2 + (WIDTH * 0.5) ** 2)
 
 # Вращающаяся палка на пицце
 const PIZZA_RADIUS := 5.5
@@ -54,10 +72,19 @@ const SPINNER_RADIUS := 0.35
 const SPINNER_HEIGHT := 0.6
 const SPINNER_PUSH := 7.0
 
-# Огурцы, которые ездят поперёк трассы
+# Лаймы, которые ездят поперёк трассы
 const DISC_RADIUS := 2.0
 
-const OUTLINE_COLOR := Color(0.16, 0.07, 0.05)
+const OIL_RADII := Vector2(1.65, 1.83)
+const JET_RADIUS := 1.5
+const JET_PERIOD := 3.1
+const JET_WARNING_TIME := 0.75
+const JET_HEIGHT := 3.0
+const JET_IDLE := Color("#a13b2c")
+const JET_WARNING := Color("#ffcf43")
+const JET_ACTIVE := Color("#ff5634")
+
+const OUTLINE := preload("res://scripts/toon_outline.tres")
 
 var layout_seed := 0
 var spawn_point := Vector3.ZERO
@@ -66,7 +93,13 @@ var time := 0.0
 var legs: Array[Leg] = []
 
 var _spinners: Array[Spinner] = []
+var _oil_spills: Array[MeshInstance3D] = []
+var _jets: Array[KetchupJet] = []
 var _rng := RandomNumberGenerator.new()
+var _surface_types: Dictionary[Material, FootstepEffects.Surface] = {}
+var _footsteps := FootstepEffects.new()
+var _foot_ray := PhysicsRayQueryParameters3D.new()
+var _edge_strips: Array[Transform3D] = []
 
 
 func _init(seed_value: int, elapsed: float) -> void:
@@ -78,12 +111,31 @@ func _init(seed_value: int, elapsed: float) -> void:
 
 
 func _ready() -> void:
+	add_child(_footsteps)
 	spawn_point = legs[0].frame.to_global(Vector3(SPAWN_X, 0.0, 0.0))
 
 
 func _physics_process(delta: float) -> void:
 	time += delta
 	_move_parts()
+
+
+# Resolve the surface under the planted shoe, including thin oil overlays.
+func footfall(feet: Vector3, heading: float, side: float, landing: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.global_position.distance_squared_to(feet) > 32.0 * 32.0:
+		return
+	var facing := Basis(Vector3.UP, heading)
+	var shoe := feet + facing.x * side * 0.11
+	_foot_ray.from = shoe + Vector3.UP * 0.16
+	_foot_ray.to = shoe - Vector3.UP * 0.25
+	var hit := get_world_3d().direct_space_state.intersect_ray(_foot_ray)
+	if hit.is_empty() or not hit.collider.has_meta(&"step_surface"):
+		return
+	var surface: FootstepEffects.Surface = hit.collider.get_meta(&"step_surface")
+	if surface == FootstepEffects.Surface.WOOD and oil_drift_at(hit.position) != Vector3.ZERO:
+		surface = FootstepEffects.Surface.OIL
+	_footsteps.burst(surface, hit.position, facing.z, landing)
 
 
 func progress_at(feet: Vector3) -> float:
@@ -94,6 +146,13 @@ func progress_at(feet: Vector3) -> float:
 
 func side_at(feet: Vector3) -> Vector3:
 	return _nearest_leg(feet).frame.global_basis.z
+
+
+# Horizontal clearance from the complete route, including turn centers and endpoints.
+func distance_to_route(point: Vector3) -> float:
+	var leg := _nearest_leg(point)
+	var local := leg.frame.to_local(point)
+	return Vector2(local.x - clampf(local.x, 0.0, _leg_limit(leg)), local.z).length()
 
 
 func _nearest_leg(feet: Vector3) -> Leg:
@@ -147,9 +206,43 @@ func spinner_push(feet: Vector3, ahead := 0.0) -> Vector3:
 	return Vector3.ZERO
 
 
+func oil_drift_at(feet: Vector3) -> Vector3:
+	for puddle in _oil_spills:
+		var frame := puddle.get_parent_node_3d()
+		var offset := frame.to_local(feet) - puddle.position
+		if absf(offset.y) <= 0.12 and (Vector2(offset.x, offset.z) / OIL_RADII).length_squared() < 1.0:
+			return frame.global_basis.z * signf(puddle.position.z)
+	return Vector3.ZERO
+
+
+func ketchup_push(feet: Vector3) -> Vector3:
+	for jet in _jets:
+		var offset := feet - jet.nozzle.global_position
+		if offset.y < -0.18 or Vector2(offset.x, offset.z).length_squared() > JET_RADIUS * JET_RADIUS:
+			continue
+		var height := jet.height_at(jet.cycle_at(time))
+		if height > 0.28 and offset.y <= height:
+			var radial := Vector3(offset.x, 0.0, offset.z)
+			# Directly above the nozzle the jet lifts straight up.
+			var lateral := radial / maxf(radial.length(), 0.3)
+			return lateral * 8.0 + Vector3.UP * 8.4
+	return Vector3.ZERO
+
+
 func _move_parts() -> void:
 	for spinner in _spinners:
 		spinner.arm.rotation.y = spinner.angle_at(time)
+	for jet in _jets:
+		var cycle := jet.cycle_at(time)
+		var height := jet.height_at(cycle)
+		jet.stream.visible = height > 0.02
+		jet.stream.scale.y = maxf(height, 0.02)
+		if jet.stream.visible:
+			jet.warning.albedo_color = JET_ACTIVE
+		elif cycle < JET_WARNING_TIME:
+			jet.warning.albedo_color = JET_IDLE.lerp(JET_WARNING, 0.55 + 0.45 * sin(cycle * TAU * 5.0))
+		else:
+			jet.warning.albedo_color = JET_IDLE
 	for leg in legs:
 		for crossing in leg.crossings:
 			for index in crossing.bodies.size():
@@ -159,12 +252,16 @@ func _move_parts() -> void:
 # --- Построение ---
 
 func _build() -> void:
-	var wood := _toon(Color(0.74, 0.52, 0.32))
-	var cheese := _toon(Color(1.0, 0.8, 0.25))
-	var bread := _toon(Color(0.93, 0.7, 0.4))
-	var toast := _toon(Color(0.74, 0.38, 0.2))
+	var edge_material := _toon(Color("f7d797"), false)
+	var wood := _ingredient(Color("e8b877"), Color("aa7248"), 0)
+	var cheese := _ingredient(Color("ffc953"), Color("df8b2c"), 1)
+	var bread := _ingredient(Color("edb273"), Color("af713f"), 2)
+	var toast := _ingredient(Color("c78149"), Color("8e512f"), 2)
 	var pizza := _toon(Color(0.96, 0.62, 0.26))
-	var cucumber := _toon(Color(0.45, 0.76, 0.32))
+	var lime := _ingredient(Color("a6d95c"), Color("488936"), 3)
+	_surface_types = {wood: FootstepEffects.Surface.WOOD, cheese: FootstepEffects.Surface.CHEESE,
+		bread: FootstepEffects.Surface.BREAD, toast: FootstepEffects.Surface.TOAST,
+		lime: FootstepEffects.Surface.LIME, pizza: FootstepEffects.Surface.PIZZA}
 
 	var order: Array[Obstacle] = [
 		Obstacle.STAIRS, Obstacle.STAGGERED, Obstacle.SPINNER, Obstacle.SPINNER, Obstacle.DISCS, Obstacle.DISCS,
@@ -198,11 +295,17 @@ func _build() -> void:
 		var x := 0.0
 		if i == 0:
 			x = _slab(leg, x, 12.0, 12.0, 0.0, wood)
+			_build_start_line(leg.frame)
 		else:
 			# До первой ступеньки остаётся место, чтобы закончить поворот.
 			var previous_top: float = levels[i - 1]
-			x = _slab(leg, x, TURN_RADIUS, WIDTH, previous_top, wood)
+			x = _slab(leg, JOIN_DISTANCE, TURN_APPROACH - JOIN_DISTANCE, WIDTH, previous_top, wood)
 			x = _build_level_steps(leg, x, previous_top, leg.top, cheese, bread)
+
+		if i == 0 or i == 2:
+			leg.checkpoints.append(Vector3(x + 1.2, leg.top, 0.0))
+			x = _slab(leg, x, 4.8, WIDTH, leg.top, wood)
+			x = _build_oil(leg, x, wood, side) if i == 0 else _build_ketchup_jets(leg, x, wood, side)
 
 		for section in (1 if i == short_leg else 2):
 			leg.checkpoints.append(Vector3(x + 1.2, leg.top, 0.0))
@@ -215,7 +318,7 @@ func _build() -> void:
 				Obstacle.SPINNER:
 					x = _build_pizza(leg, x, pizza, bread)
 				Obstacle.DISCS:
-					x = _build_crossing(leg, x, cucumber)
+					x = _build_crossing(leg, x, lime)
 			obstacle_index += 1
 
 		leg.checkpoints.append(Vector3(x + 1.4, leg.top, 0.0))
@@ -223,8 +326,14 @@ func _build() -> void:
 			leg.length = _slab(leg, x, _rng.randf_range(8.0, 10.0), WIDTH, leg.top, bread)
 			_build_finish_arch(leg, leg.length, bread)
 		else:
-			leg.length = _slab(leg, x, 5.2, WIDTH, leg.top, wood)
+			leg.length = _slab(leg, x, 5.2 - JOIN_DISTANCE, WIDTH, leg.top, wood) + JOIN_DISTANCE
 			_build_turn(leg, angles[i + 1], bread)
+
+		# Полосы всех неподвижных платформ участка рисуются одним вызовом.
+		var edges := _create_batch(leg.frame, BoxMesh.new(), edge_material, _edge_strips.size())
+		for index in _edge_strips.size():
+			edges.set_instance_transform(index, _edge_strips[index])
+		_edge_strips.clear()
 
 		distance += leg.length
 		junction += leg.frame.basis * Vector3(leg.length, 0.0, 0.0)
@@ -233,9 +342,67 @@ func _build() -> void:
 	position = Vector3(TABLE_EDGE, 0.0, 0.0) - junction
 
 
+func _ingredient(base: Color, accent: Color, kind: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/picnic_surface.gdshader")
+	mat.set_shader_parameter("base", base)
+	mat.set_shader_parameter("accent", accent)
+	mat.set_shader_parameter("ingredient", kind)
+	mat.next_pass = OUTLINE
+	return mat
+
+
+func _build_start_line(parent: Node3D) -> void:
+	var cream := _toon(Color("fff3cb"), false)
+	var red := _toon(Color("cf483e"), false)
+	var tiles := BoxMesh.new()
+	tiles.size = Vector3(0.38, 0.014, 0.38)
+	for color in 2:
+		var positions := PackedVector3Array()
+		for row in 2:
+			for i in 30:
+				if (row + i) % 2 == color:
+					positions.append(Vector3(7.0 + row * 0.38, 0.009, (i - 14.5) * 0.38))
+		_batch_mesh(parent, tiles, cream if color == 0 else red, positions)
+	# Pennants hang between two striped paper straws outside the running lane.
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.075
+	pole.bottom_radius = 0.075
+	pole.height = 0.45
+	pole.radial_segments = 12
+	pole.rings = 0
+	for color in 2:
+		var sections := PackedVector3Array()
+		for side in [-1, 1]:
+			for i in 10:
+				if i % 2 == color:
+					sections.append(Vector3(7.2, 0.225 + 0.45 * i, 5.78 * side))
+		_batch_mesh(parent, pole, cream if color == 0 else red, sections)
+	var flags := SurfaceTool.new()
+	flags.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var palette := [Color("ed5b50"), Color("ffd065"), Color("49aaad"), Color("fff0d3")]
+	for i in 12:
+		var z := -5.78 + i * 11.56 / 12.0
+		var end := z + 11.56 / 12.0
+		var a := Vector3(7.2, 3.68 + 0.78 * pow(z / 5.78, 2), z)
+		var b := Vector3(7.2, 3.68 + 0.78 * pow(end / 5.78, 2), end)
+		flags.set_color(Color("764d39").srgb_to_linear())
+		for point in [a, b, a + Vector3.DOWN * 0.045, b, b + Vector3.DOWN * 0.045, a + Vector3.DOWN * 0.045]:
+			flags.add_vertex(point)
+		flags.set_color(palette[i % palette.size()].srgb_to_linear())
+		for point in [a.lerp(b, 0.09), a.lerp(b, 0.91), a.lerp(b, 0.5) + Vector3(0.12, -0.66, 0.08)]:
+			flags.add_vertex(point)
+	flags.generate_normals()
+	var fabric := StandardMaterial3D.new()
+	fabric.vertex_color_use_as_albedo = true
+	fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mesh(parent, flags.commit(), fabric)
+
+
 func _build_turn(leg: Leg, next_angle: float, mat: Material) -> void:
 	var corner := Vector3(leg.length, leg.top, 0.0)
-	_disc(leg.frame, StaticBody3D.new(), corner - Vector3.UP * 0.035, TURN_RADIUS, mat)
+	var turn_angle := next_angle - leg.frame.rotation.y
+	_round_platform(leg.frame, corner, TURN_RADIUS, turn_angle, mat, mat)
 
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("#a32c27")
@@ -244,14 +411,14 @@ func _build_turn(leg: Leg, next_angle: float, mat: Material) -> void:
 	var arrow := ImmediateMesh.new()
 	arrow.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for point in [
-		Vector3(-1.1, 0.0, -0.26), Vector3(0.4, 0.0, -0.26), Vector3(0.4, 0.0, 0.26),
-		Vector3(-1.1, 0.0, -0.26), Vector3(0.4, 0.0, 0.26), Vector3(-1.1, 0.0, 0.26),
+		Vector3(-1.1, 0.0, -0.26), Vector3(0.32, 0.0, -0.26), Vector3(0.32, 0.0, 0.26),
+		Vector3(-1.1, 0.0, -0.26), Vector3(0.32, 0.0, 0.26), Vector3(-1.1, 0.0, 0.26),
 		Vector3(0.32, 0.0, -0.62), Vector3(1.35, 0.0, 0.0), Vector3(0.32, 0.0, 0.62),
 	]:
 		arrow.surface_add_vertex(point)
 	arrow.surface_end()
 	var marker := _mesh(leg.frame, arrow, paint, corner + Vector3.UP * 0.025)
-	marker.rotation.y = next_angle - leg.frame.rotation.y
+	marker.rotation.y = turn_angle
 
 
 func _build_stairs(leg: Leg, x: float, cheese: Material, bread: Material) -> float:
@@ -318,18 +485,17 @@ func _build_staggered(leg: Leg, x: float, toast: Material, bread: Material) -> f
 
 func _build_pizza(leg: Leg, x: float, pizza: Material, bread: Material) -> float:
 	var spinner := Spinner.new()
-	var center := Vector3(x + PIZZA_RADIUS - 1.5, leg.top, 0.0)
+	var center := Vector3(x + JOIN_DISTANCE, leg.top, 0.0)
 	spinner.phase = _rng.randf_range(0.0, TAU)
 	spinner.speed = _rng.randf_range(1.1, 1.45) * (-1.0 if _rng.randf() < 0.5 else 1.0)
 	_spinners.append(spinner)
-	_disc(leg.frame, StaticBody3D.new(), center, PIZZA_RADIUS, pizza)
+	_round_platform(leg.frame, center, PIZZA_RADIUS, 0.0, pizza, bread)
 	spinner.arm = _build_spinner(leg.frame, center, bread)
 	_build_pepperoni(leg.frame, center)
-	# Пицца заходит под подход и выход, включая боковые дорожки вокруг оси.
-	return center.x + PIZZA_RADIUS - 1.5
+	return center.x + JOIN_DISTANCE
 
 
-func _build_crossing(leg: Leg, x: float, cucumber: Material) -> float:
+func _build_crossing(leg: Leg, x: float, lime: Material) -> float:
 	var crossing := DiscCrossing.new()
 	crossing.takeoff_x = x - 0.65
 	crossing.phase = _rng.randf_range(0.0, TAU)
@@ -337,7 +503,7 @@ func _build_crossing(leg: Leg, x: float, cucumber: Material) -> float:
 	crossing.amplitude = _rng.randf_range(1.7, 2.35)
 	for i in 2:
 		var center := Vector3(x + _rng.randf_range(0.45, 0.7) + DISC_RADIUS, leg.top, 0.0)
-		var body := _disc(leg.frame, AnimatableBody3D.new(), center, DISC_RADIUS, cucumber) as AnimatableBody3D
+		var body := _disc(leg.frame, AnimatableBody3D.new(), center, DISC_RADIUS, lime) as AnimatableBody3D
 		crossing.bodies.append(body)
 		crossing.centers.append(center)
 		x = center.x + DISC_RADIUS
@@ -346,15 +512,159 @@ func _build_crossing(leg: Leg, x: float, cucumber: Material) -> float:
 	return crossing.landing_x
 
 
+func _build_oil(leg: Leg, x: float, wood: Material, side: float) -> float:
+	var oil := _toon(Color("#c8871d"), false)
+	oil.roughness = 0.2
+	var glint := _toon(Color("#ffe79c"), false)
+	leg.oil_run = Vector2(x - 5.0, x + 10.0)
+	for i in 2:
+		var center := Vector3(x + 2.5 + i * 4.7, leg.top + 0.025, side * 2.15)
+		var surface := CylinderMesh.new()
+		surface.top_radius = 1.0
+		surface.bottom_radius = 1.0
+		surface.height = 0.025
+		surface.rings = 0
+		var puddle := _mesh(leg.frame, surface, oil, center)
+		puddle.scale = Vector3(OIL_RADII.x, 1.0, OIL_RADII.y)
+		_oil_spills.append(puddle)
+		_mesh(puddle, surface, glint, Vector3(-0.3, 0.016, -0.32)).scale = Vector3(0.36, 0.25, 0.08)
+		_mesh(puddle, surface, glint, Vector3(0.19, 0.016, -0.36)).scale = Vector3(0.09, 0.25, 0.05)
+		side = -side
+	return _slab(leg, x, 10.0, WIDTH, leg.top, wood)
+
+
+func _build_ketchup_jets(leg: Leg, x: float, wood: Material, side: float) -> float:
+	var metal := _toon(Color("#695254"))
+	var ketchup := _toon(Color("#df2923"))
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.4
+	cap.bottom_radius = 0.56
+	cap.height = 0.16
+	cap.rings = 0
+	var ring := TorusMesh.new()
+	ring.inner_radius = JET_RADIUS - 0.09
+	ring.outer_radius = JET_RADIUS
+	ring.rings = 32
+	ring.ring_segments = 12
+	var column := CylinderMesh.new()
+	column.top_radius = 0.62
+	column.bottom_radius = 0.25
+	column.height = 0.9
+	column.rings = 0
+	var drops := SphereMesh.new()
+	drops.radius = 0.24
+	drops.height = 0.48
+	for i in 2:
+		var jet := KetchupJet.new()
+		jet.phase = i * JET_PERIOD * 0.5 + fposmod(float(layout_seed), JET_PERIOD)
+		jet.nozzle = Node3D.new()
+		jet.nozzle.position = Vector3(x + 2.8 + i * 5.8, leg.top, side * 1.15)
+		leg.frame.add_child(jet.nozzle)
+		_mesh(jet.nozzle, cap, metal, Vector3.UP * 0.08)
+		jet.warning = _toon(JET_IDLE, false)
+		_mesh(jet.nozzle, ring, jet.warning, Vector3.UP * 0.024).scale.y = 0.25
+		jet.stream = Node3D.new()
+		jet.nozzle.add_child(jet.stream)
+		_mesh(jet.stream, column, ketchup, Vector3.UP * 0.48)
+		for drop in 6:
+			var angle := drop * TAU / 6.0
+			var radius := 0.62 + 0.38 * (drop % 2)
+			var offset := Vector3(cos(angle) * radius, 0.91 - 0.14 * (drop % 2), sin(angle) * radius)
+			_mesh(jet.stream, drops, ketchup, offset).scale.y = 0.4
+		_jets.append(jet)
+		leg.ketchup_jets.append(jet)
+		side = -side
+	return _slab(leg, x, 11.5, WIDTH, leg.top, wood)
+
+
 func _slab(leg: Leg, from_x: float, length: float, width: float, top: float, mat: Material, z := 0.0, thickness := THICKNESS) -> float:
 	var body := StaticBody3D.new()
+	body.set_meta(&"step_surface", _surface_types[mat])
 	body.position = Vector3(from_x + length * 0.5, top - thickness * 0.5, z)
 	leg.frame.add_child(body)
-	_box(body, Vector3(length, thickness, width), mat)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(length, thickness, width)
+	_collider(body, shape)
+	_mesh(body, _rounded_slab(length, thickness, width), mat)
+	# Узкие полосы подчёркивают край платформы и помогают оценить прыжок.
+	var trim := Basis.from_scale(Vector3(maxf(length - 0.65, 0.1), 0.035, 0.10))
+	for side in [-1.0, 1.0]:
+		var center := Vector3(body.position.x, top + 0.012, z + side * (width * 0.5 - 0.11))
+		_edge_strips.append(Transform3D(trim, center))
 	return from_x + length
 
 
+# Восьмиугольный контур и скос сверху делают платформы похожими на игрушечные детали.
+func _rounded_slab(length: float, height: float, width: float) -> ArrayMesh:
+	var x := length * 0.5
+	var z := width * 0.5
+	var corner := minf(0.28, minf(x, z) * 0.2)
+	var bevel := minf(0.14, height * 0.22)
+	var ring := [
+		Vector2(-x + corner, -z), Vector2(-x, -z + corner),
+		Vector2(-x, z - corner), Vector2(-x + corner, z),
+		Vector2(x - corner, z), Vector2(x, z - corner),
+		Vector2(x, -z + corner), Vector2(x - corner, -z),
+	]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for i in ring.size():
+		var a: Vector2 = ring[i]
+		var b: Vector2 = ring[(i + 1) % ring.size()]
+		var at := Vector3(a.x * (x - bevel) / x, height * 0.5, a.y * (z - bevel) / z)
+		var bt := Vector3(b.x * (x - bevel) / x, height * 0.5, b.y * (z - bevel) / z)
+		var am := Vector3(a.x, height * 0.5 - bevel, a.y)
+		var bm := Vector3(b.x, height * 0.5 - bevel, b.y)
+		var ab := Vector3(a.x, -height * 0.5, a.y)
+		var bb := Vector3(b.x, -height * 0.5, b.y)
+		for vertex in [Vector3(0.0, height * 0.5, 0.0), bt, at, at, bm, am, at, bt, bm, am, bb, ab, am, bm, bb, Vector3(0.0, -height * 0.5, 0.0), ab, bb]:
+			surface.add_vertex(vertex)
+	surface.generate_normals()
+	return surface.commit()
+
+
+# Две дуги и две прямые хорды образуют единый контур между торцами досок.
+func _round_platform(parent: Node3D, center: Vector3, radius: float, exit_angle: float, top_mat: Material, crust_mat: Material) -> void:
+	var half_cut := acos(JOIN_DISTANCE / radius)
+	var rim := PackedVector3Array()
+	for arc in [Vector2(-exit_angle + half_cut, PI - half_cut),
+			Vector2(PI + half_cut, TAU - exit_angle - half_cut)]:
+		var segments := ceili((arc.y - arc.x) / (TAU / 64.0))
+		for i in range(segments + 1):
+			var angle := lerpf(arc.x, arc.y, float(i) / segments)
+			rim.append(Vector3(cos(angle), 0.0, sin(angle)) * radius)
+
+	var body := StaticBody3D.new()
+	body.set_meta(&"step_surface", _surface_types[top_mat])
+	body.position = center
+	parent.add_child(body)
+	var bottom := Vector3.DOWN * THICKNESS
+
+	var top := SurfaceTool.new()
+	var crust := SurfaceTool.new()
+	top.begin(Mesh.PRIMITIVE_TRIANGLES)
+	crust.begin(Mesh.PRIMITIVE_TRIANGLES)
+	crust.set_smooth_group(-1)
+	for i in rim.size():
+		var a := rim[i]
+		var b := rim[(i + 1) % rim.size()]
+		for vertex in [Vector3.ZERO, a, b]:
+			top.set_normal(Vector3.UP)
+			top.add_vertex(vertex)
+		for vertex in [a, a + bottom, b, b, a + bottom, b + bottom, bottom, b + bottom, a + bottom]:
+			crust.add_vertex(vertex)
+	crust.generate_normals()
+	top.set_material(top_mat)
+	crust.set_material(crust_mat)
+	var mesh := top.commit()
+	crust.commit(mesh)
+	_collider(body, mesh.create_trimesh_shape())
+	_mesh(body, mesh, null)
+
+
 func _disc(parent: Node3D, body: StaticBody3D, center: Vector3, radius: float, mat: Material) -> StaticBody3D:
+	body.set_meta(&"step_surface", _surface_types[mat])
 	body.position = center - Vector3.UP * THICKNESS * 0.5
 	parent.add_child(body)
 	var shape := CylinderShape3D.new()
@@ -410,10 +720,22 @@ func _build_pepperoni(parent: Node3D, center: Vector3) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var positions := PackedVector3Array()
-	for i in 14:
+	for attempt in 128:
 		var angle := rng.randf() * TAU
 		var dist := sqrt(rng.randf()) * (PIZZA_RADIUS - 0.7)
-		positions.append(center + Vector3(cos(angle) * dist, 0.02, sin(angle) * dist))
+		var offset := Vector3(cos(angle) * dist, 0.02, sin(angle) * dist)
+		if absf(offset.x) + mesh.top_radius > JOIN_DISTANCE or dist < 0.6 + mesh.top_radius:
+			continue
+		var piece := center + offset
+		var clear := true
+		for other in positions:
+			if piece.distance_squared_to(other) < (2.0 * mesh.top_radius) ** 2:
+				clear = false
+				break
+		if clear:
+			positions.append(piece)
+			if positions.size() == 14:
+				break
 	_batch_mesh(parent, mesh, mat, positions)
 
 
@@ -480,16 +802,21 @@ func _mesh(parent: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO) -> Me
 
 
 func _batch_mesh(parent: Node3D, mesh: Mesh, mat: Material, positions: PackedVector3Array) -> void:
+	var batch := _create_batch(parent, mesh, mat, positions.size())
+	for i in positions.size():
+		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+
+
+func _create_batch(parent: Node3D, mesh: Mesh, mat: Material, count: int) -> MultiMesh:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
-	batch.instance_count = positions.size()
-	for i in positions.size():
-		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+	batch.instance_count = count
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = batch
 	node.material_override = mat
 	parent.add_child(node)
+	return batch
 
 
 func _toon(color: Color, outline := true) -> StandardMaterial3D:
@@ -499,11 +826,5 @@ func _toon(color: Color, outline := true) -> StandardMaterial3D:
 	mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	mat.roughness = 0.6
 	if outline:
-		var line := StandardMaterial3D.new()
-		line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		line.albedo_color = OUTLINE_COLOR
-		line.cull_mode = BaseMaterial3D.CULL_FRONT
-		line.grow = true
-		line.grow_amount = 0.03
-		mat.next_pass = line
+		mat.next_pass = OUTLINE
 	return mat

@@ -18,6 +18,11 @@ var detected_quality := FAST
 var nickname := ""
 var bot_difficulty := RaceBot.Difficulty.NORMAL
 var _config := ConfigFile.new()
+var _max_scale := 1.0
+var _min_scale := 1.0
+var _sample_seconds := 0.0
+var _sample_frames := 0
+var _fast_seconds := 0.0
 
 
 func _ready() -> void:
@@ -74,6 +79,47 @@ func _apply_quality() -> void:
 	var window := get_window()
 	var size := window.size
 	var budget: float = PIXEL_BUDGETS[quality]
-	window.scaling_3d_scale = sqrt(budget / maxf(budget, size.x * size.y))
+	var pixels := maxf(1.0, float(size.x) * size.y)
+	_max_scale = minf(1.0, sqrt(budget / pixels))
+	_min_scale = minf(_max_scale, maxf(_max_scale * 0.65, sqrt(960.0 * 540.0 / pixels)))
+	window.scaling_3d_scale = _max_scale
 	window.msaa_3d = Viewport.MSAA_2X if quality == HIGH else Viewport.MSAA_DISABLED
 	window.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == BALANCED else Viewport.SCREEN_SPACE_AA_DISABLED
+	_sample_seconds = 0.0
+	_sample_frames = 0
+	_fast_seconds = 0.0
+	set_process(mode == AUTO and DisplayServer.get_name() != "headless")
+
+
+func _process(delta: float) -> void:
+	var window := get_window()
+	if not window.has_focus() or not window.get_camera_3d():
+		_sample_seconds = 0.0
+		_sample_frames = 0
+		_fast_seconds = 0.0
+		return
+
+	# Один долгий кадр на загрузке не должен менять разрешение всей гонки.
+	_sample_seconds += minf(delta, 0.15)
+	_sample_frames += 1
+	if _sample_seconds < 2.0:
+		return
+	var fps := _sample_frames / _sample_seconds
+	var target := minf(60.0, Engine.max_fps) if Engine.max_fps > 0 else 60.0
+	if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED:
+		var refresh := DisplayServer.screen_get_refresh_rate(window.current_screen)
+		if refresh > 0.0:
+			target = minf(target, refresh)
+	var scale := window.scaling_3d_scale
+	if fps < target * 0.90:
+		window.scaling_3d_scale = maxf(_min_scale, scale * clampf(sqrt(fps / target), 0.78, 0.94))
+		_fast_seconds = 0.0
+	elif fps >= target * 0.98 and scale < _max_scale:
+		_fast_seconds += _sample_seconds
+		if _fast_seconds >= 10.0:
+			window.scaling_3d_scale = minf(_max_scale, scale * 1.06)
+			_fast_seconds = 0.0
+	else:
+		_fast_seconds = 0.0
+	_sample_seconds = 0.0
+	_sample_frames = 0

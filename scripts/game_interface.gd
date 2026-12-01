@@ -134,36 +134,77 @@ func _build_menu() -> void:
 	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.hide()
 
+	var poster := ColorRect.new()
+	poster.color = Color("#8e271c")
+	menu.add_child(poster)
+	poster.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	poster.anchor_right = 0.57
+	poster.clip_contents = true
+
 	var art := TextureRect.new()
 	art.texture = MENU_ART
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.add_child(art)
+	poster.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.anchor_right = 0.57
+	art.anchor_bottom = 0.70
+
+	var checks := Control.new()
+	checks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	poster.add_child(checks)
+	checks.anchor_top = art.anchor_bottom
+	checks.anchor_bottom = art.anchor_bottom
+	checks.anchor_right = 1.0
+	checks.offset_bottom = 18
+	checks.draw.connect(func() -> void:
+		for x in range(ceili(checks.size.x / 9.0)):
+			checks.draw_rect(Rect2(x * 9, (x % 2) * 9, 9, 9), GOLD))
+	checks.resized.connect(checks.queue_redraw)
+
+	var caption := VBoxContainer.new()
+	caption.add_theme_constant_override("separation", -12)
+	poster.add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.anchor_top = art.anchor_bottom
+	caption.offset_top = 18
+	caption.offset_left = 42
+	caption.alignment = BoxContainer.ALIGNMENT_CENTER
+	var wordmark_font := _heading_font.duplicate() as SystemFont
+	wordmark_font.font_italic = true
+	var wordmark := _label("HOTDOGS", 104, PAPER)
+	wordmark.add_theme_font_override("font", wordmark_font)
+	wordmark.add_theme_color_override("font_shadow_color", Color("#572216"))
+	wordmark.add_theme_constant_override("shadow_offset_x", 4)
+	wordmark.add_theme_constant_override("shadow_offset_y", 5)
+	caption.add_child(wordmark)
+	var subtitle := _label("ГОНКА С ПРЕПЯТСТВИЯМИ", 17, GOLD)
+	subtitle.add_theme_font_override("font", _heading_font)
+	caption.add_child(subtitle)
 
 	var panel := ColorRect.new()
-	panel.color = CREAM
+	panel.color = Color("#fff5e6")
 	menu.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.anchor_left = art.anchor_right
+	panel.anchor_left = poster.anchor_right
 
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	panel.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
-	panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var form := VBoxContainer.new()
-	form.custom_minimum_size.x = 398.0
+	form.custom_minimum_size.x = 420.0
 	form.add_theme_constant_override("separation", 18)
 	center.add_child(form)
 
-	var heading := VBoxContainer.new()
-	heading.add_theme_constant_override("separation", -2)
-	form.add_child(heading)
-	var title := _label("HOTDOGS", 68, INK)
+	var title := _label("На старт!", 54, INK)
 	title.add_theme_font_override("font", _heading_font)
-	heading.add_child(title)
-	heading.add_child(_label("Гонка с препятствиями", 21, MUTED))
+	form.add_child(title)
 
 	var solo_section := VBoxContainer.new()
 	solo_section.add_theme_constant_override("separation", 8)
@@ -182,14 +223,21 @@ func _build_menu() -> void:
 	var online := VBoxContainer.new()
 	online.add_theme_constant_override("separation", 8)
 	form.add_child(online)
-	online.add_child(_label("Игра с друзьями", 20, INK))
+	var online_title := _label("Игра с друзьями", 25, INK)
+	online_title.add_theme_font_override("font", _heading_font)
+	online.add_child(online_title)
 	nickname = _field("Твой ник", 16)
 	nickname.name = "Nickname"
 	nickname.text = GameSettings.nickname
-	online.add_child(nickname)
+	var host_row := HBoxContainer.new()
+	host_row.add_theme_constant_override("separation", 8)
+	online.add_child(host_row)
+	nickname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host_row.add_child(nickname)
 	var host := _button("Создать комнату")
+	host.custom_minimum_size.x = 184
 	host.pressed.connect(host_requested.emit)
-	online.add_child(host)
+	host_row.add_child(host)
 
 	var join_row := HBoxContainer.new()
 	join_row.add_theme_constant_override("separation", 8)
@@ -198,6 +246,7 @@ func _build_menu() -> void:
 	room_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join_row.add_child(room_code)
 	var join := _button("Войти")
+	join.custom_minimum_size.x = host.custom_minimum_size.x
 	join_row.add_child(join)
 	join.pressed.connect(join_requested.emit)
 	room_code.text_submitted.connect(func(_text: String) -> void:
@@ -213,15 +262,21 @@ func _build_menu() -> void:
 	form.add_child(_divider())
 
 	_quality = _option_row(form, "Графика", "GraphicsQuality")
-	_quality.tooltip_text = "Авто выбирает качество по видеокарте при первом запуске"
+	_quality.tooltip_text = "Авто подстраивает разрешение 3D во время игры, чтобы удерживать 60 FPS"
 	_quality.add_item("Авто · %s" % GameSettings.QUALITY_NAMES[GameSettings.detected_quality])
 	for index in range(1, GameSettings.QUALITY_MODES.size()):
 		_quality.add_item(GameSettings.QUALITY_NAMES[GameSettings.QUALITY_MODES[index]])
 	_quality.select(GameSettings.QUALITY_MODES.find(GameSettings.mode))
 	_quality.item_selected.connect(_select_quality)
 
-	var footer := _label("F11  ·  Полный экран / окно", 14, MUTED)
-	form.add_child(footer)
+	var shortcut := HBoxContainer.new()
+	shortcut.alignment = BoxContainer.ALIGNMENT_CENTER
+	shortcut.add_theme_constant_override("separation", 8)
+	form.add_child(shortcut)
+	var key := _label("F11", 13, INK)
+	key.add_theme_stylebox_override("normal", _box(PAPER, 5, BORDER, 7, 2))
+	shortcut.add_child(key)
+	shortcut.add_child(_label("Полный экран / окно", 14, MUTED))
 
 
 func _select_quality(index: int) -> void:
@@ -265,7 +320,7 @@ func _build_hud() -> void:
 	corner.add_child(room)
 	room.hide()
 
-	_hint = _badge("WASD  Бег     Пробел  Прыжок     Shift  Ускорение     Мышь  Камера     Esc  Курсор", 17, CREAM)
+	_hint = _badge("WASD  Бег     Пробел  Прыжок     Мышь  Камера     Esc  Курсор", 17, CREAM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_hint)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -349,6 +404,7 @@ func _button(value: String, primary := false) -> Button:
 func _style_button(button: BaseButton, primary: bool) -> void:
 	var color := CREAM if primary else INK
 	button.add_theme_font_size_override("font_size", 21 if primary else 17)
+	button.add_theme_font_override("font", _heading_font)
 	button.add_theme_color_override("font_color", color)
 	button.add_theme_color_override("font_hover_color", color)
 	button.add_theme_color_override("font_focus_color", color)
