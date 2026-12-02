@@ -186,6 +186,12 @@ def countdown():
 	return mix((sweep(660, 660, 0.18), 1.0), (sweep(1320, 1320, 0.08), 0.3))
 
 
+def fry_blast():
+	return mix((sweep(165, 38, 0.43, triangle), 0.75),
+	           (noise(0.56, 950, decay=4.5), 0.9),
+	           (noise(0.11, 4800), 0.38))
+
+
 SOUNDS = {
 	"step": (step, 0.5),
 	"jump": (jump, 0.6),
@@ -200,6 +206,7 @@ SOUNDS = {
 	"whistle": (whistle, 0.5),
 	"click": (click, 0.5),
 	"countdown": (countdown, 0.6),
+	"fry_blast": (fry_blast, 0.82),
 }
 
 

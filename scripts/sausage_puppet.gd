@@ -11,6 +11,7 @@ const SAUSAGE_RADIUS := 0.22
 const SAUSAGE_LENGTH := 1.8
 const STEP_RATE := 16.0
 const OUTLINE := preload("res://scripts/toon_outline.tres")
+const FRY_SHELL := preload("res://scripts/fry_shell.tres")
 const SAUSAGE_COLOR := Color(0.86, 0.34, 0.22)
 
 ## Точка под ногами по последнему пакету
@@ -27,9 +28,14 @@ var _shove_pose_left := 0.0
 var _shove_direction := Vector3.ZERO
 
 var _model: Node3D
+var _face: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _arms: Array[Node3D] = []
 var _label: Label3D
+var _skin: StandardMaterial3D
+var _limbs: StandardMaterial3D
+var _fry_shell_meshes: Array[MeshInstance3D] = []
+var _fry_protected := false
 
 
 func _init(nick: String, color := SAUSAGE_COLOR) -> void:
@@ -39,6 +45,33 @@ func _init(nick: String, color := SAUSAGE_COLOR) -> void:
 
 func set_nick(nick: String) -> void:
 	_label.text = nick
+
+
+func set_fry_protected(protected: bool) -> void:
+	if _fry_protected == protected:
+		return
+	_fry_protected = protected
+	apply_fry_shell(_fry_shell_meshes, protected)
+
+
+static func fry_shell_meshes(model: Node3D, skin: Material, limbs: Material) -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == skin or mesh.material_override == limbs:
+			meshes.append(mesh)
+	return meshes
+
+
+static func apply_fry_shell(meshes: Array[MeshInstance3D], protected: bool) -> void:
+	for mesh in meshes:
+		mesh.material_overlay = FRY_SHELL if protected else null
+
+
+## Прячет обычные глаза и рот и отдаёт модель, чтобы нарисовать на ней другое лицо
+func clear_face() -> Node3D:
+	for node in _face:
+		node.hide()
+	return _model
 
 
 func show_shoulder_windup(direction: Vector3) -> void:
@@ -153,7 +186,8 @@ func _build(color: Color) -> void:
 	body.height = SAUSAGE_LENGTH
 	body.radial_segments = 24
 	body.rings = 8
-	_mesh(_model, body, _toon(color))
+	_skin = _toon(color)
+	_mesh(_model, body, _skin)
 	add_grill_marks(_model)
 
 	var white := _toon(Color.WHITE, false)
@@ -163,10 +197,12 @@ func _build(color: Color) -> void:
 	for side in [-1.0, 1.0]:
 		var eye := _mesh(_model, eye_mesh, white, Vector3(0.09 * side, 0.55, 0.17))
 		_mesh(eye, pupil_mesh, black, Vector3(0.0, 0.0, 0.065))
-	_mesh(_model, _sphere(0.055), _toon(Color(0.35, 0.05, 0.08), false), Vector3(0.0, 0.33, 0.21)) \
-		.scale = Vector3(1.3, 0.9, 0.5)
+		_face.append(eye)
+	var mouth := _mesh(_model, _sphere(0.055), _toon(Color(0.35, 0.05, 0.08), false), Vector3(0.0, 0.33, 0.21))
+	mouth.scale = Vector3(1.3, 0.9, 0.5)
+	_face.append(mouth)
 
-	var limb_mat := _toon(color.darkened(0.15))
+	_limbs = _toon(color.darkened(0.15))
 	var glove_mat := _toon(Color.WHITE)
 	var leg_mesh := CapsuleMesh.new()
 	leg_mesh.radius = 0.04
@@ -178,7 +214,7 @@ func _build(color: Color) -> void:
 		var leg := Node3D.new()
 		leg.position = Vector3(0.09 * side, -0.75, 0.0)
 		_model.add_child(leg)
-		_mesh(leg, leg_mesh, limb_mat, Vector3(0.0, -0.18, 0.0))
+		_mesh(leg, leg_mesh, _limbs, Vector3(0.0, -0.18, 0.0))
 		_mesh(leg, shoe_mesh, glove_mat, Vector3(0.0, -0.38, 0.04)).scale = Vector3(1.0, 0.6, 1.5)
 		_legs.append(leg)
 
@@ -193,9 +229,11 @@ func _build(color: Color) -> void:
 		arm.position = Vector3(0.21 * side, -0.05, 0.0)
 		arm.rotation.z = 0.5 * side
 		_model.add_child(arm)
-		_mesh(arm, arm_mesh, limb_mat, Vector3(0.0, -0.15, 0.0))
+		_mesh(arm, arm_mesh, _limbs, Vector3(0.0, -0.15, 0.0))
 		_mesh(arm, hand_mesh, glove_mat, Vector3(0.0, -0.33, 0.0))
 		_arms.append(arm)
+
+	_fry_shell_meshes = fry_shell_meshes(_model, _skin, _limbs)
 
 	_label = Label3D.new()
 	_label.position.y = STAND_Y + SAUSAGE_LENGTH * 0.5 + 0.45

@@ -12,6 +12,10 @@ const SPINNER_LOOKAHEAD := [0.0, 0.15, 0.22, 0.30]
 const START_DELAYS := [0.0, 0.7, 0.35, 0.0]
 const RESPAWN_DELAYS := [0.0, 0.85, 0.45, 0.08]
 const FLIGHT_TIME := 2.0 * JUMP_SPEED / GRAVITY
+const FRY_SAFE_RADIUS := RaceTrack.FRY_RADIUS - 2.5
+const FRY_EDGE_LOOKAHEAD := 0.42
+const FRY_RECOVERY_RADIUS := FRY_SAFE_RADIUS - 0.9
+const FRY_JUMP_RADIUS := FRY_SAFE_RADIUS - 2.2
 
 var racer_name: String
 var racer_color: Color
@@ -31,6 +35,8 @@ var _difficulty: Difficulty
 var _heading: float
 var _shove_target := 0
 var _shove_reaction_left := 0.0
+var _fry_probe := PhysicsRayQueryParameters3D.new()
+var _fry_retreating := false
 
 
 func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
@@ -58,6 +64,82 @@ func advance(delta: float, racers: Array[RaceRunner], look_for_shoulder: bool) -
 		step(delta, Vector3.ZERO, false, _track)
 	else:
 		_navigate(delta, racers, look_for_shoulder)
+	_update_pose_and_respawn()
+
+
+func advance_fry(delta: float, holder: RaceRunner, rival: RaceRunner) -> void:
+	_wait -= delta
+	var speed := FryMatch.run_speed(holder == self)
+	var radial := global_position - _track.spawn_point
+	radial.y = 0.0
+	var projected := radial + horizontal_velocity * FRY_EDGE_LOOKAHEAD
+	var recovery_pending := _fry_retreating and radial.length_squared() > FRY_RECOVERY_RADIUS * FRY_RECOVERY_RADIUS
+	_fry_retreating = recovery_pending or maxf(radial.length_squared(), projected.length_squared()) >= FRY_SAFE_RADIUS * FRY_SAFE_RADIUS
+	if _fry_retreating:
+		var outward := radial.normalized()
+		var outward_speed := maxf(0.0, _move_velocity.dot(outward))
+		_move_velocity -= outward * minf(outward_speed, ACCELERATION * delta)
+		var retreat := _track.spawn_point + radial.limit_length(FRY_JUMP_RADIUS)
+		step(delta, _toward(retreat, speed), false, _track)
+	else:
+		_navigate_fry(delta, holder, rival, speed, radial.length_squared() < FRY_JUMP_RADIUS * FRY_JUMP_RADIUS)
+	_update_pose_and_respawn()
+
+
+func _navigate_fry(delta: float, holder: RaceRunner, rival: RaceRunner, speed: float, can_jump: bool) -> void:
+	var target := global_position
+	var jump := false
+	if holder == self and rival != null:
+		target = rival.global_position
+		jump = target.y - global_position.y > 0.4 and global_position.distance_to(target) < 3.1
+	elif holder != null:
+		var away := global_position - holder.global_position
+		away.y = 0.0
+		var forward := away.normalized() if not away.is_zero_approx() else Vector3(sin(_heading), 0.0, cos(_heading))
+		var left := forward.rotated(Vector3.UP, PI / 2.0)
+		var best := -INF
+		for direction in [forward, left, -left, -forward]:
+			var candidate := _fry_bounds(global_position + Vector3(direction) * 4.0)
+			var distance := candidate.distance_squared_to(holder.global_position)
+			distance += minf(global_position.distance_squared_to(candidate), 9.0)
+			distance -= 24.0 if _fry_blocked(candidate) else 0.0
+			distance -= 32.0 if _track.oil_drift_at(candidate) != Vector3.ZERO else 0.0
+			if distance > best:
+				best = distance
+				target = candidate
+	target = _fry_bounds(target)
+	var desired := _toward(target, speed) if _wait <= 0.0 else Vector3.ZERO
+	if can_jump and is_on_floor() and _wait <= 0.0:
+		jump = jump or _fry_blocked(target) or _anticipate_spinner(desired)
+	step(delta, desired, can_jump and jump and _wait <= 0.0, _track)
+
+
+func set_fry_spawn(spot: Vector3) -> void:
+	_checkpoint = spot
+	teleport(spot)
+
+
+func set_fry_protected(protected: bool) -> void:
+	_puppet.set_fry_protected(protected)
+
+
+func _fry_bounds(spot: Vector3) -> Vector3:
+	var offset := spot - _track.spawn_point
+	offset.y = 0.0
+	return _track.spawn_point + offset.limit_length(FRY_SAFE_RADIUS - 0.4)
+
+
+func _fry_blocked(target: Vector3) -> bool:
+	var offset := target - global_position
+	offset.y = 0.0
+	if offset.is_zero_approx():
+		return false
+	_fry_probe.from = global_position + Vector3.UP * 0.45
+	_fry_probe.to = _fry_probe.from + offset.limit_length(2.6)
+	return not get_world_3d().direct_space_state.intersect_ray(_fry_probe).is_empty()
+
+
+func _update_pose_and_respawn() -> void:
 	if global_position.y < RaceTrack.FALL_Y:
 		teleport(_checkpoint)
 		_landing = Vector3.INF
@@ -76,12 +158,12 @@ func show_shoulder_windup(direction: Vector3) -> void:
 	_puppet.show_shoulder_windup(direction)
 
 
-func wants_shoulder_check(delta: float, target_id: int) -> bool:
-	if _wait > 0.0 or horizontal_velocity.length_squared() < JOG_SPEED * JOG_SPEED:
+func wants_shoulder_check(delta: float, target_id: int, fry := false) -> bool:
+	if _wait > 0.0 or (_fry_retreating if fry else horizontal_velocity.length_squared() < JOG_SPEED * JOG_SPEED):
 		target_id = 0
 	if _shove_target != target_id:
 		_shove_target = target_id
-		_shove_reaction_left = 0.34
+		_shove_reaction_left = [0.0, 0.48, 0.30, 0.12][_difficulty] if fry else 0.34
 	_shove_reaction_left -= delta
 	return target_id != 0 and _shove_reaction_left <= 0.0
 

@@ -51,14 +51,14 @@ func can_try(attacker_id: int) -> bool:
 	return _attempts.has(attacker_id) or _ready_at.get(attacker_id, 0.0) <= _time
 
 
-func nearest_target(attacker_id: int, racers: Dictionary[int, Racer]) -> int:
+func nearest_target(attacker_id: int, racers: Dictionary[int, Racer], excluded_id := 0) -> int:
 	var attacker: Racer = racers.get(attacker_id)
 	if attacker == null or _protected(attacker_id) or _ready_at.get(attacker_id, 0.0) > _time:
 		return 0
 	var target_id := 0
 	var nearest := REACH * REACH
 	for rival_id in racers:
-		if rival_id == attacker_id or _protected(rival_id):
+		if rival_id == attacker_id or rival_id == excluded_id or _protected(rival_id):
 			continue
 		var offset := racers[rival_id].feet - attacker.feet
 		var distance := Vector2(offset.x, offset.z).length_squared()
@@ -68,8 +68,8 @@ func nearest_target(attacker_id: int, racers: Dictionary[int, Racer]) -> int:
 	return target_id
 
 
-func try_start(attacker_id: int, racers: Dictionary[int, Racer]) -> bool:
-	var target_id := nearest_target(attacker_id, racers)
+func try_start(attacker_id: int, racers: Dictionary[int, Racer], excluded_id := 0) -> bool:
+	var target_id := nearest_target(attacker_id, racers, excluded_id)
 	if target_id == 0:
 		return false
 	var direction := _flat_offset(racers[attacker_id], racers[target_id]).normalized()
@@ -101,7 +101,8 @@ func advance(delta: float, racers: Dictionary[int, Racer], track: RaceTrack) -> 
 			var side := track.side_at(target.feet)
 			if attempt.direction.dot(side) < -0.1:
 				side = -side
-			var impulse := (side + attempt.direction * 0.14).normalized() * SIDE_IMPULSE
+			var direction := attempt.direction if track.layout == RaceTrack.Layout.FRY_ARENA else (side + attempt.direction * 0.14).normalized()
+			var impulse := direction * SIDE_IMPULSE
 			_protected_until[attempt.target_id] = _time + HIT_IMMUNITY
 			hit.emit(attacker_id, attempt.target_id, impulse + Vector3.UP * LIFT_IMPULSE)
 

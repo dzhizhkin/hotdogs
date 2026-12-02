@@ -4,8 +4,12 @@ extends CanvasLayer
 signal solo_requested
 signal host_requested
 signal join_requested
+signal resume_requested
+signal restart_requested
+signal leave_requested
+signal room_requested
+signal mode_requested(mode: GameMode.Kind)
 
-const MENU_ART := preload("res://assets/ui/menu_art.jpg")
 const CREAM := Color("#fff2df")
 const PAPER := Color("#fffaee")
 const INK := Color("#311b14")
@@ -14,19 +18,48 @@ const BORDER := Color("#d8bca2")
 const RED := Color("#ae3023")
 const GOLD := Color("#ffd584")
 const SHOULDER_TUTORIAL := "Нажми E рядом с соперником, чтобы толкнуть его руками.\nПробел — отпрыгнуть от толчка."
+const HUD_FILL := Color("#2b1712e8")
+const HUD_BORDER := Color("#b483544a")
+const HINT_TIME := 12.0
+const CONTROLS := [["WASD", "Бег"], ["Пробел", "Прыжок"], ["Мышь", "Камера"], ["Esc", "Меню"]]
 
 var menu: Control
 var nickname: LineEdit
 var room_code: LineEdit
 var timer: Label
 var fps: Label
-var room: Label
 var fade: ColorRect
 var result: CenterContainer
+## Пока открыто меню паузы, игрок не управляет сосиской
+var paused := false
+var _time_card: Control
+var _place_card: Control
+var _place: Label
+var _fry_card: Control
+var _fry_round: Label
+var _fry_holder: Label
+var _room_card: Control
+var _room_code: Label
+var _room_players: Label
+var _room_footer: Label
+var _pause: Control
+var _pause_note: Label
+var _pause_resume: Button
+var _pause_restart: Button
+var _pause_room: Button
+var _modes: Control
+var _modes_note: Label
+var _mode_first: Button
+var _fry_mode: Button
 var _result_title: Label
 var _result_time: Label
+var _result_note: Label
+var _result_actions: Control
+var _result_again: Button
+var _result_room: Button
 var _countdown: Label
-var _hint: Label
+var _hint: Control
+var _hint_left := 0.0
 var _shoulder_hint: Label
 var _shoulder_tutorial_left := 0.0
 var _shoulder_warning_left := 0.0
@@ -49,6 +82,10 @@ func _process(delta: float) -> void:
 	_shoulder_tutorial_left = maxf(0.0, _shoulder_tutorial_left - delta)
 	_shoulder_warning_left = maxf(0.0, _shoulder_warning_left - delta)
 	_update_shoulder_hint()
+	if _hint_left > 0.0:
+		_hint_left = maxf(0.0, _hint_left - delta)
+		_hint.modulate.a = minf(1.0, _hint_left / 0.6)
+		_hint.visible = _hint_left > 0.0
 
 
 func set_menu_busy(busy: bool, message: String) -> void:
@@ -62,12 +99,120 @@ func set_menu_busy(busy: bool, message: String) -> void:
 	_difficulty.disabled = busy
 
 
-func show_race(show_timer: bool, show_room: bool) -> void:
+func show_race(show_timer: bool, show_place: bool, show_room: bool) -> void:
 	menu.hide()
-	timer.visible = show_timer
-	room.visible = show_room
+	_time_card.visible = show_timer
+	_place_card.visible = show_place
+	_room_card.visible = show_room
+	_hint_left = HINT_TIME
+	_hint.modulate.a = 1.0
 	_hint.show()
 	fps.show()
+
+
+func show_timer() -> void:
+	_time_card.show()
+
+
+## Возврат из режима в комнату: карточки забега больше не нужны.
+func show_room() -> void:
+	_time_card.hide()
+	_place_card.hide()
+	_fry_card.hide()
+	clear_shoulder_hint()
+	_countdown.hide()
+
+
+func set_place(place: int, total: int) -> void:
+	_place.text = "%d / %d" % [place, total]
+
+
+func set_room(code: String, players: String, footer: String) -> void:
+	_room_code.text = code
+	_room_players.text = players
+	_room_footer.text = footer
+	_room_footer.visible = not footer.is_empty()
+
+
+## Пустой restart_text или room_text прячет кнопку: в кооп их видит только хост.
+func open_pause(restart_text: String, note: String, room_text := "") -> void:
+	paused = true
+	_modes.hide()
+	_pause_restart.text = restart_text
+	_pause_restart.visible = not restart_text.is_empty()
+	_pause_room.text = room_text
+	_pause_room.visible = not room_text.is_empty()
+	_pause_note.text = note
+	_pause_note.visible = not note.is_empty()
+	_hint_left = 0.0
+	_hint.hide()
+	_pause.show()
+	_pause_resume.grab_focus()
+
+
+func open_modes(note: String, fry_available: bool) -> void:
+	paused = true
+	_pause.hide()
+	_modes_note.text = note
+	_modes_note.visible = not note.is_empty()
+	set_fry_available(fry_available)
+	_hint_left = 0.0
+	_hint.hide()
+	_modes.show()
+	_mode_first.grab_focus()
+
+
+func set_fry_available(available: bool) -> void:
+	_fry_mode.disabled = not available
+
+
+func show_fry_round(round_info: String, holder: String, carrying: bool) -> void:
+	_time_card.hide()
+	_fry_card.show()
+	_fry_round.text = round_info
+	_fry_holder.text = holder
+	_fry_holder.modulate = GOLD if carrying else CREAM
+
+
+func show_fry_countdown(number: int) -> void:
+	if number > 0:
+		_countdown.text = str(number)
+	_countdown.visible = number > 0
+
+
+func show_fry_result(title: String, message: String, host: bool) -> void:
+	close_pause()
+	_fry_card.hide()
+	_room_card.hide()
+	_hint_left = 0.0
+	_hint.hide()
+	clear_shoulder_hint()
+	_result_title.text = title
+	_result_time.text = message
+	_result_note.text = "" if host else "Следующий матч запускает хост"
+	_result_note.visible = not host
+	_result_room.text = "В комнату" if host else "Выйти из комнаты"
+	result.modulate.a = 1.0
+	_result_actions.show()
+	_result_room.grab_focus()
+
+
+func set_fry_restart_available(available: bool) -> void:
+	_result_again.visible = available
+
+
+func hide_fry_result() -> void:
+	result.modulate.a = 0.0
+	_result_actions.hide()
+	_result_again.show()
+	_result_room.text = "В комнату"
+	_room_card.show()
+
+
+func close_pause() -> void:
+	paused = false
+	_pause.hide()
+	_modes.hide()
 
 
 func show_countdown(number: int) -> void:
@@ -114,9 +259,12 @@ func _update_shoulder_hint() -> void:
 	_shoulder_hint.show()
 
 
-func show_finish(winner: String, finish_time: String, player_won := false) -> void:
-	timer.hide()
-	room.hide()
+func show_finish(winner: String, finish_time: String, player_won := false, note := "") -> void:
+	close_pause()
+	_time_card.hide()
+	_place_card.hide()
+	_room_card.hide()
+	_hint_left = 0.0
 	_hint.hide()
 	clear_shoulder_hint()
 	_countdown.hide()
@@ -125,6 +273,16 @@ func show_finish(winner: String, finish_time: String, player_won := false) -> vo
 	else:
 		_result_title.text = "Хот-дог готов!" if winner.is_empty() else "Победитель — %s" % winner
 	_result_time.text = "Время  %s" % finish_time
+	_result_note.text = note
+	_result_note.visible = not note.is_empty()
+
+
+## Карточка с кнопками уезжает в нижнюю половину экрана, сверху празднует сосиска.
+func show_result_actions() -> void:
+	result.anchor_top = 0.5
+	result.offset_top = 0.0
+	_result_actions.show()
+	_result_again.grab_focus()
 
 
 func _build_menu() -> void:
@@ -141,11 +299,7 @@ func _build_menu() -> void:
 	poster.anchor_right = 0.57
 	poster.clip_contents = true
 
-	var art := TextureRect.new()
-	art.texture = MENU_ART
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := MenuMayoShow.new()
 	poster.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.anchor_bottom = 0.70
@@ -269,14 +423,21 @@ func _build_menu() -> void:
 	_quality.select(GameSettings.QUALITY_MODES.find(GameSettings.mode))
 	_quality.item_selected.connect(_select_quality)
 
-	var shortcut := HBoxContainer.new()
-	shortcut.alignment = BoxContainer.ALIGNMENT_CENTER
-	shortcut.add_theme_constant_override("separation", 8)
-	form.add_child(shortcut)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	form.add_child(footer)
 	var key := _label("F11", 13, INK)
 	key.add_theme_stylebox_override("normal", _box(PAPER, 5, BORDER, 7, 2))
-	shortcut.add_child(key)
-	shortcut.add_child(_label("Полный экран / окно", 14, MUTED))
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(key)
+	var key_caption := _label("Полный экран / окно", 14, MUTED)
+	key_caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(key_caption)
+	var quit := _button("Выйти из игры")
+	quit.name = "Quit"
+	quit.custom_minimum_size.x = 184
+	quit.pressed.connect(get_tree().quit)
+	footer.add_child(quit)
 
 
 func _select_quality(index: int) -> void:
@@ -296,38 +457,77 @@ func _build_hud() -> void:
 	add_child(fade)
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	timer = _badge("0:00.0", 28, GOLD)
-	add_child(timer)
-	timer.position = Vector2(24.0, 20.0)
-	timer.hide()
+	# Слева сверху — карточки забега, справа — комната кооператива
+	var stats := HBoxContainer.new()
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.add_theme_constant_override("separation", 10)
+	add_child(stats)
+	stats.position = Vector2(24.0, 20.0)
+	timer = _label("0:00.0", 30, CREAM)
+	_time_card = _stat_card("Время", timer)
+	stats.add_child(_time_card)
+	_place = _label("1 / 1", 30, GOLD)
+	_place_card = _stat_card("Место", _place)
+	stats.add_child(_place_card)
+	_time_card.hide()
+	_place_card.hide()
 
-	var corner := VBoxContainer.new()
-	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner.add_theme_constant_override("separation", 8)
-	add_child(corner)
-	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	corner.offset_right = -24.0
-	corner.offset_left = -24.0
-	corner.offset_top = 20.0
-	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	fps = _badge("", 17, GOLD)
-	fps.size_flags_horizontal = Control.SIZE_SHRINK_END
-	corner.add_child(fps)
+	_fry_round = _label("", 22, CREAM)
+	_fry_card = _stat_card("Картошка фри", _fry_round)
+	stats.add_child(_fry_card)
+	_fry_holder = _label("", 16, Color.WHITE)
+	_fry_round.get_parent().add_child(_fry_holder)
+	_fry_card.hide()
+
+	_room_code = _label("", 30, GOLD)
+	_room_code.add_theme_font_override("font", _heading_font)
+	_room_card = _stat_card("Комната", _room_code)
+	add_child(_room_card)
+	_room_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_room_card.offset_right = -24.0
+	_room_card.offset_left = -24.0
+	_room_card.offset_top = 20.0
+	_room_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_room_card.custom_minimum_size.x = 200.0
+	var room_rows := _room_code.get_parent()
+	room_rows.add_child(_rule())
+	_room_players = _label("", 17, CREAM)
+	room_rows.add_child(_room_players)
+	_room_footer = _label("", 15, GOLD)
+	room_rows.add_child(_room_footer)
+	_room_card.hide()
+
+	fps = _label("", 13, Color(CREAM, 0.6))
+	fps.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.5))
+	fps.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(fps)
+	fps.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	fps.offset_right = -16.0
+	fps.offset_bottom = -12.0
+	fps.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	fps.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	fps.hide()
-	room = _badge("", 17, CREAM)
-	room.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	room.size_flags_horizontal = Control.SIZE_SHRINK_END
-	corner.add_child(room)
-	room.hide()
 
-	_hint = _badge("WASD  Бег     Пробел  Прыжок     Мышь  Камера     Esc  Курсор", 17, CREAM)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_hint)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.offset_bottom = -20.0
-	_hint.offset_top = -60.0
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var hint_row := CenterContainer.new()
+	hint_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint_row)
+	hint_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint_row.offset_top = -64.0
+	hint_row.offset_bottom = -20.0
+	var hint := PanelContainer.new()
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.add_theme_stylebox_override("panel", _box(HUD_FILL, 12, HUD_BORDER, 14, 7))
+	hint_row.add_child(hint)
+	var keys := HBoxContainer.new()
+	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keys.add_theme_constant_override("separation", 6)
+	hint.add_child(keys)
+	for index in CONTROLS.size():
+		if index > 0:
+			keys.add_child(_label("   ", 15, CREAM))
+		keys.add_child(_keycap(CONTROLS[index][0]))
+		keys.add_child(_label(CONTROLS[index][1], 16, CREAM))
+	_hint = hint_row
 	_hint.hide()
 
 	var shoulder_prompt := CenterContainer.new()
@@ -375,6 +575,201 @@ func _build_hud() -> void:
 	_result_time = _label("", 23, CREAM)
 	_result_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_text.add_child(_result_time)
+	_result_note = _label("", 16, Color(CREAM, 0.7))
+	_result_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_text.add_child(_result_note)
+	_result_note.hide()
+	_result_actions = VBoxContainer.new()
+	result_text.add_child(_result_actions)
+	_result_actions.add_child(_spacer(10.0))
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 10)
+	_result_actions.add_child(actions)
+	_result_again = _button("Ещё раз", true)
+	_result_again.name = "PlayAgain"
+	_result_again.custom_minimum_size.x = 190.0
+	_result_again.pressed.connect(restart_requested.emit)
+	actions.add_child(_result_again)
+	_result_room = _button("В комнату")
+	_result_room.custom_minimum_size = Vector2(150.0, 54.0)
+	_result_room.pressed.connect(room_requested.emit)
+	actions.add_child(_result_room)
+	_result_actions.hide()
+
+	_build_pause()
+	_build_modes()
+
+
+func _build_pause() -> void:
+	_pause = ColorRect.new()
+	_pause.name = "Pause"
+	(_pause as ColorRect).color = Color("#1a0e0ab0")
+	# Клик мимо карточки не должен захватывать курсор игрой
+	_pause.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_pause)
+	_pause.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pause.hide()
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _box(Color("#fff5e6"), 22, BORDER, 36, 30))
+	center.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.custom_minimum_size.x = 340.0
+	rows.add_theme_constant_override("separation", 12)
+	card.add_child(rows)
+	var title := _label("Пауза", 46, INK)
+	title.add_theme_font_override("font", _heading_font)
+	rows.add_child(title)
+	_pause_note = _label("", 16, MUTED)
+	_pause_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_pause_note)
+	rows.add_child(_spacer(4.0))
+	_pause_resume = _button("Продолжить", true)
+	_pause_resume.name = "Resume"
+	_pause_resume.pressed.connect(resume_requested.emit)
+	rows.add_child(_pause_resume)
+	_pause_restart = _button("Начать заново")
+	_pause_restart.name = "Restart"
+	_pause_restart.pressed.connect(restart_requested.emit)
+	rows.add_child(_pause_restart)
+	_pause_room = _button("В комнату")
+	_pause_room.name = "Room"
+	_pause_room.pressed.connect(room_requested.emit)
+	rows.add_child(_pause_room)
+	var leave := _button("Выйти в меню")
+	leave.name = "Leave"
+	leave.pressed.connect(leave_requested.emit)
+	rows.add_child(leave)
+	rows.add_child(_spacer(2.0))
+	var shortcut := HBoxContainer.new()
+	shortcut.alignment = BoxContainer.ALIGNMENT_CENTER
+	shortcut.add_theme_constant_override("separation", 8)
+	rows.add_child(shortcut)
+	var key := _label("Esc", 13, INK)
+	key.add_theme_stylebox_override("normal", _box(PAPER, 5, BORDER, 7, 2))
+	shortcut.add_child(key)
+	shortcut.add_child(_label("Вернуться в игру", 14, MUTED))
+
+
+func _build_modes() -> void:
+	_modes = ColorRect.new()
+	_modes.name = "Modes"
+	(_modes as ColorRect).color = Color("#1a0e0ab0")
+	_modes.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_modes)
+	_modes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modes.hide()
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_modes.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _box(Color("#fff5e6"), 22, BORDER, 36, 30))
+	center.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 12)
+	card.add_child(rows)
+	var title := _label("Режим игры", 46, INK)
+	title.add_theme_font_override("font", _heading_font)
+	rows.add_child(title)
+	_modes_note = _label("", 16, MUTED)
+	_modes_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_modes_note)
+	rows.add_child(_spacer(4.0))
+
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 12)
+	rows.add_child(cards)
+	for kind: GameMode.Kind in GameMode.INFO:
+		var mode := _mode_card(GameMode.INFO[kind][0], GameMode.INFO[kind][1], true)
+		mode.pressed.connect(mode_requested.emit.bind(kind))
+		cards.add_child(mode)
+		if kind == GameMode.Kind.HOT_POTATO:
+			_fry_mode = mode
+		if _mode_first == null:
+			_mode_first = mode
+	for i in GameMode.PLACEHOLDERS:
+		cards.add_child(_mode_card("Скоро", "Новый режим уже в духовке", false))
+
+	rows.add_child(_spacer(2.0))
+	var back := _button("Назад")
+	back.name = "Back"
+	back.pressed.connect(resume_requested.emit)
+	rows.add_child(back)
+	var shortcut := HBoxContainer.new()
+	shortcut.alignment = BoxContainer.ALIGNMENT_CENTER
+	shortcut.add_theme_constant_override("separation", 8)
+	rows.add_child(shortcut)
+	var key := _label("Esc", 13, INK)
+	key.add_theme_stylebox_override("normal", _box(PAPER, 5, BORDER, 7, 2))
+	shortcut.add_child(key)
+	shortcut.add_child(_label("Вернуться в комнату", 14, MUTED))
+
+
+## Заглушка выглядит как выключенная карточка, чтобы было видно, что режимы ещё появятся.
+func _mode_card(title: String, about: String, ready: bool) -> Button:
+	var button := _button("", ready)
+	button.custom_minimum_size = Vector2(210.0, 150.0)
+	button.disabled = not ready
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_theme_constant_override("separation", 6)
+	button.add_child(rows)
+	rows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	var color := CREAM if ready else MUTED
+	var name_label := _label(title, 26, color)
+	name_label.add_theme_font_override("font", _heading_font)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(name_label)
+	var about_label := _label(about, 14, Color(color, 0.85))
+	about_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(about_label)
+	return button
+
+
+func _stat_card(caption: String, value: Label) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", _box(HUD_FILL, 14, HUD_BORDER, 16, 9))
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 2)
+	card.add_child(rows)
+	var title := _label(caption.to_upper(), 12, Color(GOLD, 0.75))
+	title.add_theme_font_override("font", _heading_font)
+	rows.add_child(title)
+	value.add_theme_font_override("font", _heading_font)
+	rows.add_child(value)
+	return card
+
+
+func _keycap(value: String) -> Label:
+	var key := _label(value, 13, INK)
+	key.add_theme_font_override("font", _heading_font)
+	key.add_theme_stylebox_override("normal", _box(CREAM, 5, GOLD, 7, 2))
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return key
+
+
+func _rule() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = HUD_BORDER
+	line.custom_minimum_size.y = 1.0
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+func _spacer(height: float) -> Control:
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size.y = height
+	return gap
 
 
 func _badge(value: String, size: int, color: Color) -> Label:

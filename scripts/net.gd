@@ -7,6 +7,8 @@ extends Node
 ## Живёт автозагрузкой, чтобы соединение переживало перезапуск сцены после кат-сцены.
 
 signal race_started
+## Хост вернул всех из режима в комнату
+signal race_ended
 signal player_state(peer_id: int, state: Array)
 signal player_left(peer_id: int)
 signal shoulder_requested(peer_id: int)
@@ -16,7 +18,7 @@ signal winner_decided(peer_id: int, nick: String, time: float)
 signal disconnected
 
 const SOCKET := "hotdogs"
-const BUCKET_PREFIX := "hotdogs:course7:"
+const BUCKET_PREFIX := "hotdogs:course13:"
 const CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const CODE_LENGTH := 4
 const MAX_PLAYERS := 8
@@ -29,6 +31,8 @@ var nick := ""
 var nicks := {}
 var race_running := false
 var race_seed := 0
+var mode := GameMode.Kind.RACE
+var fry := FryMatch.new()
 var error := ""
 
 var _peer: EOSGMultiplayerPeer
@@ -106,13 +110,78 @@ func join_async(p_nick: String, p_code: String) -> bool:
 	return true
 
 
-func start_race() -> void:
-	if is_host() and not race_running:
-		_start_race.rpc(randi())
+## Пока режим не запущен, все в комнате; режим выбирает только хост.
+func start_mode(p_mode: GameMode.Kind) -> void:
+	if is_host() and not race_running and (p_mode != GameMode.Kind.HOT_POTATO or nicks.size() >= 2):
+		_start_race.rpc(randi(), p_mode)
+
+
+## Хост начинает заезд заново в любой момент: новый сид отсекает финиш и толчки старого заезда.
+func restart_race() -> void:
+	if is_host() and (mode != GameMode.Kind.HOT_POTATO or nicks.size() >= 2):
+		_start_race.rpc(randi(), mode)
+
+
+func end_race() -> void:
+	if is_host() and race_running:
+		_end_race.rpc()
+
+
+## Выход из комнаты по желанию игрока. Если уходит хост, у остальных сработает server_disconnected.
+func leave() -> void:
+	if not active:
+		return
+	if _lobby != null:
+		_lobby.destroy_async()
+		_lobby = null
+	_close()
+	code = ""
+	error = ""
 
 
 func race_elapsed() -> float:
 	return (Time.get_ticks_msec() - _race_started_msec) / 1000.0 if race_running else 0.0
+
+
+func is_fry_match() -> bool:
+	return race_running and mode == GameMode.Kind.HOT_POTATO
+
+
+func fry_finished() -> bool:
+	return is_fry_match() and fry.finished()
+
+
+func pass_fry(attacker_id: int, target_id: int) -> void:
+	if is_host() and is_fry_match() and fry.pass_to(attacker_id, target_id, race_elapsed()):
+		_broadcast_fry()
+
+
+func eliminate_fry_fall(id: int) -> void:
+	if is_host() and is_fry_match() and fry.eliminate_fall(id, race_elapsed()):
+		_broadcast_fry()
+
+
+func _process(_delta: float) -> void:
+	if is_fry_match() and is_host() and fry.advance(race_elapsed()):
+		_broadcast_fry()
+
+
+func _broadcast_fry(peer_id := 0) -> void:
+	_fry_state.rpc_id(peer_id, race_seed, fry.round_number, fry.holder, fry.deadline, fry.alive, fry.last_eliminated,
+		fry.return_target, fry.return_unlock_at)
+
+
+@rpc("authority", "call_local", "reliable")
+func _fry_state(seed_value: int, round_number: int, holder: int, deadline: float,
+		alive: Array[int], last_eliminated: int, return_target: int, return_unlock_at: float) -> void:
+	if is_fry_match() and race_seed == seed_value:
+		fry.round_number = round_number
+		fry.holder = holder
+		fry.deadline = deadline
+		fry.alive = alive.duplicate()
+		fry.last_eliminated = last_eliminated
+		fry.return_target = return_target
+		fry.return_unlock_at = return_unlock_at
 
 
 func send_state(state: Array) -> void:
@@ -139,9 +208,9 @@ func claim_finish(time: float) -> void:
 	if not active:
 		return
 	if is_host():
-		_claim_finish(time)
+		_claim_finish(race_seed, time)
 	else:
-		_claim_finish.rpc_id(1, time)
+		_claim_finish.rpc_id(1, race_seed, time)
 
 
 func nick_of(peer_id: int) -> String:
@@ -155,26 +224,42 @@ func _hello(p_nick: String) -> void:
 	if not multiplayer.is_server():
 		return
 	nicks[multiplayer.get_remote_sender_id()] = p_nick.strip_edges().left(16)
-	_sync.rpc(nicks, race_running, race_seed, race_elapsed())
+	_sync.rpc(nicks, race_running, race_seed, mode, race_elapsed())
+	if is_fry_match():
+		_broadcast_fry(multiplayer.get_remote_sender_id())
 
 
 @rpc("authority", "reliable")
-func _sync(p_nicks: Dictionary, p_race_running: bool, p_race_seed: int, elapsed: float) -> void:
+func _sync(p_nicks: Dictionary, p_race_running: bool, p_race_seed: int, p_mode: GameMode.Kind, elapsed: float) -> void:
 	var joined_race := p_race_running and (not race_running or race_seed != p_race_seed)
 	nicks = p_nicks
 	race_running = p_race_running
 	race_seed = p_race_seed
+	mode = p_mode
 	if joined_race:
+		fry = FryMatch.new()
 		_race_started_msec = Time.get_ticks_msec() - roundi(elapsed * 1000.0)
 		race_started.emit()
 
 
 @rpc("authority", "call_local", "reliable")
-func _start_race(seed_value: int) -> void:
+func _start_race(seed_value: int, p_mode: GameMode.Kind) -> void:
 	race_seed = seed_value
+	mode = p_mode
 	_race_started_msec = Time.get_ticks_msec()
 	race_running = true
+	fry = FryMatch.new()
 	race_started.emit()
+	if p_mode == GameMode.Kind.HOT_POTATO and is_host():
+		fry.start(nicks.keys(), race_elapsed())
+		_broadcast_fry()
+
+
+@rpc("authority", "call_local", "reliable")
+func _end_race() -> void:
+	race_running = false
+	fry = FryMatch.new()
+	race_ended.emit()
 
 
 @rpc("any_peer", "unreliable_ordered")
@@ -202,8 +287,8 @@ func _shoulder_hit(seed_value: int, attacker_id: int, target_id: int, impulse: V
 
 
 @rpc("any_peer", "reliable")
-func _claim_finish(time: float) -> void:
-	if not multiplayer.is_server() or not race_running:
+func _claim_finish(seed_value: int, time: float) -> void:
+	if not multiplayer.is_server() or not race_running or mode != GameMode.Kind.RACE or seed_value != race_seed:
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0:
@@ -222,10 +307,16 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	nicks.erase(peer_id)
 	player_left.emit(peer_id)
 	if multiplayer.is_server():
-		_sync.rpc(nicks, race_running, race_seed, race_elapsed())
+		_sync.rpc(nicks, race_running, race_seed, mode, race_elapsed())
+		if is_fry_match() and not fry_finished() and fry.alive.has(peer_id):
+			fry.remove_player(peer_id, race_elapsed())
+			_broadcast_fry()
 
 
 func _on_server_disconnected() -> void:
+	# Сами вышли через leave() — это не обрыв связи
+	if not active:
+		return
 	_close()
 	error = "Хост вышел из игры"
 	disconnected.emit()
@@ -287,6 +378,9 @@ func _close() -> void:
 	active = false
 	race_running = false
 	race_seed = 0
+	fry = FryMatch.new()
 	nicks = {}
 	multiplayer.multiplayer_peer = null
+	if _peer != null:
+		_peer.close()
 	_peer = null

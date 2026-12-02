@@ -4,6 +4,7 @@ extends Node3D
 ## Трасса собирается по общему зерну генерации. У каждого участка свои координаты и направление.
 
 enum Obstacle { STAIRS, STAGGERED, SPINNER, DISCS }
+enum Layout { RACE, ROOM, FRY_ARENA }
 
 class JumpRun:
 	var edges := PackedVector2Array()
@@ -64,6 +65,8 @@ const TURN_APPROACH := 5.1
 # Хорда шириной с дорожку. На самом крутом повороте обе хорды ещё разделены дугой.
 const JOIN_DISTANCE := WIDTH * 0.5
 const TURN_RADIUS := sqrt(JOIN_DISTANCE ** 2 + (WIDTH * 0.5) ** 2)
+const FRY_RADIUS := 13.5
+const FRY_SPAWN_RADIUS := 10.0
 
 # Вращающаяся палка на пицце
 const PIZZA_RADIUS := 5.5
@@ -87,6 +90,7 @@ const JET_ACTIVE := Color("#ff5634")
 const OUTLINE := preload("res://scripts/toon_outline.tres")
 
 var layout_seed := 0
+var layout: Layout
 var spawn_point := Vector3.ZERO
 var spawn_heading := PI * 0.5
 var time := 0.0
@@ -102,17 +106,25 @@ var _foot_ray := PhysicsRayQueryParameters3D.new()
 var _edge_strips: Array[Transform3D] = []
 
 
-func _init(seed_value: int, elapsed: float) -> void:
+func _init(seed_value: int, elapsed: float, track_layout := Layout.RACE) -> void:
 	layout_seed = seed_value
+	layout = track_layout
 	time = elapsed
 	_rng.seed = layout_seed
-	_build()
+	match layout:
+		Layout.ROOM:
+			_build_room()
+		Layout.FRY_ARENA:
+			_build_fry_arena()
+		Layout.RACE:
+			_build()
 	_move_parts()
 
 
 func _ready() -> void:
 	add_child(_footsteps)
-	spawn_point = legs[0].frame.to_global(Vector3(SPAWN_X, 0.0, 0.0))
+	var offset := Vector3.ZERO if layout == Layout.FRY_ARENA else Vector3.RIGHT * SPAWN_X
+	spawn_point = legs[0].frame.to_global(offset)
 
 
 func _physics_process(delta: float) -> void:
@@ -150,6 +162,9 @@ func side_at(feet: Vector3) -> Vector3:
 
 # Horizontal clearance from the complete route, including turn centers and endpoints.
 func distance_to_route(point: Vector3) -> float:
+	if layout == Layout.FRY_ARENA:
+		var offset := point - global_position
+		return maxf(0.0, Vector2(offset.x, offset.z).length() - FRY_RADIUS)
 	var leg := _nearest_leg(point)
 	var local := leg.frame.to_local(point)
 	return Vector2(local.x - clampf(local.x, 0.0, _leg_limit(leg)), local.z).length()
@@ -342,6 +357,81 @@ func _build() -> void:
 	position = Vector3(TABLE_EDGE, 0.0, 0.0) - junction
 
 
+## Широкая площадка, примыкающая к столу с булочкой, и уступы, на которые можно запрыгнуть.
+func _build_room() -> void:
+	var edge_material := _toon(Color("f7d797"), false)
+	var wood := _ingredient(Color("e8b877"), Color("aa7248"), 0)
+	var cheese := _ingredient(Color("ffc953"), Color("df8b2c"), 1)
+	var bread := _ingredient(Color("edb273"), Color("af713f"), 2)
+	_surface_types = {wood: FootstepEffects.Surface.WOOD, cheese: FootstepEffects.Surface.CHEESE,
+		bread: FootstepEffects.Surface.BREAD}
+
+	var leg := Leg.new()
+	legs.append(leg)
+	add_child(leg.frame)
+	var length := _slab(leg, 0.0, 16.0, 14.0, 0.0, wood)
+	# Лесенка вдоль одного края и высокий блок у другого; низ уступов утоплен в пол
+	for i in 3:
+		var top := 0.55 * (i + 1)
+		_slab(leg, 5.5 + i * 2.2, 2.2, 3.0, top, cheese if i % 2 == 0 else bread, -5.0, top + THICKNESS)
+	_slab(leg, 9.0, 3.0, 3.0, 1.2, bread, 5.0, 1.2 + THICKNESS)
+	leg.length = _slab(leg, length, 3.0, WIDTH, 0.0, bread)
+
+	var edges := _create_batch(leg.frame, BoxMesh.new(), edge_material, _edge_strips.size())
+	for index in _edge_strips.size():
+		edges.set_instance_transform(index, _edge_strips[index])
+	_edge_strips.clear()
+	position = Vector3(TABLE_EDGE - leg.length, 0.0, 0.0)
+
+
+func _build_fry_arena() -> void:
+	position.x = TABLE_EDGE - FRY_RADIUS - 6.0
+	var leg := Leg.new()
+	legs.append(leg)
+	add_child(leg.frame)
+	var crust := _ingredient(Color("#e5a151"), Color("#a55230"), 2)
+	var cheese := _ingredient(Color("#ffc450"), Color("#bf5a2e"), 1)
+	var toast := _ingredient(Color("#ce713c"), Color("#78352a"), 2)
+	var pickle := _ingredient(Color("#8cad4f"), Color("#426b2f"), 0)
+	_surface_types = {crust: FootstepEffects.Surface.BREAD, cheese: FootstepEffects.Surface.CHEESE,
+		toast: FootstepEffects.Surface.TOAST, pickle: FootstepEffects.Surface.LIME}
+	_disc(leg.frame, StaticBody3D.new(), Vector3.ZERO, FRY_RADIUS, crust)
+
+	var stripe := _toon(Color("#ffe2ae"), false)
+	for radius in [PIZZA_RADIUS + 0.15, FRY_RADIUS - 0.45]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = radius - 0.09
+		ring.outer_radius = radius + 0.09
+		ring.rings = 96
+		ring.ring_segments = 8
+		_mesh(leg.frame, ring, stripe, Vector3.UP * 0.02).scale.y = 0.2
+
+	for index in 4:
+		var angle := PI / 4.0 + TAU * index / 4.0
+		var height := 0.85 if index % 2 == 0 else 1.2
+		var block := StaticBody3D.new()
+		var material := cheese if index % 2 == 0 else toast
+		block.set_meta(&"step_surface", _surface_types[material])
+		block.position = Vector3(cos(angle) * 8.3, height * 0.5, sin(angle) * 8.3)
+		block.rotation.y = -angle
+		leg.frame.add_child(block)
+		_box(block, Vector3(1.65, height, 3.0), material)
+
+	for side in [-1.0, 1.0]:
+		var center := Vector3(side * 6.8, 0.6, 0.0)
+		_disc(leg.frame, StaticBody3D.new(), center, 2.0, toast)
+		_disc(leg.frame, StaticBody3D.new(), center + Vector3(side * 0.45, 0.6, 0.0), 1.15, pickle)
+		_add_oil_puddle(leg.frame, Vector3(side * 3.6, 0.025, side * 10.1))
+
+	var spinner := Spinner.new()
+	spinner.phase = _rng.randf_range(0.0, TAU)
+	spinner.speed = 1.15
+	spinner.arm = _build_spinner(leg.frame, Vector3.ZERO, _toon(Color("#c63c2b")))
+	_spinners.append(spinner)
+	_add_ketchup_jets(leg, [Vector3(-2.9, 0.0, 6.8), Vector3(2.9, 0.0, -6.8),
+		Vector3(2.9, 0.0, 6.8), Vector3(-2.9, 0.0, -6.8)])
+
+
 func _ingredient(base: Color, accent: Color, kind: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/picnic_surface.gdshader")
@@ -513,27 +603,36 @@ func _build_crossing(leg: Leg, x: float, lime: Material) -> float:
 
 
 func _build_oil(leg: Leg, x: float, wood: Material, side: float) -> float:
-	var oil := _toon(Color("#c8871d"), false)
-	oil.roughness = 0.2
-	var glint := _toon(Color("#ffe79c"), false)
 	leg.oil_run = Vector2(x - 5.0, x + 10.0)
 	for i in 2:
-		var center := Vector3(x + 2.5 + i * 4.7, leg.top + 0.025, side * 2.15)
-		var surface := CylinderMesh.new()
-		surface.top_radius = 1.0
-		surface.bottom_radius = 1.0
-		surface.height = 0.025
-		surface.rings = 0
-		var puddle := _mesh(leg.frame, surface, oil, center)
-		puddle.scale = Vector3(OIL_RADII.x, 1.0, OIL_RADII.y)
-		_oil_spills.append(puddle)
-		_mesh(puddle, surface, glint, Vector3(-0.3, 0.016, -0.32)).scale = Vector3(0.36, 0.25, 0.08)
-		_mesh(puddle, surface, glint, Vector3(0.19, 0.016, -0.36)).scale = Vector3(0.09, 0.25, 0.05)
+		_add_oil_puddle(leg.frame, Vector3(x + 2.5 + i * 4.7, leg.top + 0.025, side * 2.15))
 		side = -side
 	return _slab(leg, x, 10.0, WIDTH, leg.top, wood)
 
 
+func _add_oil_puddle(parent: Node3D, center: Vector3) -> void:
+	var oil := _toon(Color("#c8871d"), false)
+	oil.roughness = 0.2
+	var glint := _toon(Color("#ffe79c"), false)
+	var surface := CylinderMesh.new()
+	surface.top_radius = 1.0
+	surface.bottom_radius = 1.0
+	surface.height = 0.025
+	surface.rings = 0
+	var puddle := _mesh(parent, surface, oil, center)
+	puddle.scale = Vector3(OIL_RADII.x, 1.0, OIL_RADII.y)
+	_oil_spills.append(puddle)
+	_mesh(puddle, surface, glint, Vector3(-0.3, 0.016, -0.32)).scale = Vector3(0.36, 0.25, 0.08)
+	_mesh(puddle, surface, glint, Vector3(0.19, 0.016, -0.36)).scale = Vector3(0.09, 0.25, 0.05)
+
+
 func _build_ketchup_jets(leg: Leg, x: float, wood: Material, side: float) -> float:
+	_add_ketchup_jets(leg, [Vector3(x + 2.8, leg.top, side * 1.15),
+		Vector3(x + 8.6, leg.top, -side * 1.15)])
+	return _slab(leg, x, 11.5, WIDTH, leg.top, wood)
+
+
+func _add_ketchup_jets(leg: Leg, positions: Array[Vector3]) -> void:
 	var metal := _toon(Color("#695254"))
 	var ketchup := _toon(Color("#df2923"))
 	var cap := CylinderMesh.new()
@@ -554,11 +653,11 @@ func _build_ketchup_jets(leg: Leg, x: float, wood: Material, side: float) -> flo
 	var drops := SphereMesh.new()
 	drops.radius = 0.24
 	drops.height = 0.48
-	for i in 2:
+	for i in positions.size():
 		var jet := KetchupJet.new()
-		jet.phase = i * JET_PERIOD * 0.5 + fposmod(float(layout_seed), JET_PERIOD)
+		jet.phase = i * JET_PERIOD / positions.size() + fposmod(float(layout_seed), JET_PERIOD)
 		jet.nozzle = Node3D.new()
-		jet.nozzle.position = Vector3(x + 2.8 + i * 5.8, leg.top, side * 1.15)
+		jet.nozzle.position = positions[i]
 		leg.frame.add_child(jet.nozzle)
 		_mesh(jet.nozzle, cap, metal, Vector3.UP * 0.08)
 		jet.warning = _toon(JET_IDLE, false)
@@ -573,8 +672,6 @@ func _build_ketchup_jets(leg: Leg, x: float, wood: Material, side: float) -> flo
 			_mesh(jet.stream, drops, ketchup, offset).scale.y = 0.4
 		_jets.append(jet)
 		leg.ketchup_jets.append(jet)
-		side = -side
-	return _slab(leg, x, 11.5, WIDTH, leg.top, wood)
 
 
 func _slab(leg: Leg, from_x: float, length: float, width: float, top: float, mat: Material, z := 0.0, thickness := THICKNESS) -> float:
