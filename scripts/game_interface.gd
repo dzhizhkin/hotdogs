@@ -135,7 +135,7 @@ func set_room(code: String, players: String, footer: String) -> void:
 	_room_footer.visible = not footer.is_empty()
 
 
-## Пустой restart_text или room_text прячет кнопку: в кооп их видит только хост.
+## Пустой restart_text или room_text прячет кнопку: в кооп их видит только ведущий.
 func open_pause(restart_text: String, note: String, room_text := "") -> void:
 	paused = true
 	_modes.hide()
@@ -190,7 +190,7 @@ func show_fry_result(title: String, message: String, host: bool) -> void:
 	clear_shoulder_hint()
 	_result_title.text = title
 	_result_time.text = message
-	_result_note.text = "" if host else "Следующий матч запускает хост"
+	_result_note.text = "" if host else "Следующий матч запускает ведущий"
 	_result_note.visible = not host
 	_result_room.text = "В комнату" if host else "Выйти из комнаты"
 	result.modulate.a = 1.0

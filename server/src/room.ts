@@ -1,0 +1,383 @@
+import { DurableObject } from "cloudflare:workers";
+import type { Env } from "./index";
+import { blocked, History, inReach, parseState, passFry, removePlayer, startFry, windup } from "./match";
+import type { Attempt, Fry, State } from "./match";
+
+const MAX_PLAYERS = 8;
+const EMPTY_ROOM_MS = 60_000;
+
+interface RoomState {
+	ticket: string;
+	emptyUntil: number;
+	nextId: number;
+	leader: number;
+	seed: number;
+	started: number;
+	mode: number;
+	fry?: Fry;
+}
+
+interface Player {
+	id: number;
+	nick: string;
+	lastAttempt: number;
+	readyAt: number;
+	protectedUntil: number;
+}
+
+export class Room extends DurableObject<Env> {
+	private room = this.ctx.storage.kv.get<RoomState>("room");
+	private histories = new Map<number, History>();
+	private latest = new Map<number, State>();
+	private attempts = new Map<number, Attempt>();
+	private buffered = new Map<number, number>();
+	private pendingStates = new Map<number, State>();
+	private tick?: ReturnType<typeof setTimeout>;
+
+	async reserve() {
+		if (this.room && (!this.room.emptyUntil || this.room.emptyUntil > Date.now())) return null;
+		const ticket = crypto.randomUUID();
+		this.room = { ticket, emptyUntil: Date.now() + EMPTY_ROOM_MS, nextId: 1, leader: 0,
+			seed: 0, started: 0, mode: 0 };
+		this.save();
+		await this.scheduleAlarm();
+		return ticket;
+	}
+
+	async fetch(request: Request): Promise<Response> {
+		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response(null, { status: 426 });
+		const [client, server] = Object.values(new WebSocketPair());
+		this.ctx.acceptWebSocket(server);
+		const sockets = this.players();
+		const url = new URL(request.url);
+		const nick = Array.from((url.searchParams.get("name") ?? "").trim()).slice(0, 16).join("");
+		let error = "";
+		if (!this.room || (this.room.emptyUntil && this.room.emptyUntil <= Date.now())) error = "not_found";
+		else if (!nick) error = "bad_name";
+		else if (sockets.length >= MAX_PLAYERS) error = "full";
+		else if (this.room.ticket && url.searchParams.get("ticket") !== this.room.ticket) error = "not_found";
+		if (error || !this.room) {
+			this.send(server, { t: "error", error });
+			server.close(4000, error);
+			return new Response(null, { status: 101, webSocket: client });
+		}
+		const room = this.room;
+		const id = room.nextId++;
+		if (!room.leader) room.leader = id;
+		room.ticket = "";
+		room.emptyUntil = 0;
+		this.attach(server, { id, nick, lastAttempt: 0, readyAt: 0, protectedUntil: 0 });
+		this.save();
+		this.send(server, { t: "welcome", id, now: Date.now(), ...this.snapshot() });
+		this.broadcast({ t: "players", ...this.roster() }, server);
+		await this.scheduleAlarm();
+		return new Response(null, { status: 101, webSocket: client });
+	}
+
+	async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+		const player = this.player(ws);
+		const room = this.room;
+		if (!player || !room || typeof raw !== "string" || raw.length > 1024) return;
+		let msg: Record<string, unknown>;
+		try {
+			msg = JSON.parse(raw);
+		} catch {
+			return;
+		}
+		if (!msg || typeof msg !== "object") return;
+		const now = Date.now();
+		if (msg.t === "ping" && Number.isSafeInteger(msg.sent)) {
+			this.send(ws, { t: "pong", sent: msg.sent, now });
+			return;
+		}
+		if (room.fry?.deadline && room.fry.deadline <= now) await this.expireRound(now);
+		switch (msg.t) {
+			case "start":
+			case "restart":
+				if (player.id !== room.leader || (msg.t === "start" && room.started)) return;
+				if (msg.t === "restart" && !room.started) return;
+				await this.start(msg.t === "restart" ? room.mode : msg.mode, now);
+				return;
+			case "end":
+				if (player.id === room.leader && room.started) await this.end({ t: "end" });
+				return;
+			case "state": {
+				const state = parseState(msg.state, room.seed, now);
+				if (!state) return;
+				const previous = this.latest.get(player.id);
+				const fallingOut = room.fry && state[0][1] < -2.4;
+				if (previous && (state[6] <= previous[6] ||
+					(!fallingOut && state[6] - previous[6] < 30 && state[3] === previous[3] && state[4] === previous[4]))) return;
+				this.record(player.id, state);
+				this.pendingStates.set(player.id, state);
+				this.queueTick();
+				if (room.fry && fallingOut && removePlayer(room.fry, player.id, now, "fall")) {
+					await this.fryChanged();
+				}
+				return;
+			}
+		}
+		if (!room.started || msg.seed !== room.seed) return;
+		if (msg.t === "finish" && room.mode === 0) {
+			await this.end({ t: "winner", id: player.id, nick: player.nick, time: Math.max(0, (now - room.started) / 1000) });
+		} else if (msg.t === "shove" && room.mode === 0 && player.readyAt <= now) {
+			this.buffered.set(player.id, now + 180);
+			this.queueTick();
+		} else if (msg.t === "pass" && room.fry) {
+			this.startPass(ws, player, msg, room.fry, now);
+		}
+	}
+
+	async webSocketClose(ws: WebSocket) {
+		const player = this.player(ws);
+		const room = this.room;
+		if (!player || !room) return;
+		ws.serializeAttachment(null);
+		this.histories.delete(player.id);
+		this.latest.delete(player.id);
+		this.pendingStates.delete(player.id);
+		this.attempts.delete(player.id);
+		this.buffered.delete(player.id);
+		const remaining = this.players();
+		if (room.leader === player.id) room.leader = remaining[0]?.id ?? 0;
+		this.broadcast({ t: "left", id: player.id, ...this.roster() }, ws);
+		if (!remaining.length) {
+			room.emptyUntil = Date.now() + EMPTY_ROOM_MS;
+			await this.end({ t: "end" });
+		} else if (room.fry && removePlayer(room.fry, player.id, Date.now(), "left")) {
+			await this.fryChanged();
+		} else {
+			this.save();
+		}
+	}
+
+	async webSocketError(ws: WebSocket) {
+		await this.webSocketClose(ws);
+	}
+
+	async alarm() {
+		if (!this.room) return;
+		const now = Date.now();
+		if (this.room.emptyUntil && now >= this.room.emptyUntil) {
+			this.ctx.storage.kv.delete("room");
+			this.room = undefined;
+			return;
+		}
+		if (!await this.expireRound(now)) await this.scheduleAlarm();
+	}
+
+	private async start(mode: unknown, now: number) {
+		const ids = this.players().map(({ id }) => id);
+		if ((mode !== 0 && mode !== 1) || (mode === 1 && ids.length < 2)) return;
+		const room = this.room!;
+		room.seed = (crypto.getRandomValues(new Uint32Array(1))[0] || 1);
+		room.started = now;
+		room.mode = mode;
+		room.fry = mode === 1 ? startFry(ids, now) : undefined;
+		this.resetMotion();
+		for (const ws of this.ctx.getWebSockets()) {
+			const player = this.player(ws);
+			if (player) this.attach(ws, { ...player, lastAttempt: 0, readyAt: 0, protectedUntil: 0 });
+		}
+		this.save();
+		this.broadcast({ t: "start", ...this.snapshot() });
+		await this.scheduleAlarm();
+	}
+
+	private async end(message: object) {
+		this.room!.started = 0;
+		this.room!.fry = undefined;
+		this.resetMotion();
+		this.save();
+		this.broadcast(message);
+		await this.scheduleAlarm();
+	}
+
+	private resetMotion() {
+		this.histories.clear();
+		this.latest.clear();
+		this.attempts.clear();
+		this.buffered.clear();
+		this.pendingStates.clear();
+	}
+
+	private async expireRound(now: number) {
+		const fry = this.room?.fry;
+		if (!fry?.deadline || fry.deadline > now) return false;
+		removePlayer(fry, fry.holder, now, "timeout");
+		await this.fryChanged();
+		return true;
+	}
+
+	private async fryChanged() {
+		this.save();
+		this.broadcast({ t: "fry", fry: this.room!.fry });
+		await this.scheduleAlarm();
+	}
+
+	private async scheduleAlarm() {
+		const time = this.room?.emptyUntil || this.room?.fry?.deadline;
+		if (time) await this.ctx.storage.setAlarm(time);
+		else await this.ctx.storage.deleteAlarm();
+	}
+
+	private startPass(ws: WebSocket, player: Player, msg: Record<string, unknown>, fry: Fry, now: number) {
+		const { attempt, target, view } = msg;
+		if (typeof attempt !== "number" || !Number.isSafeInteger(attempt) || attempt <= player.lastAttempt) return;
+		player.lastAttempt = attempt;
+		this.attach(ws, player);
+		const attacker = parseState(msg.state, this.room!.seed, now);
+		let reason = "";
+		if (msg.round !== fry.round || !fry.deadline || now >= fry.deadline) reason = "round ended";
+		else if (typeof target !== "number" || target === player.id ||
+			!fry.alive.includes(player.id) || !fry.alive.includes(target)) reason = "no eligible target";
+		else if (target === blocked(fry, player.id, now)) reason = "return lock";
+		else if (player.readyAt > now || this.protectedPair(player.id, target, now)) reason = "cooldown or protection";
+		else if (!attacker || typeof view !== "number" || !Number.isSafeInteger(view) ||
+			view < attacker[6] - 300 || view > attacker[6] + 50) reason = "stale input";
+		else {
+			const victim = this.histories.get(target)?.at(view);
+			if (victim && inReach(attacker, victim, false, true)) {
+				this.record(player.id, attacker);
+				const pending = windup(attacker, victim, target, now, fry, attempt);
+				pending.carrying = fry.holder === player.id;
+				this.beginAttempt(ws, player, pending, now);
+				return;
+			}
+			reason = "out of reach or missing samples";
+		}
+		this.send(ws, { t: "pass_result", attempt, result: "reject " + reason });
+	}
+
+	private record(id: number, state: State) {
+		let history = this.histories.get(id);
+		if (!history) this.histories.set(id, history = new History());
+		if (history.add(state)) this.latest.set(id, state);
+	}
+
+	private beginAttempt(ws: WebSocket, player: Player, attempt: Attempt, now: number) {
+		player.readyAt = now + 4000;
+		this.attach(ws, player);
+		this.attempts.set(player.id, attempt);
+		this.broadcast({ t: "windup", id: player.id, target: attempt.target, direction: attempt.direction });
+		this.queueTick();
+	}
+
+	private queueTick() {
+		this.tick ??= setTimeout(() => {
+			this.tick = undefined;
+			this.updateMotion();
+		}, 25);
+	}
+
+	private updateMotion() {
+		const room = this.room;
+		if (!room) return;
+		const now = Date.now();
+		if (this.pendingStates.size) {
+			for (const ws of this.ctx.getWebSockets()) {
+				const player = this.player(ws);
+				if (player) {
+					const states = [...this.pendingStates].filter(([id]) => id !== player.id);
+					if (states.length) this.send(ws, { t: "states", states });
+				}
+			}
+			this.pendingStates.clear();
+		}
+		const connections = new Map(this.ctx.getWebSockets().flatMap((ws) => {
+			const player = this.player(ws);
+			return player ? [[player.id, { ws, player }] as const] : [];
+		}));
+		for (const [id, expires] of this.buffered) {
+			const sender = connections.get(id);
+			if (!sender || expires < now) {
+				this.buffered.delete(id);
+				continue;
+			}
+			const attacker = this.latest.get(id);
+			if (!attacker || now - attacker[6] > 250 || sender.player.readyAt > now) continue;
+			const rivals = [...this.latest].filter(([target, state]) => target !== id &&
+				now - state[6] <= 250 && inReach(attacker, state, false, false) && !this.protectedPair(id, target, now));
+			rivals.sort((a, b) => this.distance(attacker, a[1]) - this.distance(attacker, b[1]));
+			const nearest = rivals[0];
+			if (nearest) {
+				this.buffered.delete(id);
+				this.beginAttempt(sender.ws, sender.player, windup(attacker, nearest[1], nearest[0], now), now);
+			}
+		}
+		for (const [id, attempt] of this.attempts) {
+			if (attempt.contact > now) continue;
+			const sender = connections.get(id);
+			const victim = connections.get(attempt.target);
+			const fry = room.fry;
+			const live = !fry || (fry.round === attempt.round && fry.deadline > now &&
+				fry.alive.includes(id) && fry.alive.includes(attempt.target));
+			const attacker = this.latest.get(id);
+			const target = this.latest.get(attempt.target);
+			if (fry && live && sender && victim && attacker && target && now < attempt.contact + 200 &&
+				Math.min(attacker[6], target[6]) < attempt.contact) continue;
+			this.attempts.delete(id);
+			const a = fry ? this.histories.get(id)?.at(attempt.contact) : attacker;
+			const b = fry ? this.histories.get(attempt.target)?.at(attempt.contact) : target;
+			let result = "miss contact range";
+			if (live && sender && victim && a && b && (fry || now - Math.min(a[6], b[6]) <= 250) &&
+				inReach(a, b, true, !!fry) && !this.protectedPair(id, attempt.target, now)) {
+				victim.player.protectedUntil = now + 900;
+				this.attach(victim.ws, victim.player);
+				const passed = fry && attempt.carrying && passFry(fry, id, attempt.target, now);
+				if (passed) {
+					this.save();
+					this.broadcast({ t: "fry", fry });
+				}
+				this.broadcast({ t: "hit", id, target: attempt.target, direction: attempt.direction, position: b[0] });
+				result = passed ? "passed" : "hit without pass";
+			}
+			if (sender && attempt.id !== undefined) this.send(sender.ws, { t: "pass_result", attempt: attempt.id, result });
+		}
+		if (this.buffered.size || this.attempts.size) this.queueTick();
+	}
+
+	private distance(a: State, b: State) {
+		return Math.hypot(a[0][0] - b[0][0], a[0][2] - b[0][2]);
+	}
+
+	private protectedPair(id: number, target: number, now: number) {
+		return this.players().some((player) => (player.id === id || player.id === target) && player.protectedUntil > now);
+	}
+
+	private roster() {
+		return { leader: this.room!.leader, players: this.players().map(({ id, nick }) => [id, nick]) };
+	}
+
+	private snapshot() {
+		const { seed, started, mode, fry } = this.room!;
+		return { ...this.roster(), seed, started, mode, fry };
+	}
+
+	private players() {
+		return this.ctx.getWebSockets()
+			.map((ws) => this.player(ws))
+			.filter((player): player is Player => player != null)
+			.sort((a, b) => a.id - b.id);
+	}
+
+	private player(ws: WebSocket): Player | null {
+		return ws.deserializeAttachment() as Player | null;
+	}
+
+	private attach(ws: WebSocket, player: Player) {
+		ws.serializeAttachment(player);
+	}
+
+	private send(ws: WebSocket, message: object) {
+		if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+	}
+
+	private broadcast(message: object, except?: WebSocket) {
+		for (const ws of this.ctx.getWebSockets()) if (ws !== except) this.send(ws, message);
+	}
+
+	private save() {
+		this.ctx.storage.kv.put("room", this.room!);
+	}
+}

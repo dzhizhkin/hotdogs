@@ -157,20 +157,9 @@ var _shove_direction := Vector3.ZERO
 var _shoulder_cooldown_left := 0.0
 var _shoulder_requests: Dictionary[int, float] = {}
 const FRY_REWIND_MS := 300
-const FRY_CONTACT_WAIT_MS := 200
 const FRY_SHOVE_HEIGHT := 2.0
 
-class FryAttempt:
-	var id: int
-	var round_number: int
-	var target: int
-	var contact_msec: int
-	var direction: Vector3
-	var carrying: bool
-
 var _fry_history: Dictionary[int, FryPassHistory] = {}
-var _fry_attempts: Dictionary[int, FryAttempt] = {}
-var _last_fry_attempt: Dictionary[int, int] = {}
 var _fry_input_id := 0
 var _fry_buffer_until := 0
 var _fry_pending_until := 0
@@ -236,10 +225,8 @@ func _ready() -> void:
 	Net.race_ended.connect(_on_race_ended)
 	Net.player_state.connect(_on_player_state)
 	Net.player_left.connect(_on_player_left)
-	Net.shoulder_requested.connect(_queue_shoulder_request)
 	Net.shoulder_windup.connect(_show_shoulder_windup)
-	Net.shoulder_hit.connect(_apply_shoulder_hit)
-	Net.fry_pass_requested.connect(_start_fry_attempt)
+	Net.shoulder_hit.connect(_on_online_shoulder_hit)
 	Net.fry_pass_resolved.connect(_resolve_local_fry_attempt)
 	Net.winner_decided.connect(_on_winner_decided)
 	Net.disconnected.connect(_on_net_disconnected)
@@ -254,7 +241,7 @@ func _ready() -> void:
 			_enter_play(GameSettings.bot_difficulty, start == SoloStart.ROOM, start == SoloStart.FRY)
 			return
 		_ui.menu.show()
-		# Сюда же возвращаемся из кооп-комнаты: показываем, почему, например «Хост вышел из игры»
+		# Сюда же возвращаемся из кооп-комнаты: показываем, почему, например потерю соединения
 		_ui.set_menu_busy(false, Net.error)
 		Net.error = ""
 		return
@@ -467,15 +454,11 @@ func _update_play(delta: float) -> void:
 		_update_fry(delta)
 		var match_state := Net.fry if Net.active else _solo_fry
 		if match_state.round_number == 0 or match_state.finished():
-			if Net.is_host() and not _fry_attempts.is_empty():
-				_update_fry_attempts()
 			return
 		if not match_state.alive.has(_local_shoulder_id()):
 			_play_time += delta
 			if _solo_fry != null:
 				_update_fry_bots(delta)
-				_update_shoulder_checks(delta, false)
-			elif Net.is_host():
 				_update_shoulder_checks(delta, false)
 			var carrier := _fry_racer(match_state.holder)
 			if is_instance_valid(carrier):
@@ -513,9 +496,9 @@ func _update_play(delta: float) -> void:
 	if not _falling and _body.global_position.y < FALL_WHISTLE_Y:
 		_falling = true
 		_play_sfx("fall", 0.05)
-	if _is_fry_mode():
+	if _solo_fry != null:
 		_check_fry_fall(_local_shoulder_id(), _body.global_position)
-	elif _body.global_position.y < RaceTrack.FALL_Y:
+	elif not Net.is_fry_match() and _body.global_position.y < RaceTrack.FALL_Y:
 		_respawn()
 
 	_animate_player(delta, on_floor, was_on_floor)
@@ -525,13 +508,13 @@ func _update_play(delta: float) -> void:
 	_ui.timer.text = _format_time(_play_time)
 	var shoulder_pressed := controls and Input.is_action_just_pressed("shoulder_check") and _shoulder_cooldown_left <= 0.0
 	if Net.active:
-		if Net.race_running and (was_on_floor != on_floor or (shoulder_pressed and not Net.is_host() and not Net.is_fry_match())):
+		if Net.race_running and (was_on_floor != on_floor or (shoulder_pressed and not Net.is_fry_match())):
 			_net_timer = 0.0
 		_update_net(delta)
 		if Net.mode == GameMode.Kind.RACE and _body.reached_finish() and Net.race_running and not _claimed:
-			# Кто первый — решает хост, кат-сцену запустит его ответ
+			# Сервер объявляет финиш всем игрокам
 			_claimed = true
-			Net.claim_finish(_play_time)
+			Net.claim_finish()
 		if _playing and Net.race_running and (not Net.is_fry_match() or Net.fry.alive.has(_local_shoulder_id())):
 			_update_shoulder_checks(delta, shoulder_pressed)
 	elif _solo_fry != null:
@@ -697,9 +680,9 @@ func _spawn_spot() -> Vector3:
 	if Net.is_fry_match():
 		var ids := Net.nicks.keys()
 		ids.sort()
-		return _fry_spawn(ids.find(multiplayer.get_unique_id()), maxi(1, ids.size()))
+		return _fry_spawn(ids.find(Net.local_id), maxi(1, ids.size()))
 	# Раскидываем игроков поперёк старта, чтобы не стояли друг в друге
-	var slot := multiplayer.get_unique_id() % 7 - 3
+	var slot := Net.local_id % 7 - 3
 	return _track.spawn_point + Vector3(0.0, 0.0, slot * SPAWN_SPREAD)
 
 
@@ -820,12 +803,9 @@ func _update_shoulder_checks(delta: float, shoulder_pressed: bool) -> void:
 			if not match_state.alive.has(peer_id):
 				racers.erase(peer_id)
 	if Net.is_fry_match():
-		if Net.is_host():
-			_shoulder_checks.advance(delta, racers, _track)
-			_update_fry_attempts()
 		_update_online_fry_input(shoulder_pressed)
 		return
-	if Net.active and not Net.is_host():
+	if Net.active:
 		if shoulder_pressed:
 			Net.request_shoulder_check()
 	else:
@@ -848,7 +828,7 @@ func _update_shoulder_checks(delta: float, shoulder_pressed: bool) -> void:
 
 
 func _local_shoulder_id() -> int:
-	return multiplayer.get_unique_id() if Net.active else _body.get_instance_id()
+	return Net.local_id if Net.active else _body.get_instance_id()
 
 
 func _reset_shoulder_checks() -> void:
@@ -859,8 +839,6 @@ func _reset_shoulder_checks() -> void:
 	_remote_shoulder_racers.clear()
 	_shoulder_requests.clear()
 	_fry_history.clear()
-	_fry_attempts.clear()
-	_last_fry_attempt.clear()
 	_fry_buffer_until = 0
 	_fry_pending_until = 0
 	_predicted_fry_windup = false
@@ -944,85 +922,8 @@ func _resolve_local_fry_attempt(attempt_id: int, result: String) -> void:
 		_shove_pose_left = minf(_shove_pose_left, RaceShoulderChecks.FOLLOW_THROUGH_TIME)
 
 
-func _start_fry_attempt(peer_id: int, attempt_id: int, round_number: int, target_id: int, view_msec: int, state: Array) -> void:
-	if not _playing or not Net.is_host() or not Net.is_fry_match() or state[5] != Net.race_seed \
-			or attempt_id <= _last_fry_attempt.get(peer_id, 0):
-		return
-	_last_fry_attempt[peer_id] = attempt_id
-	Net.trace_pass(peer_id, attempt_id, "received")
-	var now := Net.host_msec()
-	var attacker := FryPassHistory.Sample.new(state)
-	var history: FryPassHistory = _fry_history.get(target_id)
-	var target := history.at(view_msec) if history != null else null
-	if round_number != Net.fry.round_number or Net.race_elapsed() >= Net.fry.deadline:
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject round ended")
-	elif not Net.fry.alive.has(peer_id) or not Net.fry.alive.has(target_id) or target_id == peer_id:
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject no eligible target")
-	elif target_id == _fry_blocked_target(peer_id):
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject return lock")
-	elif not _shoulder_checks.ready(peer_id) or _shoulder_checks.protected_pair(peer_id, target_id):
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject cooldown or protection")
-	elif attacker.msec < now - FRY_REWIND_MS or attacker.msec > now + 50 \
-			or view_msec < attacker.msec - FRY_REWIND_MS or view_msec > attacker.msec + 50:
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject stale input")
-	elif target == null or not attacker.eligible or not target.eligible:
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject ineligible or missing samples")
-	elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH, FRY_SHOVE_HEIGHT):
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject out of reach")
-	else:
-		_record_fry_sample(peer_id, state)
-		var attempt := FryAttempt.new()
-		attempt.id = attempt_id
-		attempt.round_number = Net.fry.round_number
-		attempt.target = target_id
-		attempt.contact_msec = mini(attacker.msec, now) + roundi(RaceShoulderChecks.WINDUP_TIME * 1000)
-		attempt.direction = RaceShoulderChecks.aim_at(attacker, target)
-		attempt.carrying = Net.fry.holder == peer_id
-		_fry_attempts[peer_id] = attempt
-		Net.trace_pass(peer_id, attempt_id, "windup")
-		_shoulder_checks.start_windup(peer_id, target_id, attempt.direction)
-
-
-func _update_fry_attempts() -> void:
-	var now := Net.host_msec()
-	for peer_id in _fry_attempts.keys():
-		var attempt := _fry_attempts[peer_id]
-		var target_id := attempt.target
-		if Net.fry.finished() or attempt.round_number != Net.fry.round_number \
-				or not Net.fry.alive.has(peer_id) or not Net.fry.alive.has(target_id):
-			Net.resolve_fry_pass(peer_id, attempt.id, "miss round changed or player left")
-			_fry_attempts.erase(peer_id)
-			continue
-		if now < attempt.contact_msec:
-			continue
-		var attacker_history: FryPassHistory = _fry_history.get(peer_id)
-		var target_history: FryPassHistory = _fry_history.get(target_id)
-		if attacker_history == null or target_history == null:
-			Net.resolve_fry_pass(peer_id, attempt.id, "miss missing history")
-		elif now < attempt.contact_msec + FRY_CONTACT_WAIT_MS \
-				and (not attacker_history.covers(attempt.contact_msec) or not target_history.covers(attempt.contact_msec)):
-			continue
-		else:
-			var attacker := attacker_history.at(attempt.contact_msec)
-			var target := target_history.at(attempt.contact_msec)
-			if attacker == null or target == null or not attacker.eligible or not target.eligible:
-				Net.resolve_fry_pass(peer_id, attempt.id, "miss ineligible or missing samples")
-			elif _shoulder_checks.protected_pair(peer_id, target_id):
-				Net.resolve_fry_pass(peer_id, attempt.id, "miss protection")
-			elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.CONTACT_REACH, FRY_SHOVE_HEIGHT):
-				Net.resolve_fry_pass(peer_id, attempt.id, "miss contact range")
-			else:
-				var passed := attempt.carrying and Net.pass_fry(peer_id, target_id)
-				_shoulder_checks.apply_hit(peer_id, target_id, attempt.direction)
-				Net.resolve_fry_pass(peer_id, attempt.id, "passed" if passed else "hit without pass")
-		_fry_attempts.erase(peer_id)
-
-
 func _on_shoulder_windup(attacker_id: int, target_id: int, direction: Vector3) -> void:
-	if Net.active:
-		Net.send_shoulder_windup(attacker_id, target_id, direction)
-	else:
-		_show_shoulder_windup(attacker_id, target_id, direction)
+	_show_shoulder_windup(attacker_id, target_id, direction)
 
 
 func _show_shoulder_windup(attacker_id: int, target_id: int, direction: Vector3) -> void:
@@ -1048,12 +949,19 @@ func _show_shoulder_windup(attacker_id: int, target_id: int, direction: Vector3)
 
 
 func _on_shoulder_hit(attacker_id: int, target_id: int, impulse: Vector3) -> void:
-	if Net.active:
-		Net.send_shoulder_hit(attacker_id, target_id, impulse)
-	else:
-		_apply_shoulder_hit(attacker_id, target_id, impulse)
-		if _solo_fry != null:
-			_solo_fry.pass_to(attacker_id, target_id, _play_time)
+	_apply_shoulder_hit(attacker_id, target_id, impulse)
+	if _solo_fry != null:
+		_solo_fry.pass_to(attacker_id, target_id, _play_time)
+
+
+func _on_online_shoulder_hit(attacker_id: int, target_id: int, direction: Vector3, position: Vector3) -> void:
+	if _playing and not Net.is_fry_match():
+		var side := _track.side_at(position)
+		if direction.dot(side) < -0.1:
+			side = -side
+		direction = (side + direction * 0.14).normalized()
+	_apply_shoulder_hit(attacker_id, target_id, direction * RaceShoulderChecks.SIDE_IMPULSE
+		+ Vector3.UP * RaceShoulderChecks.LIFT_IMPULSE)
 
 
 func _apply_shoulder_hit(attacker_id: int, target_id: int, impulse: Vector3) -> void:
@@ -1127,10 +1035,7 @@ func _update_fry_bots(delta: float) -> void:
 func _check_fry_fall(id: int, feet: Vector3) -> void:
 	if feet.y >= FryMatch.FALL_OUT_Y:
 		return
-	if Net.active:
-		Net.eliminate_fry_fall(id)
-	elif _solo_fry != null:
-		_solo_fry.eliminate_fall(id, _play_time)
+	_solo_fry.eliminate_fall(id, _play_time)
 
 
 func _set_fry_protected(id: int, protected: bool) -> void:
@@ -1271,8 +1176,6 @@ func _update_net(delta: float) -> void:
 	if _net_timer <= 0.0:
 		_net_timer = NET_SEND_INTERVAL
 		var state := _local_net_state()
-		if Net.is_fry_match() and Net.fry.alive.has(_local_shoulder_id()):
-			_record_fry_sample(_local_shoulder_id(), state)
 		Net.send_state(state)
 
 	for id: int in _puppets:
@@ -1284,11 +1187,11 @@ func _update_net(delta: float) -> void:
 	var ids: Array = Net.nicks.keys()
 	ids.sort()
 	for id: int in ids:
-		var marks := ("★ " if id == 1 else "") + ("(ты)" if id == multiplayer.get_unique_id() else "")
+		var marks := ("★ " if id == Net.leader_id else "") + ("(ты)" if id == Net.local_id else "")
 		lines.append("%s  %s" % [Net.nick_of(id), marks] if not marks.is_empty() else Net.nick_of(id))
 	var footer := ""
 	if not Net.race_running:
-		footer = "Enter — выбор режима" if Net.is_host() else "Режим выбирает хост"
+		footer = "Enter — выбор режима" if Net.is_host() else "Режим выбирает ведущий комнаты"
 	if not Net.latency_label().is_empty():
 		footer = footer + "\n" + Net.latency_label() if not footer.is_empty() else Net.latency_label()
 	_ui.set_room(Net.code, "\n".join(lines), footer)
@@ -1311,7 +1214,7 @@ func _on_race_started() -> void:
 		_ui.show_timer()
 		_ui.show_shoulder_hint()
 	if _ui.paused:
-		# Хост перезапустил заезд, пока игрок стоял в меню паузы: обновляем кнопку
+		# Ведущий перезапустил заезд, пока игрок стоял в меню паузы: обновляем кнопку
 		_pause()
 	_heading = _spawn_heading()
 	_cam_yaw = _heading + PI
@@ -1344,7 +1247,7 @@ func _on_player_state(peer_id: int, state: Array) -> void:
 	if not _playing or Net.fry_finished():
 		return
 	if Net.is_fry_match():
-		if not Net.valid_fry_sample(state) or not Net.fry.alive.has(peer_id) or not _record_fry_sample(peer_id, state):
+		if not Net.fry.alive.has(peer_id) or not _record_fry_sample(peer_id, state):
 			return
 	if not _puppets.has(peer_id):
 		var puppet := SausagePuppet.new(Net.nick_of(peer_id))
@@ -1354,8 +1257,6 @@ func _on_player_state(peer_id: int, state: Array) -> void:
 	var puppet: SausagePuppet = _puppets[peer_id]
 	puppet.apply_state(state)
 	puppet.show()
-	if Net.is_fry_match() and state[0] is Vector3 and state[0].is_finite():
-		_check_fry_fall(peer_id, state[0])
 	if not Net.race_running or not Net.nicks.has(peer_id):
 		return
 	if state.size() >= 6 and state[5] == Net.race_seed and state[4] == true \
@@ -1374,8 +1275,6 @@ func _on_player_left(peer_id: int) -> void:
 	_shoulder_requests.erase(peer_id)
 	_remote_shoulder_racers.erase(peer_id)
 	_fry_history.erase(peer_id)
-	_fry_attempts.erase(peer_id)
-	_last_fry_attempt.erase(peer_id)
 	if _puppets.has(peer_id):
 		(_puppets[peer_id] as SausagePuppet).queue_free()
 		_puppets.erase(peer_id)
@@ -1385,14 +1284,14 @@ func _on_winner_decided(peer_id: int, nick: String, time: float) -> void:
 	if not _playing:
 		return
 	var feet := Vector3.INF
-	if peer_id != multiplayer.get_unique_id() and _puppets.has(peer_id):
+	if peer_id != Net.local_id and _puppets.has(peer_id):
 		feet = (_puppets[peer_id] as SausagePuppet).feet
 	_start_cutscene(nick, time, feet)
 
 
 func _on_net_disconnected() -> void:
 	_reset_shoulder_checks()
-	# Без хоста комнаты больше нет — уходим в меню, там покажется Net.error
+	# При потере соединения возвращаемся в меню
 	if not _in_menu:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().reload_current_scene.call_deferred()
@@ -1414,14 +1313,14 @@ func _pause() -> void:
 		if not Net.is_host():
 			restart_text = ""
 			room_text = ""
-			note += "\nРежим выбирает хост" if _room else "\nПерезапустить заезд может только хост"
+			note += "\nРежим выбирает ведущий комнаты" if _room else "\nПерезапустить заезд может только ведущий"
 		elif not _room:
 			restart_text = "Перезапустить заезд"
 			room_text = "Вернуть всех в комнату"
 	_ui.open_pause(restart_text, note, room_text)
 
 
-## Выбор режима доступен в комнате хосту, а в соло — самому игроку.
+## Выбор режима доступен в комнате ведущему, а в соло — самому игроку.
 func _open_modes() -> void:
 	if not _playing or not _room or (Net.active and not Net.is_host()):
 		return

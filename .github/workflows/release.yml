@@ -1,6 +1,6 @@
 # При пуше в main собирает игру под macOS и Windows через tools/build.sh,
 # выкладывает архивы новым релизом GitHub и публикует сайт из site/ на GitHub Pages.
-# Нужен секрет репозитория EOS_ENV — полное содержимое локального .env с ключами EOS.
+# Для сервера нужны секреты CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID.
 # Pages включается один раз в настройках репозитория: Source — GitHub Actions.
 name: release
 
@@ -20,23 +20,56 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+
+      - name: Проверка кооператива
+        run: |
+          npm run dev -- --port 8799 > "$RUNNER_TEMP/hotdogs-worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/hotdogs-worker.log"' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8799/health
+          npm run smoke -- http://127.0.0.1:8799
+
+      - name: Публикация сервера
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Не заданы секреты CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+          npm run deploy
+
+      - name: Проверка опубликованного сервера
+        run: |
+          endpoint=$(awk -F'"' '/^const DEFAULT_URL := / {print $2}' ../scripts/net.gd)
+          test -n "$endpoint"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 2 "$endpoint/health" |
+            jq -e '.service == "hotdogs-race" and .protocol == 1'
+
   build:
-    # Один раннер macOS собирает оба архива. Для подписи нужен codesign,
-    # а редактору Godot нужны библиотеки расширения EOS.
+    # Один раннер macOS собирает оба архива и проверяет подпись приложения.
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-
-      - name: Ключи EOS
-        env:
-          EOS_ENV: ${{ secrets.EOS_ENV }}
-        run: |
-          if [ -z "$EOS_ENV" ]; then
-            echo "::error::Не задан секрет EOS_ENV"
-            exit 1
-          fi
-          printf '%s\n' "$EOS_ENV" > .env
 
       - name: Проверка рендерера
         run: |
@@ -99,7 +132,7 @@ jobs:
           retention-days: 1
 
   publish:
-    needs: build
+    needs: [build, server]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
