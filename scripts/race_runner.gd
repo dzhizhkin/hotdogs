@@ -28,6 +28,7 @@ var jumped := false
 var bumped := false
 var slipping := false
 var fall_speed := 0.0
+var allow_airborne_shoves := false
 
 var _move_velocity := Vector3.ZERO
 var _knock := Vector3.ZERO
@@ -84,16 +85,17 @@ func step(delta: float, desired_velocity: Vector3, jump: bool, track: RaceTrack)
 	if bumped:
 		_push_cooldown = 0.4
 		_knock_decay = SPINNER_KNOCK_DECAY
-	elif _shoulder_hit != Vector3.ZERO and not jumped and on_floor:
+		vertical = push.y
+	elif _shoulder_hit != Vector3.ZERO and (allow_airborne_shoves or (not jumped and on_floor)):
 		push = _shoulder_hit
 		bumped = true
 		_knock_decay = SHOVE_KNOCK_DECAY
+		vertical = maxf(vertical, push.y) if allow_airborne_shoves else push.y
 		# Сохраняем бег вдоль трассы, но текущий шаг не гасит боковой удар.
 		_move_velocity = _move_velocity.slide(Vector3(push.x, 0.0, push.z).normalized())
 		_shoulder_protection = RaceShoulderChecks.HIT_IMMUNITY
 	if bumped:
 		_knock = Vector3(push.x, 0.0, push.z)
-		vertical = push.y
 	_shoulder_hit = Vector3.ZERO
 
 	fall_speed = -vertical
@@ -113,7 +115,7 @@ func teleport(spot: Vector3) -> void:
 
 
 func can_shoulder_check() -> bool:
-	return is_on_floor() and _shoulder_protection <= 0.0 and _shoulder_hit == Vector3.ZERO
+	return (allow_airborne_shoves or is_on_floor()) and _shoulder_protection <= 0.0 and _shoulder_hit == Vector3.ZERO
 
 
 func receive_shoulder_hit(impulse: Vector3) -> void:

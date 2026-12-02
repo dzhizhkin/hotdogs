@@ -98,9 +98,9 @@ func protected_pair(attacker_id: int, target_id: int) -> bool:
 	return _protected(attacker_id) or _protected(target_id)
 
 
-static func in_reach(attacker: Racer, target: Racer, reach: float) -> bool:
+static func in_reach(attacker: Racer, target: Racer, reach: float, max_height := MAX_HEIGHT_DIFFERENCE) -> bool:
 	return _flat_offset(attacker, target).length_squared() <= reach * reach \
-		and absf(target.feet.y - attacker.feet.y) <= MAX_HEIGHT_DIFFERENCE
+		and absf(target.feet.y - attacker.feet.y) <= max_height
 
 
 ## В выборку попадают только бегуны на земле без защиты после возрождения.

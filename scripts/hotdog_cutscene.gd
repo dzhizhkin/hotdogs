@@ -158,6 +158,7 @@ var _shoulder_cooldown_left := 0.0
 var _shoulder_requests: Dictionary[int, float] = {}
 const FRY_REWIND_MS := 300
 const FRY_CONTACT_WAIT_MS := 200
+const FRY_SHOVE_HEIGHT := 2.0
 
 class FryAttempt:
 	var id: int
@@ -366,10 +367,10 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 		_solo_fry = FryMatch.new()
 		if difficulty == RaceBot.Difficulty.NO_BOTS:
 			difficulty = RaceBot.Difficulty.NORMAL
+	_body = RaceRunner.new()
 	_build_track(layout_seed, _play_time)
 	_playing = true
 	_setup_input()
-	_body = RaceRunner.new()
 	_racers.append(_body)
 	if not Net.active and not _room and difficulty != RaceBot.Difficulty.NO_BOTS:
 		# Участники гонки сталкиваются с трассой, но могут обгонять друг друга вплотную.
@@ -908,7 +909,7 @@ func _update_online_fry_input(pressed: bool) -> void:
 			var viewed_at := roundi(puppet.displayed_msec)
 			var target := _fry_history[id].at(viewed_at)
 			if target == null or not target.eligible or Net.host_msec() - viewed_at > FRY_REWIND_MS \
-					or not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH):
+					or not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH, FRY_SHOVE_HEIGHT):
 				continue
 			if id == excluded:
 				locked_in_reach = id
@@ -965,8 +966,8 @@ func _start_fry_attempt(peer_id: int, attempt_id: int, round_number: int, target
 			or view_msec < attacker.msec - FRY_REWIND_MS or view_msec > attacker.msec + 50:
 		Net.resolve_fry_pass(peer_id, attempt_id, "reject stale input")
 	elif target == null or not attacker.eligible or not target.eligible:
-		Net.resolve_fry_pass(peer_id, attempt_id, "reject airborne or missing samples")
-	elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH):
+		Net.resolve_fry_pass(peer_id, attempt_id, "reject ineligible or missing samples")
+	elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH, FRY_SHOVE_HEIGHT):
 		Net.resolve_fry_pass(peer_id, attempt_id, "reject out of reach")
 	else:
 		_record_fry_sample(peer_id, state)
@@ -1005,10 +1006,10 @@ func _update_fry_attempts() -> void:
 			var attacker := attacker_history.at(attempt.contact_msec)
 			var target := target_history.at(attempt.contact_msec)
 			if attacker == null or target == null or not attacker.eligible or not target.eligible:
-				Net.resolve_fry_pass(peer_id, attempt.id, "miss airborne or missing samples")
+				Net.resolve_fry_pass(peer_id, attempt.id, "miss ineligible or missing samples")
 			elif _shoulder_checks.protected_pair(peer_id, target_id):
 				Net.resolve_fry_pass(peer_id, attempt.id, "miss protection")
-			elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.CONTACT_REACH):
+			elif not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.CONTACT_REACH, FRY_SHOVE_HEIGHT):
 				Net.resolve_fry_pass(peer_id, attempt.id, "miss contact range")
 			else:
 				var passed := attempt.carrying and Net.pass_fry(peer_id, target_id)
@@ -1029,7 +1030,7 @@ func _show_shoulder_windup(attacker_id: int, target_id: int, direction: Vector3)
 		return
 	var local_id := _local_shoulder_id()
 	if target_id == local_id:
-		_ui.show_shoulder_warning()
+		_ui.show_shoulder_warning(_body.allow_airborne_shoves)
 	if attacker_id == local_id:
 		_shove_direction = direction
 		if not _predicted_fry_windup:
@@ -1208,6 +1209,8 @@ func _update_fry(delta: float) -> void:
 	var holder := "Фри у %s" % _fry_name(match_state.holder)
 	if carrying:
 		holder = "Фри у тебя! Подойди к сопернику и нажми E"
+		if Net.is_fry_match():
+			holder = "Фри у тебя! E рядом с соперником, даже в прыжке"
 		if blocked_id != 0:
 			holder = "Возврат игроку %s через %.1f с" % [_fry_name(blocked_id), match_state.return_unlock_at - now]
 	var seconds := ceili(maxf(0.0, match_state.deadline - now))
@@ -2080,6 +2083,7 @@ func _build_track(layout_seed: int, elapsed: float) -> void:
 	var layout := RaceTrack.Layout.ROOM if _room else RaceTrack.Layout.RACE
 	if _is_fry_mode():
 		layout = RaceTrack.Layout.FRY_ARENA
+	_body.allow_airborne_shoves = Net.is_fry_match()
 	_track = RaceTrack.new(layout_seed, elapsed, layout)
 	add_child(_track)
 	_fry_marker = null

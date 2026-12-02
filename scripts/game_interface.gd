@@ -63,6 +63,7 @@ var _hint_left := 0.0
 var _shoulder_hint: Label
 var _shoulder_tutorial_left := 0.0
 var _shoulder_warning_left := 0.0
+var _shoulder_warning_text := ""
 var _shoulder_ready := false
 var _status: Label
 var _quality: OptionButton
@@ -231,8 +232,9 @@ func set_shoulder_ready(ready: bool) -> void:
 	_shoulder_ready = ready
 
 
-func show_shoulder_warning() -> void:
+func show_shoulder_warning(allow_airborne := false) -> void:
 	_shoulder_warning_left = RaceShoulderChecks.WINDUP_TIME + 0.1
+	_shoulder_warning_text = "Толчок! Отойди подальше" if allow_airborne else "Толчок! Пробел — отпрыгнуть"
 	_update_shoulder_hint()
 
 
@@ -246,7 +248,7 @@ func clear_shoulder_hint() -> void:
 func _update_shoulder_hint() -> void:
 	_shoulder_hint.modulate = Color.WHITE
 	if _shoulder_warning_left > 0.0:
-		_shoulder_hint.text = "Толчок! Пробел — отпрыгнуть"
+		_shoulder_hint.text = _shoulder_warning_text
 		_shoulder_hint.modulate = GOLD
 	elif _shoulder_ready:
 		_shoulder_hint.text = "E · Толкнуть"
