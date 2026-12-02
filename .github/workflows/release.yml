@@ -21,20 +21,10 @@ env:
 
 jobs:
   build:
-    # Обе платформы собираются на macOS: бандл переподписывается системным codesign,
-    # а в плагине EOS нет библиотек для Linux, без них редактор не грузит расширение
-    runs-on: ${{ matrix.runner }}
+    # Один раннер macOS собирает оба архива. Для подписи нужен codesign,
+    # а редактору Godot нужны библиотеки расширения EOS.
+    runs-on: macos-15-intel
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos
-            runner: macos-latest
-            key: Hotdogs-macOS.zip
-          - platform: windows
-            runner: macos-latest
-            key: Hotdogs-Windows.zip
     steps:
       - uses: actions/checkout@v4
 
@@ -96,12 +86,15 @@ jobs:
           rm -rf templates *.zip *.tpz SHA512-SUMS.txt
 
       - name: Сборка
-        run: sh tools/build.sh ${{ matrix.platform }}
+        run: sh tools/build.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.key }}
-          path: build/upload/${{ matrix.key }}
+          name: hotdogs-builds
+          path: |
+            build/upload/Hotdogs-macOS.zip
+            build/upload/Hotdogs-Windows.zip
+          if-no-files-found: error
           compression-level: 0
           retention-days: 1
 
