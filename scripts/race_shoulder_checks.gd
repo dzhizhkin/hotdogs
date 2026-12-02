@@ -72,14 +72,35 @@ func try_start(attacker_id: int, racers: Dictionary[int, Racer], excluded_id := 
 	var target_id := nearest_target(attacker_id, racers, excluded_id)
 	if target_id == 0:
 		return false
-	var direction := _flat_offset(racers[attacker_id], racers[target_id]).normalized()
-	if direction.is_zero_approx():
-		var heading := racers[attacker_id].heading
-		direction = Vector3(sin(heading), 0.0, cos(heading))
+	var direction := aim_at(racers[attacker_id], racers[target_id])
 	_attempts[attacker_id] = Attempt.new(target_id, _time + WINDUP_TIME, direction)
+	start_windup(attacker_id, target_id, direction)
+	return true
+
+
+static func aim_at(attacker: Racer, target: Racer) -> Vector3:
+	var direction := _flat_offset(attacker, target).normalized()
+	if direction.is_zero_approx():
+		direction = Vector3(sin(attacker.heading), 0.0, cos(attacker.heading))
+	return direction
+
+
+func start_windup(attacker_id: int, target_id: int, direction: Vector3) -> void:
 	_ready_at[attacker_id] = _time + COOLDOWN
 	windup.emit(attacker_id, target_id, direction)
-	return true
+
+
+func ready(attacker_id: int) -> bool:
+	return _ready_at.get(attacker_id, 0.0) <= _time
+
+
+func protected_pair(attacker_id: int, target_id: int) -> bool:
+	return _protected(attacker_id) or _protected(target_id)
+
+
+static func in_reach(attacker: Racer, target: Racer, reach: float) -> bool:
+	return _flat_offset(attacker, target).length_squared() <= reach * reach \
+		and absf(target.feet.y - attacker.feet.y) <= MAX_HEIGHT_DIFFERENCE
 
 
 ## В выборку попадают только бегуны на земле без защиты после возрождения.
@@ -94,23 +115,26 @@ func advance(delta: float, racers: Dictionary[int, Racer], track: RaceTrack) -> 
 		var target: Racer = racers.get(attempt.target_id)
 		if attacker == null or target == null or _protected(attacker_id) or _protected(attempt.target_id):
 			continue
-		var offset := _flat_offset(attacker, target)
 		# На бегу допускаем небольшой разрыв после замаха. Прыжок убирает цель из выборки.
-		if offset.length_squared() <= CONTACT_REACH * CONTACT_REACH \
-				and absf(target.feet.y - attacker.feet.y) <= MAX_HEIGHT_DIFFERENCE:
-			var side := track.side_at(target.feet)
-			if attempt.direction.dot(side) < -0.1:
-				side = -side
-			var direction := attempt.direction if track.layout == RaceTrack.Layout.FRY_ARENA else (side + attempt.direction * 0.14).normalized()
-			var impulse := direction * SIDE_IMPULSE
-			_protected_until[attempt.target_id] = _time + HIT_IMMUNITY
-			hit.emit(attacker_id, attempt.target_id, impulse + Vector3.UP * LIFT_IMPULSE)
+		if in_reach(attacker, target, CONTACT_REACH):
+			var direction := attempt.direction
+			if track.layout != RaceTrack.Layout.FRY_ARENA:
+				var side := track.side_at(target.feet)
+				if direction.dot(side) < -0.1:
+					side = -side
+				direction = (side + direction * 0.14).normalized()
+			apply_hit(attacker_id, attempt.target_id, direction)
+
+
+func apply_hit(attacker_id: int, target_id: int, direction: Vector3) -> void:
+	_protected_until[target_id] = _time + HIT_IMMUNITY
+	hit.emit(attacker_id, target_id, direction * SIDE_IMPULSE + Vector3.UP * LIFT_IMPULSE)
 
 
 func _protected(racer_id: int) -> bool:
 	return _protected_until.get(racer_id, 0.0) > _time
 
 
-func _flat_offset(attacker: Racer, target: Racer) -> Vector3:
+static func _flat_offset(attacker: Racer, target: Racer) -> Vector3:
 	var offset := target.feet - attacker.feet
 	return Vector3(offset.x, 0.0, offset.z)

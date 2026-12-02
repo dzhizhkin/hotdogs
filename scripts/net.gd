@@ -14,11 +14,13 @@ signal player_left(peer_id: int)
 signal shoulder_requested(peer_id: int)
 signal shoulder_windup(attacker_id: int, target_id: int, direction: Vector3)
 signal shoulder_hit(attacker_id: int, target_id: int, impulse: Vector3)
+signal fry_pass_requested(peer_id: int, attempt_id: int, round_number: int, target_id: int, view_msec: int, state: Array)
+signal fry_pass_resolved(attempt_id: int, result: String)
 signal winner_decided(peer_id: int, nick: String, time: float)
 signal disconnected
 
 const SOCKET := "hotdogs"
-const BUCKET_PREFIX := "hotdogs:course13:"
+const BUCKET_PREFIX := "hotdogs:course14:"
 const CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const CODE_LENGTH := 4
 const MAX_PLAYERS := 8
@@ -39,6 +41,13 @@ var _peer: EOSGMultiplayerPeer
 var _lobby: HLobby
 var _eos_ready := false
 var _race_started_msec := 0
+var _probe_msec := -1
+var _clock_offset := 0
+var _clock_initialized := false
+var _round_trip := -1.0
+var _jitter := 0.0
+var _connection_route := ""
+var _trace_net := "--trace-coop" in OS.get_cmdline_user_args()
 
 
 func _ready() -> void:
@@ -68,6 +77,7 @@ func host_async(p_nick: String) -> bool:
 		return _fail("Не удалось создать комнату")
 
 	_peer = EOSGMultiplayerPeer.new()
+	_peer.peer_connection_established.connect(_on_p2p_established)
 	if _peer.create_server(SOCKET) != OK:
 		return _fail("Не удалось запустить сервер")
 	multiplayer.multiplayer_peer = _peer
@@ -87,6 +97,7 @@ func join_async(p_nick: String, p_code: String) -> bool:
 	var host_puid: String = (lobbies[0] as HLobby).owner_product_user_id
 
 	_peer = EOSGMultiplayerPeer.new()
+	_peer.peer_connection_established.connect(_on_p2p_established)
 	if _peer.create_client(SOCKET, host_puid) != OK:
 		return _fail("Не удалось подключиться")
 	multiplayer.multiplayer_peer = _peer
@@ -113,13 +124,13 @@ func join_async(p_nick: String, p_code: String) -> bool:
 ## Пока режим не запущен, все в комнате; режим выбирает только хост.
 func start_mode(p_mode: GameMode.Kind) -> void:
 	if is_host() and not race_running and (p_mode != GameMode.Kind.HOT_POTATO or nicks.size() >= 2):
-		_start_race.rpc(randi(), p_mode)
+		_start_race.rpc(randi(), p_mode, host_msec())
 
 
 ## Хост начинает заезд заново в любой момент: новый сид отсекает финиш и толчки старого заезда.
 func restart_race() -> void:
 	if is_host() and (mode != GameMode.Kind.HOT_POTATO or nicks.size() >= 2):
-		_start_race.rpc(randi(), mode)
+		_start_race.rpc(randi(), mode, host_msec())
 
 
 func end_race() -> void:
@@ -140,7 +151,36 @@ func leave() -> void:
 
 
 func race_elapsed() -> float:
-	return (Time.get_ticks_msec() - _race_started_msec) / 1000.0 if race_running else 0.0
+	return maxf(0.0, (host_msec() - _race_started_msec) / 1000.0) if race_running else 0.0
+
+
+func host_msec() -> int:
+	return Time.get_ticks_msec() + _clock_offset
+
+
+func latency_label() -> String:
+	if _round_trip < 0:
+		return ""
+	var label := "Пинг %d мс · разброс %d мс" % [roundi(_round_trip), roundi(_jitter)]
+	return label if _connection_route.is_empty() else label + " · " + _connection_route
+
+
+func _on_p2p_established(details: Dictionary) -> void:
+	var route := ""
+	match details.get("network_type"):
+		EOS.P2P.NetworkType.DirectConnection:
+			route = "напрямую"
+		EOS.P2P.NetworkType.RelayedConnection:
+			route = "через ретранслятор"
+	if not multiplayer.is_server():
+		_connection_route = route
+	if _trace_net and not route.is_empty():
+		print("coop EOS ", route)
+
+
+func trace_pass(peer_id: int, attempt_id: int, stage: String) -> void:
+	if _trace_net:
+		print("coop fry t=%d peer=%d attempt=%d %s" % [host_msec(), peer_id, attempt_id, stage])
 
 
 func is_fry_match() -> bool:
@@ -151,9 +191,11 @@ func fry_finished() -> bool:
 	return is_fry_match() and fry.finished()
 
 
-func pass_fry(attacker_id: int, target_id: int) -> void:
+func pass_fry(attacker_id: int, target_id: int) -> bool:
 	if is_host() and is_fry_match() and fry.pass_to(attacker_id, target_id, race_elapsed()):
 		_broadcast_fry()
+		return true
+	return false
 
 
 func eliminate_fry_fall(id: int) -> void:
@@ -162,8 +204,71 @@ func eliminate_fry_fall(id: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if active and not is_host() and Time.get_ticks_msec() - _probe_msec >= 1000:
+		_probe_msec = Time.get_ticks_msec()
+		_clock_probe.rpc_id(1, _probe_msec)
 	if is_fry_match() and is_host() and fry.advance(race_elapsed()):
 		_broadcast_fry()
+
+
+@rpc("any_peer", "unreliable")
+func _clock_probe(sent_msec: int) -> void:
+	if is_host():
+		_clock_reply.rpc_id(multiplayer.get_remote_sender_id(), sent_msec, host_msec())
+
+
+@rpc("authority", "unreliable")
+func _clock_reply(sent_msec: int, server_msec: int) -> void:
+	if not active or sent_msec != _probe_msec:
+		return
+	var rtt := Time.get_ticks_msec() - sent_msec
+	var offset := server_msec - sent_msec - rtt / 2.0
+	if _round_trip < 0:
+		_clock_offset = roundi(offset)
+		_clock_initialized = true
+		_round_trip = rtt
+	else:
+		_clock_offset = roundi(lerpf(_clock_offset, offset, 0.15))
+		_jitter = lerpf(_jitter, absf(rtt - _round_trip), 0.2)
+		_round_trip = lerpf(_round_trip, rtt, 0.2)
+	if _trace_net:
+		print("coop ", latency_label(), " · RTT sample ", rtt, " ms")
+
+
+func request_fry_pass(attempt_id: int, target_id: int, view_msec: int, state: Array) -> void:
+	trace_pass(multiplayer.get_unique_id(), attempt_id, "sent")
+	if is_host():
+		fry_pass_requested.emit(1, attempt_id, fry.round_number, target_id, view_msec, state)
+	else:
+		_request_fry_pass.rpc_id(1, attempt_id, fry.round_number, target_id, view_msec, state)
+
+
+@rpc("any_peer", "reliable")
+func _request_fry_pass(attempt_id: int, round_number: int, target_id: int, view_msec: int, state: Array) -> void:
+	var peer_id := multiplayer.get_remote_sender_id()
+	if is_host() and is_fry_match() and nicks.has(peer_id) and valid_fry_sample(state):
+		fry_pass_requested.emit(peer_id, attempt_id, round_number, target_id, view_msec, state)
+
+
+func resolve_fry_pass(peer_id: int, attempt_id: int, result: String) -> void:
+	trace_pass(peer_id, attempt_id, result)
+	if peer_id == 1:
+		fry_pass_resolved.emit(attempt_id, result)
+	else:
+		_fry_pass_result.rpc_id(peer_id, race_seed, attempt_id, result)
+
+
+@rpc("authority", "reliable")
+func _fry_pass_result(seed_value: int, attempt_id: int, result: String) -> void:
+	if is_fry_match() and race_seed == seed_value:
+		trace_pass(multiplayer.get_unique_id(), attempt_id, "ack " + result)
+		fry_pass_resolved.emit(attempt_id, result)
+
+
+func valid_fry_sample(state: Array) -> bool:
+	return state.size() == 7 and state[0] is Vector3 and state[0].is_finite() \
+		and state[1] is float and is_finite(state[1]) and state[2] is float and is_finite(state[2]) \
+		and state[3] is bool and state[4] is bool and state[5] == race_seed and state[6] is int
 
 
 func _broadcast_fry(peer_id := 0) -> void:
@@ -224,13 +329,19 @@ func _hello(p_nick: String) -> void:
 	if not multiplayer.is_server():
 		return
 	nicks[multiplayer.get_remote_sender_id()] = p_nick.strip_edges().left(16)
-	_sync.rpc(nicks, race_running, race_seed, mode, race_elapsed())
+	_sync.rpc(nicks, race_running, race_seed, mode, _race_started_msec, host_msec())
 	if is_fry_match():
 		_broadcast_fry(multiplayer.get_remote_sender_id())
 
 
 @rpc("authority", "reliable")
-func _sync(p_nicks: Dictionary, p_race_running: bool, p_race_seed: int, p_mode: GameMode.Kind, elapsed: float) -> void:
+func _sync(p_nicks: Dictionary, p_race_running: bool, p_race_seed: int, p_mode: GameMode.Kind,
+		started_msec: int, server_msec: int) -> void:
+	if not _clock_initialized:
+		_clock_offset = server_msec - Time.get_ticks_msec()
+		_clock_initialized = true
+		_probe_msec = Time.get_ticks_msec()
+		_clock_probe.rpc_id(1, _probe_msec)
 	var joined_race := p_race_running and (not race_running or race_seed != p_race_seed)
 	nicks = p_nicks
 	race_running = p_race_running
@@ -238,15 +349,15 @@ func _sync(p_nicks: Dictionary, p_race_running: bool, p_race_seed: int, p_mode: 
 	mode = p_mode
 	if joined_race:
 		fry = FryMatch.new()
-		_race_started_msec = Time.get_ticks_msec() - roundi(elapsed * 1000.0)
+		_race_started_msec = started_msec
 		race_started.emit()
 
 
 @rpc("authority", "call_local", "reliable")
-func _start_race(seed_value: int, p_mode: GameMode.Kind) -> void:
+func _start_race(seed_value: int, p_mode: GameMode.Kind, started_msec: int) -> void:
 	race_seed = seed_value
 	mode = p_mode
-	_race_started_msec = Time.get_ticks_msec()
+	_race_started_msec = started_msec
 	race_running = true
 	fry = FryMatch.new()
 	race_started.emit()
@@ -307,7 +418,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	nicks.erase(peer_id)
 	player_left.emit(peer_id)
 	if multiplayer.is_server():
-		_sync.rpc(nicks, race_running, race_seed, mode, race_elapsed())
+		_sync.rpc(nicks, race_running, race_seed, mode, _race_started_msec, host_msec())
 		if is_fry_match() and not fry_finished() and fry.alive.has(peer_id):
 			fry.remove_player(peer_id, race_elapsed())
 			_broadcast_fry()
@@ -375,6 +486,12 @@ func _fail(message: String) -> bool:
 
 
 func _close() -> void:
+	_probe_msec = -1
+	_clock_offset = 0
+	_clock_initialized = false
+	_round_trip = -1.0
+	_jitter = 0.0
+	_connection_route = ""
 	active = false
 	race_running = false
 	race_seed = 0

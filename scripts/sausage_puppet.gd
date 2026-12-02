@@ -16,7 +16,9 @@ const SAUSAGE_COLOR := Color(0.86, 0.34, 0.22)
 
 ## Точка под ногами по последнему пакету
 var feet := Vector3.ZERO
+var displayed_msec := 0.0
 
+var _sample_msec := 0
 var _heading := 0.0
 var _pace := 0.0
 var _on_floor := true
@@ -107,9 +109,11 @@ func apply_state(state: Array) -> void:
 	_heading = state[1]
 	_pace = state[2]
 	_on_floor = state[3]
+	_sample_msec = state[6] if state.size() >= 7 else 0
 	if not _has_state:
 		_has_state = true
 		position = feet
+		displayed_msec = _sample_msec
 	visible = true
 
 
@@ -119,7 +123,12 @@ func _process(delta: float) -> void:
 		return
 	var k := 1.0 - exp(-15.0 * delta)
 	# Возрождение — прыжок через полкарты, его не сглаживаем
-	position = feet if position.distance_to(feet) > 4.0 else position.lerp(feet, k)
+	if position.distance_to(feet) > 4.0:
+		position = feet
+		displayed_msec = _sample_msec
+	else:
+		position = position.lerp(feet, k)
+		displayed_msec = lerpf(displayed_msec, _sample_msec, k)
 	var amount := minf(_pace, 1.0) if _on_floor else 0.0
 	var previous_step := floori(_phase / PI)
 	_phase += delta * STEP_RATE * minf(_pace, 1.3)
