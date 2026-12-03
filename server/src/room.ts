@@ -7,6 +7,7 @@ import { advanceHands, catchHandsFall, HANDS_FALL_Y, handsSnapshot, moveHandsBot
 import type { Hands } from "./hands";
 
 const MAX_PLAYERS = 8;
+const MAX_BOTS = 10;
 const EMPTY_ROOM_MS = 60_000;
 
 interface RoomState {
@@ -17,6 +18,10 @@ interface RoomState {
 	seed: number;
 	started: number;
 	mode: number;
+	botCount?: number;
+	difficulty?: number;
+	revision?: number;
+	participants?: number[];
 	fry?: Fry;
 	hands?: Hands;
 }
@@ -24,6 +29,7 @@ interface RoomState {
 interface Player {
 	id: number;
 	nick: string;
+	readyRevision?: number;
 	lastAttempt: number;
 	readyAt: number;
 	protectedUntil: number;
@@ -31,6 +37,7 @@ interface Player {
 
 export class Room extends DurableObject<Env> {
 	private room = this.ctx.storage.kv.get<RoomState>("room");
+	private hostedBots = new Map<number, Pick<Player, "readyAt" | "protectedUntil">>();
 	private histories = new Map<number, History>();
 	private latest = new Map<number, State>();
 	private attempts = new Map<number, Attempt>();
@@ -81,7 +88,7 @@ export class Room extends DurableObject<Env> {
 	async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
 		const player = this.player(ws);
 		const room = this.room;
-		if (!player || !room || typeof raw !== "string" || raw.length > 1024) return;
+		if (!player || !room || typeof raw !== "string" || raw.length > 4096) return;
 		let msg: Record<string, unknown>;
 		try {
 			msg = JSON.parse(raw);
@@ -96,25 +103,55 @@ export class Room extends DurableObject<Env> {
 		}
 		if (room.fry && advanceFry(room.fry, now)) await this.fryChanged();
 		switch (msg.t) {
-			case "start":
-			case "restart":
-				if (player.id !== room.leader || (msg.t === "start" && room.started)) return;
-				if (msg.t === "restart" && !room.started) return;
-				await this.start(msg.t === "restart" ? room.mode : msg.mode, now);
+			case "setup": {
+				const { mode, botCount, difficulty } = msg;
+				if (room.started || player.id !== room.leader ||
+					(mode !== 0 && mode !== 1 && mode !== 2) ||
+					typeof botCount !== "number" || !Number.isInteger(botCount) || botCount < 0 || botCount > MAX_BOTS ||
+					(difficulty !== 1 && difficulty !== 2 && difficulty !== 3)) return;
+				if (mode === room.mode && botCount === (room.botCount ?? 0) && difficulty === (room.difficulty ?? 2)) return;
+				Object.assign(room, { mode, botCount, difficulty, revision: (room.revision ?? 0) + 1 });
+				this.save();
+				this.broadcast({ t: "players", ...this.roster() });
 				return;
+			}
+			case "ready":
+				if (room.started || msg.revision !== (room.revision ?? 0) || typeof msg.ready !== "boolean") return;
+				player.readyRevision = msg.ready ? (room.revision ?? 0) : undefined;
+				this.attach(ws, player);
+				this.broadcast({ t: "players", ...this.roster() });
+				return;
+			case "start": {
+				if (room.started || player.id !== room.leader || msg.revision !== (room.revision ?? 0)) return;
+				const players = this.players();
+				if (players.some(({ readyRevision }) => readyRevision !== (room.revision ?? 0))) return;
+				if (room.mode !== 0 && players.length + (room.botCount ?? 0) < 2) return;
+				await this.start(players.map(({ id }) => id), now);
+				return;
+			}
+			case "bot_states": {
+				if (!room.started || room.mode === 2 || player.id !== room.leader ||
+					!Array.isArray(msg.states) || msg.states.length > MAX_BOTS) return;
+				let changed = false;
+				for (const entry of msg.states) {
+					if (!Array.isArray(entry) || !this.isHostedBot(entry[0])) continue;
+					const [id, value] = entry;
+					const state = parseState(value, room.seed, now);
+					if (!state || (room.fry && !room.fry.alive.includes(id))) continue;
+					if (!this.storeState(id, state, !!room.fry && state[0][1] < -2.4)) continue;
+					if (room.fry && state[0][1] < -2.4 && removePlayer(room.fry, id, now)) changed = true;
+				}
+				if (changed) await this.fryChanged();
+				return;
+			}
 			case "end":
 				if (player.id === room.leader && room.started) await this.end({ t: "end" });
 				return;
 			case "state": {
 				const state = parseState(msg.state, room.seed, now);
 				if (!state) return;
-				const previous = this.latest.get(player.id);
 				const fallingOut = (room.fry && state[0][1] < -2.4) || (room.hands && state[0][1] < HANDS_FALL_Y);
-				if (previous && (state[6] <= previous[6] ||
-					(!fallingOut && state[6] - previous[6] < 30 && state[3] === previous[3] && state[4] === previous[4]))) return;
-				this.record(player.id, state);
-				this.pendingStates.set(player.id, state);
-				this.queueTick();
+				if (!this.storeState(player.id, state, !!fallingOut)) return;
 				if (room.fry && fallingOut && removePlayer(room.fry, player.id, now)) {
 					await this.fryChanged();
 				}
@@ -127,10 +164,27 @@ export class Room extends DurableObject<Env> {
 		}
 		if (!room.started || msg.seed !== room.seed) return;
 		if (msg.t === "finish" && room.mode === 0) {
-			await this.end({ t: "winner", id: player.id, nick: player.nick, time: Math.max(0, (now - room.started) / 1000) });
+			if (msg.bot !== undefined && (player.id !== room.leader || !this.isHostedBot(msg.bot))) return;
+			const id = typeof msg.bot === "number" ? msg.bot : player.id;
+			await this.end({ t: "winner", id, nick: id < 0 ? "" : player.nick, time: Math.max(0, (now - room.started) / 1000) });
 		} else if (msg.t === "shove" && (room.mode === 0 || (room.hands && this.handsCanShove(room.hands, player.id))) &&
 			player.readyAt <= now) {
 			this.buffered.set(player.id, now + 180);
+			this.queueTick();
+		} else if (msg.t === "bot_shove" && player.id === room.leader && this.isHostedBot(msg.id)) {
+			const id = msg.id;
+			const fry = room.fry;
+			const bot = this.hostedBot(id);
+			const attacker = this.latest.get(id);
+			if (!attacker || now - attacker[6] > 250 || bot.readyAt > now ||
+				(fry && (fry.holder !== id || !fry.deadline))) return;
+			const nearest = this.nearestShoveTarget(id, attacker, now, undefined, fry);
+			if (!nearest) return;
+			const attempt = windup(attacker, nearest[1], nearest[0], now, fry);
+			attempt.carrying = !!fry;
+			bot.readyAt = now + 4000;
+			this.attempts.set(id, attempt);
+			this.broadcast({ t: "windup", id, target: nearest[0], direction: attempt.direction });
 			this.queueTick();
 		} else if (msg.t === "pass" && room.fry) {
 			this.startPass(ws, player, msg, room.fry, now);
@@ -148,11 +202,14 @@ export class Room extends DurableObject<Env> {
 		this.attempts.delete(player.id);
 		this.buffered.delete(player.id);
 		const remaining = this.players();
-		if (room.leader === player.id) room.leader = remaining[0]?.id ?? 0;
+		const hostLeft = room.leader === player.id;
+		if (hostLeft) room.leader = remaining[0]?.id ?? 0;
 		this.broadcast({ t: "left", id: player.id, ...this.roster() }, ws);
 		if (!remaining.length) {
 			room.emptyUntil = Date.now() + EMPTY_ROOM_MS;
 			await this.end({ t: "end" });
+		} else if (hostLeft && room.started && room.mode !== 2 && (room.botCount ?? 0) > 0) {
+			await this.end({ t: "end", reason: "host_left" });
 		} else if (room.fry && removePlayer(room.fry, player.id, Date.now())) {
 			await this.fryChanged();
 		} else if (room.hands && removeHandsPlayer(room.hands, player.id, Date.now())) {
@@ -180,19 +237,19 @@ export class Room extends DurableObject<Env> {
 		else await this.scheduleAlarm();
 	}
 
-	private async start(mode: unknown, now: number) {
-		const ids = this.players().map(({ id }) => id);
-		if ((mode !== 0 && mode !== 1 && mode !== 2) || (mode === 1 && ids.length < 2)) return;
+	private async start(ids: number[], now: number) {
 		const room = this.room!;
+		const botCount = room.botCount ?? 0;
+		const botIds = Array.from({ length: botCount }, (_, index) => -1 - index);
 		room.seed = (crypto.getRandomValues(new Uint32Array(1))[0] || 1);
 		room.started = now;
-		room.mode = mode;
-		room.fry = mode === 1 ? startFry(ids, now) : undefined;
-		room.hands = mode === 2 ? startHands(ids, now) : undefined;
+		room.participants = [...ids, ...botIds];
+		room.fry = room.mode === 1 ? startFry([...room.participants], now) : undefined;
+		room.hands = room.mode === 2 ? startHands(ids, now, botCount, room.difficulty ?? 2) : undefined;
 		this.resetMotion();
 		for (const ws of this.ctx.getWebSockets()) {
 			const player = this.player(ws);
-			if (player) this.attach(ws, { ...player, lastAttempt: 0, readyAt: 0, protectedUntil: 0 });
+			if (player) this.attach(ws, { ...player, readyRevision: undefined, lastAttempt: 0, readyAt: 0, protectedUntil: 0 });
 		}
 		this.save();
 		this.broadcast({ t: "start", ...this.snapshot() });
@@ -204,13 +261,16 @@ export class Room extends DurableObject<Env> {
 		this.room!.started = 0;
 		this.room!.fry = undefined;
 		this.room!.hands = undefined;
+		this.room!.participants = undefined;
+		this.room!.revision = (this.room!.revision ?? 0) + 1;
 		this.resetMotion();
 		this.save();
-		this.broadcast(message);
+		this.broadcast({ ...message, ...this.roster() });
 		await this.scheduleAlarm();
 	}
 
 	private resetMotion() {
+		this.hostedBots.clear();
 		this.histories.clear();
 		this.latest.clear();
 		this.attempts.clear();
@@ -262,6 +322,30 @@ export class Room extends DurableObject<Env> {
 			reason = "out of reach or missing samples";
 		}
 		this.send(ws, { t: "pass_result", attempt, result: "reject " + reason });
+	}
+
+	private isHostedBot(id: unknown): id is number {
+		return this.room!.mode !== 2 && typeof id === "number" && Number.isInteger(id) &&
+			id < 0 && id >= -(this.room!.botCount ?? 0);
+	}
+
+	private hostedBot(id: number) {
+		let bot = this.hostedBots.get(id);
+		if (!bot) {
+			bot = { readyAt: 0, protectedUntil: 0 };
+			this.hostedBots.set(id, bot);
+		}
+		return bot;
+	}
+
+	private storeState(id: number, state: State, fallingOut: boolean) {
+		const previous = this.latest.get(id);
+		if (previous && (state[6] <= previous[6] ||
+			(!fallingOut && state[6] - previous[6] < 30 && state[3] === previous[3] && state[4] === previous[4]))) return false;
+		this.record(id, state);
+		this.pendingStates.set(id, state);
+		this.queueTick();
+		return true;
 	}
 
 	private record(id: number, state: State) {
@@ -353,19 +437,21 @@ export class Room extends DurableObject<Env> {
 				(!hands || (this.handsCanShove(hands, id) && this.handsCanShove(hands, attempt.target)));
 			const attacker = this.latest.get(id);
 			const target = this.latest.get(attempt.target);
-			if (fry && live && sender && victim && attacker && target && now < attempt.contact + 200 &&
+			if (fry && live && attacker && target && now < attempt.contact + 200 &&
 				Math.min(attacker[6], target[6]) < attempt.contact) continue;
 			this.attempts.delete(id);
 			const a = fry ? this.histories.get(id)?.at(attempt.contact) : attacker;
 			const b = fry ? this.histories.get(attempt.target)?.at(attempt.contact) : target;
 			let result = "miss contact range";
 			const victimBot = hands?.bots.find((bot) => bot.id === attempt.target);
-			if (live && (sender || id < 0) && (victim || victimBot) && a && b && (fry || now - Math.min(a[6], b[6]) <= 250) &&
+			const hostedVictim = this.isHostedBot(attempt.target) ? this.hostedBot(attempt.target) : undefined;
+			if (live && (sender || id < 0) && (victim || victimBot || hostedVictim) && a && b && (fry || now - Math.min(a[6], b[6]) <= 250) &&
 				inReach(a, b, true, !!fry) && !this.protectedPair(id, attempt.target, now)) {
 				if (victim) {
 					victim.player.protectedUntil = now + 900;
 					this.attach(victim.ws, victim.player);
 				}
+				if (hostedVictim) hostedVictim.protectedUntil = now + 900;
 				if (victimBot) {
 					victimBot.protectedUntil = now + 900;
 					victimBot.knock = [attempt.direction[0] * 10.5, attempt.direction[2] * 10.5];
@@ -388,10 +474,11 @@ export class Room extends DurableObject<Env> {
 		return hands.winner === undefined && hands.alive.includes(id);
 	}
 
-	private nearestShoveTarget(id: number, attacker: State, now: number, hands?: Hands) {
+	private nearestShoveTarget(id: number, attacker: State, now: number, hands?: Hands, fry?: Fry) {
 		const rivals = [...this.latest].filter(([target, state]) => target !== id &&
-			(!hands || this.handsCanShove(hands, target)) && now - state[6] <= 250 &&
-			inReach(attacker, state, false, false) && !this.protectedPair(id, target, now));
+			(!hands || this.handsCanShove(hands, target)) &&
+			(!fry || (fry.alive.includes(target) && target !== blocked(fry, id, now))) && now - state[6] <= 250 &&
+			inReach(attacker, state, false, !!fry) && !this.protectedPair(id, target, now));
 		rivals.sort((a, b) => this.distance(attacker, a[1]) - this.distance(attacker, b[1]));
 		return rivals[0];
 	}
@@ -402,16 +489,21 @@ export class Room extends DurableObject<Env> {
 
 	private protectedPair(id: number, target: number, now: number) {
 		return this.players().some((player) => (player.id === id || player.id === target) && player.protectedUntil > now) ||
+			(this.hostedBots.get(id)?.protectedUntil ?? 0) > now || (this.hostedBots.get(target)?.protectedUntil ?? 0) > now ||
 			!!this.room?.hands?.bots.some((bot) => (bot.id === id || bot.id === target) && bot.protectedUntil > now);
 	}
 
 	private roster() {
-		return { leader: this.room!.leader, players: this.players().map(({ id, nick }) => [id, nick]) };
+		const { leader, mode, botCount = 0, difficulty = 2, revision = 0 } = this.room!;
+		const players = this.players();
+		return { leader, players: players.map(({ id, nick }) => [id, nick]),
+			setup: { mode, botCount, difficulty, revision },
+			ready: players.filter((player) => player.readyRevision === revision).map(({ id }) => id) };
 	}
 
 	private snapshot() {
-		const { seed, started, mode, fry, hands } = this.room!;
-		return { ...this.roster(), seed, started, mode, fry, hands: handsSnapshot(hands) };
+		const { seed, started, mode, fry, hands, participants } = this.room!;
+		return { ...this.roster(), seed, started, mode, participants, fry, hands: handsSnapshot(hands) };
 	}
 
 	private players() {

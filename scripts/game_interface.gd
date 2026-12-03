@@ -8,7 +8,9 @@ signal resume_requested
 signal restart_requested
 signal leave_requested
 signal room_requested
-signal mode_requested(mode: GameMode.Kind)
+signal setup_changed(mode: GameMode.Kind, count: int, difficulty: RaceBot.Difficulty)
+signal match_requested
+signal readiness_requested
 
 const CREAM := Color("#fff2df")
 const PAPER := Color("#fffaee")
@@ -51,9 +53,20 @@ var _pause_resume: Button
 var _pause_restart: Button
 var _pause_room: Button
 var _modes: Control
-var _modes_note: Label
-var _mode_first: Button
-var _fry_mode: Button
+var _setup_title: Label
+var _setup_copy_code: Button
+var _setup_code := ""
+var _setup_mode: OptionButton
+var _setup_description: Label
+var _setup_count: OptionButton
+var _setup_difficulty: OptionButton
+var _setup_players: Control
+var _setup_roster: Label
+var _setup_roster_title: Label
+var _setup_note: Label
+var _setup_ready: Button
+var _setup_start: Button
+var _setup_back: Button
 var _result_title: Label
 var _result_time: Label
 var _result_note: Label
@@ -71,7 +84,6 @@ var _shoulder_warning_text := ""
 var _shoulder_ready := false
 var _status: Label
 var _quality: OptionButton
-var _difficulty: OptionButton
 var _actions: Array[Button] = []
 var _heading_font := SystemFont.new()
 
@@ -81,6 +93,7 @@ func _ready() -> void:
 	_heading_font.font_weight = 900
 	_build_hud()
 	_build_menu()
+	move_child(_modes, -1)
 
 
 func _process(delta: float) -> void:
@@ -101,7 +114,6 @@ func set_menu_busy(busy: bool, message: String) -> void:
 	nickname.editable = not busy
 	room_code.editable = not busy
 	_quality.disabled = busy
-	_difficulty.disabled = busy
 
 
 func show_race(show_timer: bool, show_place: bool, show_room: bool) -> void:
@@ -115,12 +127,10 @@ func show_race(show_timer: bool, show_place: bool, show_room: bool) -> void:
 	fps.show()
 
 
-func show_timer() -> void:
-	_time_card.show()
-
 
 ## Возврат из режима в комнату: карточки забега больше не нужны.
 func show_room() -> void:
+	fps.hide()
 	_time_card.hide()
 	_place_card.hide()
 	_fry_card.hide()
@@ -156,20 +166,57 @@ func open_pause(restart_text: String, note: String, room_text := "") -> void:
 	_pause_resume.grab_focus()
 
 
-func open_modes(note: String, fry_available: bool) -> void:
+func open_modes() -> void:
 	paused = true
 	_pause.hide()
-	_modes_note.text = note
-	_modes_note.visible = not note.is_empty()
-	set_fry_available(fry_available)
+	_room_card.hide()
 	_hint_left = 0.0
 	_hint.hide()
 	_modes.show()
-	_mode_first.grab_focus()
+	if _setup_ready.visible:
+		_setup_ready.grab_focus()
+	else:
+		_setup_mode.grab_focus()
 
 
-func set_fry_available(available: bool) -> void:
-	_fry_mode.disabled = not available
+func modes_open() -> bool:
+	return _modes.visible
+
+
+func set_match_setup(mode: int, count: int, difficulty: int, online: bool, host: bool,
+		code: String, roster: String, ready_count: int, player_count: int, ready: bool, notice: String) -> void:
+	var can_edit := not online or host
+	_setup_title.text = "Комната %s" % code if online else "Одиночная игра"
+	if _setup_code != code:
+		_setup_copy_code.text = "Скопировать код"
+	_setup_code = code
+	_setup_copy_code.visible = online
+	_setup_mode.select(mode)
+	_setup_mode.disabled = not can_edit
+	_setup_description.text = GameMode.INFO[mode][1]
+	_setup_count.select(count)
+	_setup_count.disabled = not can_edit
+	_setup_difficulty.select(difficulty - 1)
+	_setup_difficulty.disabled = not can_edit or count == 0
+	_setup_players.visible = online
+	_setup_roster_title.text = "Готовы %d из %d" % [ready_count, player_count]
+	_setup_roster.text = roster
+	var enough := mode == GameMode.Kind.RACE or player_count + count >= 2
+	_setup_ready.visible = online
+	_setup_ready.text = "Отменить готовность" if ready else "Готов"
+	_style_button(_setup_ready, not ready)
+	_setup_start.visible = can_edit
+	_setup_start.disabled = not enough or (online and ready_count != player_count)
+	_setup_back.text = "Выйти из комнаты" if online else "В главное меню"
+	_setup_note.text = notice
+	if not enough:
+		_setup_note.text = "Для этого режима нужны двое. Добавь бота или пригласи друга." if online \
+			else "Для этого режима добавь хотя бы одного бота."
+	elif online and notice.is_empty():
+		_setup_note.text = "Каждый игрок должен нажать «Готов»."
+		if ready_count == player_count:
+			_setup_note.text = "Все готовы. Можно начинать." if host else "Все готовы. Ждём запуска от ведущего."
+	_setup_note.visible = not _setup_note.text.is_empty()
 
 
 func show_fry_round(round_info: String, holder: String, carrying: bool) -> void:
@@ -223,7 +270,7 @@ func show_arena_result(title: String, message: String, host: bool) -> void:
 	_result_time.text = message
 	_result_note.text = "" if host else "Следующий матч запускает ведущий"
 	_result_note.visible = not host
-	_result_room.text = "В комнату" if host else "Выйти из комнаты"
+	_result_room.text = ("В комнату" if Net.active else "Настройки матча") if host else "Выйти из комнаты"
 	result.modulate.a = 1.0
 	_result_actions.show()
 	_result_room.grab_focus()
@@ -237,14 +284,15 @@ func hide_arena_result() -> void:
 	result.modulate.a = 0.0
 	_result_actions.hide()
 	_result_again.show()
-	_result_room.text = "В комнату"
-	_room_card.show()
+	_result_room.text = "Настройки матча"
 
 
 func close_pause() -> void:
 	paused = false
 	_pause.hide()
 	_modes.hide()
+	if menu.visible:
+		_actions[0].grab_focus()
 
 
 func show_countdown(number: int) -> void:
@@ -400,11 +448,6 @@ func _build_menu() -> void:
 	solo.name = "Solo"
 	solo.pressed.connect(solo_requested.emit)
 	solo_section.add_child(solo)
-	_difficulty = _option_row(solo_section, "Сложность ботов", "BotDifficulty")
-	for difficulty_name in RaceBot.DIFFICULTY_NAMES:
-		_difficulty.add_item(difficulty_name)
-	_difficulty.select(GameSettings.bot_difficulty)
-	_difficulty.item_selected.connect(_select_difficulty)
 	form.add_child(_divider())
 
 	var online := VBoxContainer.new()
@@ -478,11 +521,6 @@ func _select_quality(index: int) -> void:
 	set_menu_busy(false, "" if error == OK else "Не удалось сохранить качество графики")
 
 
-func _select_difficulty(index: int) -> void:
-	var error := GameSettings.set_bot_difficulty(index as RaceBot.Difficulty)
-	set_menu_busy(false, "" if error == OK else "Не удалось сохранить сложность ботов")
-
-
 func _build_hud() -> void:
 	fade = ColorRect.new()
 	fade.color = Color.BLACK
@@ -521,7 +559,7 @@ func _build_hud() -> void:
 
 	_room_code = _label("", 30, GOLD)
 	_room_code.add_theme_font_override("font", _heading_font)
-	_room_card = _stat_card("Комната", _room_code)
+	_room_card = _stat_card("Участники", _room_code)
 	add_child(_room_card)
 	_room_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_room_card.offset_right = -24.0
@@ -635,7 +673,7 @@ func _build_hud() -> void:
 	_result_again.custom_minimum_size.x = 190.0
 	_result_again.pressed.connect(restart_requested.emit)
 	actions.add_child(_result_again)
-	_result_room = _button("В комнату")
+	_result_room = _button("Настройки матча")
 	_result_room.custom_minimum_size = Vector2(150.0, 54.0)
 	_result_room.pressed.connect(room_requested.emit)
 	actions.add_child(_result_room)
@@ -701,75 +739,100 @@ func _build_pause() -> void:
 
 func _build_modes() -> void:
 	_modes = ColorRect.new()
-	_modes.name = "Modes"
-	(_modes as ColorRect).color = Color("#1a0e0ab0")
-	_modes.mouse_filter = Control.MOUSE_FILTER_STOP
+	_modes.name = "MatchSetup"
+	(_modes as ColorRect).color = Color("#1a0e0ad9")
 	add_child(_modes)
 	_modes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modes.hide()
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_modes.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_modes.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _box(Color("#fff5e6"), 22, BORDER, 36, 30))
+	card.add_theme_stylebox_override("panel", _box(Color("#fff5e6"), 22, BORDER, 30, 24))
 	center.add_child(card)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 12)
+	rows.add_theme_constant_override("separation", 14)
 	card.add_child(rows)
-	var title := _label("Режим игры", 46, INK)
-	title.add_theme_font_override("font", _heading_font)
-	rows.add_child(title)
-	_modes_note = _label("", 16, MUTED)
-	_modes_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rows.add_child(_modes_note)
-	rows.add_child(_spacer(4.0))
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 18)
+	rows.add_child(header)
+	_setup_title = _label("", 40, INK)
+	_setup_title.add_theme_font_override("font", _heading_font)
+	_setup_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_setup_title)
+	_setup_copy_code = _button("Скопировать код")
+	_setup_copy_code.custom_minimum_size.x = 170
+	_setup_copy_code.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_setup_copy_code.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(_setup_code)
+		_setup_copy_code.text = "Код скопирован")
+	header.add_child(_setup_copy_code)
 
-	var cards := HBoxContainer.new()
-	cards.add_theme_constant_override("separation", 12)
-	rows.add_child(cards)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 28)
+	rows.add_child(columns)
+
+	var options := VBoxContainer.new()
+	options.custom_minimum_size.x = 360
+	options.add_theme_constant_override("separation", 10)
+	columns.add_child(options)
+	_setup_mode = _option_row(options, "Режим игры", "GameMode")
 	for kind: GameMode.Kind in GameMode.INFO:
-		var mode := _mode_card(GameMode.INFO[kind][0], GameMode.INFO[kind][1])
-		mode.pressed.connect(mode_requested.emit.bind(kind))
-		cards.add_child(mode)
-		if kind == GameMode.Kind.HOT_POTATO:
-			_fry_mode = mode
-		if _mode_first == null:
-			_mode_first = mode
+		_setup_mode.add_item(GameMode.INFO[kind][0])
+	_setup_description = _label("", 16, MUTED)
+	_setup_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_setup_description.custom_minimum_size.y = 52
+	options.add_child(_setup_description)
 
-	rows.add_child(_spacer(2.0))
-	var back := _button("Назад")
-	back.name = "Back"
-	back.pressed.connect(resume_requested.emit)
-	rows.add_child(back)
-	var shortcut := HBoxContainer.new()
-	shortcut.alignment = BoxContainer.ALIGNMENT_CENTER
-	shortcut.add_theme_constant_override("separation", 8)
-	rows.add_child(shortcut)
-	var key := _label("Esc", 13, INK)
-	key.add_theme_stylebox_override("normal", _box(PAPER, 5, BORDER, 7, 2))
-	shortcut.add_child(key)
-	shortcut.add_child(_label("Вернуться в комнату", 14, MUTED))
+	_setup_count = _option_row(options, "Количество ботов", "BotCount")
+	_setup_count.add_item("Без ботов")
+	for count in range(1, RaceBot.MAX_COUNT + 1):
+		_setup_count.add_item(str(count))
+	_setup_difficulty = _option_row(options, "Сложность ботов", "BotDifficulty")
+	for index in range(1, RaceBot.DIFFICULTY_NAMES.size()):
+		_setup_difficulty.add_item(RaceBot.DIFFICULTY_NAMES[index])
+	for option in [_setup_mode, _setup_count, _setup_difficulty]:
+		option.item_selected.connect(_emit_setup)
+
+	var roster := VBoxContainer.new()
+	roster.custom_minimum_size.x = 262
+	roster.add_theme_constant_override("separation", 8)
+	columns.add_child(roster)
+	_setup_players = roster
+	_setup_roster_title = _label("", 22, INK)
+	roster.add_child(_setup_roster_title)
+	_setup_roster = _label("", 16, MUTED)
+	_setup_roster.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster.add_child(_setup_roster)
+
+	_setup_note = _label("", 16, MUTED)
+	_setup_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_setup_note)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	rows.add_child(actions)
+	_setup_ready = _button("Готов")
+	_setup_ready.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_setup_ready.pressed.connect(readiness_requested.emit)
+	actions.add_child(_setup_ready)
+	_setup_start = _button("Начать матч", true)
+	_setup_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_setup_start.pressed.connect(match_requested.emit)
+	actions.add_child(_setup_start)
+	_setup_back = _button("В главное меню")
+	_setup_back.pressed.connect(leave_requested.emit)
+	rows.add_child(_setup_back)
 
 
-func _mode_card(title: String, about: String) -> Button:
-	var button := _button("", true)
-	button.custom_minimum_size = Vector2(244.0, 150.0)
-	var rows := VBoxContainer.new()
-	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	rows.add_theme_constant_override("separation", 6)
-	button.add_child(rows)
-	rows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	var name_label := _label(title, 26, CREAM)
-	name_label.add_theme_font_override("font", _heading_font)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(name_label)
-	var about_label := _label(about, 14, Color(CREAM, 0.85))
-	about_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	about_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(about_label)
-	return button
+func _emit_setup(_index: int) -> void:
+	setup_changed.emit(_setup_mode.selected as GameMode.Kind, _setup_count.selected,
+		(_setup_difficulty.selected + 1) as RaceBot.Difficulty)
 
 
 func _stat_card(caption: String, value: Label) -> PanelContainer:

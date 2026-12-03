@@ -12,7 +12,7 @@ export default {
 	async fetch(request, env) {
 		const path = new URL(request.url).pathname;
 		if (path === "/health" && request.method === "GET") {
-			return Response.json({ service: "hotdogs-race", protocol: 1 });
+			return Response.json({ service: "hotdogs-race", protocol: 2 });
 		}
 		if (path === "/rooms" && request.method === "POST") {
 			for (let retry = 0; retry < 8; retry++) {

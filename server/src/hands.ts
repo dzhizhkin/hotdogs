@@ -44,10 +44,11 @@ export interface Hands {
 	winner?: number;
 	bots: Bot[];
 	botTime: number;
+	difficulty?: number;
 }
 
-export function startHands(ids: number[], now: number): Hands {
-	const botIds = Array.from({ length: Math.min(3, Math.max(0, 8 - ids.length)) }, (_, index) => -1 - index);
+export function startHands(ids: number[], now: number, botCount: number, difficulty: number): Hands {
+	const botIds = Array.from({ length: botCount }, (_, index) => -1 - index);
 	const participants = [...ids, ...botIds];
 	const bots = botIds.map((id, index): Bot => {
 		const angle = Math.PI * 2 * (ids.length + index) / participants.length;
@@ -55,7 +56,7 @@ export function startHands(ids: number[], now: number): Hands {
 		return { id, feet, heading: angle, fallSpeed: 0, knock: [0, 0], readyAt: now + 900,
 			protectedUntil: 0, goal: [feet[0], feet[2]], chooseAt: now + 900 };
 	});
-	return { participants, nextAt: now + FIRST_WAVE_MS, round: 0, alive: [...participants], bots, botTime: now };
+	return { participants, nextAt: now + FIRST_WAVE_MS, round: 0, alive: [...participants], bots, botTime: now, difficulty };
 }
 
 function finishIfLast(match: Hands) {
@@ -134,6 +135,7 @@ export function moveHandsBots(match: Hands, now: number, seed: number) {
 	if (delta < 0.045 || match.winner !== undefined) return states;
 	match.botTime = now;
 	const wave = match.wave;
+	const difficulty = (match.difficulty ?? 2) - 1;
 	for (const [index, bot] of match.bots.entries()) {
 		if (!match.alive.includes(bot.id)) continue;
 		let [x, y, z] = bot.feet;
@@ -143,7 +145,7 @@ export function moveHandsBots(match: Hands, now: number, seed: number) {
 			bot.chooseAt = now + 1400 + Math.random() * 2100;
 		}
 		let [dx, dz] = [bot.goal[0] - x, bot.goal[1] - z];
-		if (wave && !wave.resolved && now >= wave.warnAt + 870 - index * 130) {
+		if (wave && !wave.resolved && now >= wave.warnAt + [1080, 850, 620][difficulty] - (index % 3) * 65) {
 			const threats = wave.grabs.filter((grab) => Math.hypot(x - grab.x, z - grab.z) < grab.radius + 0.65);
 			if (threats.length) {
 				const awayX = threats.reduce((sum, grab) => sum + x - grab.x, 0);
@@ -153,7 +155,7 @@ export function moveHandsBots(match: Hands, now: number, seed: number) {
 			}
 		}
 		const distance = Math.hypot(dx, dz);
-		const speed = Math.min(4.35 + index * 0.38, distance * 4);
+		const speed = Math.min([3.9, 4.95, 5.8][difficulty] - (index % 3) * 0.12, distance * 4);
 		if (distance > 0.001) {
 			x += dx / distance * speed * delta;
 			z += dz / distance * speed * delta;

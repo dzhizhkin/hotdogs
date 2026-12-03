@@ -147,6 +147,8 @@ var _body: RaceRunner
 var _balloons: Array[MeshInstance3D] = []
 var _track: RaceTrack
 var _bots: Array[RaceBot] = []
+var _online_bots: Dictionary[int, RaceBot] = {}
+var _bot_sample_times: Dictionary[int, int] = {}
 var _racers: Array[RaceRunner] = []
 var _solo_fry: FryMatch
 var _solo_hands: HandsRound
@@ -224,6 +226,7 @@ enum SoloStart { MENU, ROOM, RACE, FRY, HANDS }
 
 ## Переживает перезагрузку сцены: соло после неё сразу попадает в комнату или в новый забег, минуя меню
 static var _solo_start := SoloStart.MENU
+static var _solo_mode := GameMode.Kind.RACE
 
 
 func _ready() -> void:
@@ -236,7 +239,10 @@ func _ready() -> void:
 	_ui.restart_requested.connect(_restart)
 	_ui.leave_requested.connect(_leave)
 	_ui.room_requested.connect(_return_to_room)
-	_ui.mode_requested.connect(_start_mode)
+	_ui.match_requested.connect(_start_mode)
+	_ui.setup_changed.connect(_configure_match)
+	_ui.readiness_requested.connect(func(): Net.set_ready(not Net.ready_ids.has(Net.local_id)))
+	Net.lobby_changed.connect(_refresh_setup)
 	Net.race_started.connect(_on_race_started)
 	Net.race_ended.connect(_on_race_ended)
 	Net.player_state.connect(_on_player_state)
@@ -253,13 +259,15 @@ func _ready() -> void:
 		_in_menu = true
 		var start := _solo_start
 		_solo_start = SoloStart.MENU
-		if start != SoloStart.MENU:
-			_enter_play(GameSettings.bot_difficulty, start == SoloStart.ROOM, start == SoloStart.FRY, start == SoloStart.HANDS)
+		if start in [SoloStart.RACE, SoloStart.FRY, SoloStart.HANDS]:
+			_enter_play(start == SoloStart.FRY, start == SoloStart.HANDS)
 			return
 		_ui.menu.show()
 		# Сюда же возвращаемся из кооп-комнаты: показываем, почему, например потерю соединения
 		_ui.set_menu_busy(false, Net.error)
 		Net.error = ""
+		if start == SoloStart.ROOM:
+			_open_modes()
 		return
 
 	_build_world()
@@ -333,6 +341,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fullscreen else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
+	if _ui.modes_open() and event.is_action_pressed("ui_cancel"):
+		if not Net.active:
+			_ui.close_pause()
+		get_viewport().set_input_as_handled()
+		return
 	if _playing:
 		_play_input(event)
 
@@ -359,17 +372,15 @@ func _update(t: float) -> void:
 
 # --- Игровой режим ---
 
-## В кооп комната или режим определяются состоянием хоста, в соло — параметром room.
-func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false, solo_hands := false) -> void:
-	_room = not Net.race_running if Net.active else room
+## В кооп комната и режим определяются текущим состоянием сервера.
+func _start_play(solo_fry := false, solo_hands := false) -> void:
+	_room = Net.active and not Net.race_running
 	var layout_seed := randi()
 	if Net.active:
 		layout_seed = Net.race_seed
 		_play_time = Net.race_elapsed()
 	if solo_fry:
 		_solo_fry = FryMatch.new()
-	if (solo_fry or solo_hands) and difficulty == RaceBot.Difficulty.NO_BOTS:
-		difficulty = RaceBot.Difficulty.NORMAL
 	if solo_hands:
 		_solo_hands = HandsRound.new()
 	_body = RaceRunner.new()
@@ -377,21 +388,16 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 	_playing = true
 	_setup_input()
 	_racers.append(_body)
-	if not Net.active and not _room and difficulty != RaceBot.Difficulty.NO_BOTS:
-		# Участники гонки сталкиваются с трассой, но могут обгонять друг друга вплотную.
-		_body.collision_layer = 0
-		for slot in RaceBot.NAMES.size():
-			var bot := RaceBot.new()
-			bot.configure(_track, difficulty, slot)
-			bot.shadow = _shadow(bot, Vector3.UP * 0.02, Vector3(0.27, 1.0, 0.27))
-			add_child(bot)
-			_bots.append(bot)
-			_racers.append(bot)
-			if solo_fry:
-				bot.set_fry_spawn(_fry_spawn(slot + 1, RaceBot.NAMES.size() + 1))
-			elif solo_hands:
-				bot.teleport(HandsRound.spawn(slot + 1, RaceBot.NAMES.size() + 1))
 	add_child(_body)
+	if not Net.active:
+		for slot in GameSettings.bot_count:
+			var bot := _spawn_bot(GameSettings.bot_difficulty, slot)
+			if solo_fry:
+				bot.set_fry_spawn(_fry_spawn(slot + 1, GameSettings.bot_count + 1))
+			elif solo_hands:
+				bot.teleport(HandsRound.spawn(slot + 1, GameSettings.bot_count + 1))
+	else:
+		_spawn_online_bots()
 	if solo_fry or solo_hands:
 		var ids: Array[int] = []
 		for racer in _racers:
@@ -403,15 +409,17 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 	_body.teleport(_spawn_spot())
 	_heading = _spawn_heading()
 	_cam_yaw = _heading + PI
-	_ui.show_race(not _room and not _is_fry_mode() and not _is_hands_mode(), not _bots.is_empty() and not solo_fry and not solo_hands, Net.active or _room or solo_fry)
+	_ui.show_race(not _room and not _is_fry_mode() and not _is_hands_mode(), not _bots.is_empty() and not solo_fry and not solo_hands, _is_fry_mode())
 	if not _is_fry_mode() and (Net.race_running or not _bots.is_empty()):
 		_ui.show_shoulder_hint()
-	if not Net.active and _room:
-		_ui.set_room("Соло", "Только ты", "Enter — выбор режима")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_animate_bun(0.0)
 	_animate_mayo(0.0)
-	if Net.active or _room:
+	if _room:
+		_set_fade(0.0)
+		_ui.show_room()
+		_open_modes()
+	elif Net.active:
 		_update_play(0.0)
 	else:
 		_countdown_left = float(START_COUNT)
@@ -423,6 +431,78 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 		_ui.show_countdown(START_COUNT)
 		_play_sfx("countdown")
 	_follow_camera(0.0, true)
+
+
+func _spawn_bot(difficulty: RaceBot.Difficulty, slot: int) -> RaceBot:
+	_body.collision_layer = 0
+	var bot := RaceBot.new()
+	bot.configure(_track, difficulty, slot)
+	bot.shadow = _shadow(bot, Vector3.UP * 0.02, Vector3(0.27, 1.0, 0.27))
+	add_child(bot)
+	_bots.append(bot)
+	_racers.append(bot)
+	return bot
+
+
+func _spawn_online_bots() -> void:
+	if not Net.is_host() or not Net.race_running or Net.is_hands_match():
+		return
+	for slot in int(Net.setup.botCount):
+		var id := -1 - slot
+		var bot := _spawn_bot(int(Net.setup.difficulty) as RaceBot.Difficulty, slot)
+		_online_bots[id] = bot
+		if Net.is_fry_match():
+			bot.allow_airborne_shoves = true
+			bot.set_fry_spawn(_fry_spawn(Net.participants.find(id), Net.participants.size()))
+
+
+func _clear_online_racers() -> void:
+	for bot: RaceBot in _online_bots.values():
+		_bots.erase(bot)
+		_racers.erase(bot)
+		bot.queue_free()
+	_online_bots.clear()
+	_bot_sample_times.clear()
+	for puppet: SausagePuppet in _puppets.values():
+		puppet.queue_free()
+	_puppets.clear()
+
+
+func _update_online_bots(delta: float) -> void:
+	if _online_bots.is_empty():
+		return
+	var fry := Net.is_fry_match()
+	var holder := _arena_racer(Net.fry.holder) if fry else null
+	var target := _nearest_fry_rival(Net.fry, holder) if holder is RaceBot else null
+	for id: int in _online_bots:
+		var bot: RaceBot = _online_bots[id]
+		if fry:
+			if not Net.fry.alive.has(id):
+				continue
+			bot.advance_fry(delta, holder, target)
+		else:
+			bot.advance(delta, _racers, true)
+			if bot.reached_finish() and not _claimed:
+				_claimed = true
+				Net.claim_finish(id)
+		if fry and bot != holder:
+			bot.wants_shoulder_check(delta, 0, true)
+			continue
+		var rival_id := 0
+		var nearest := RaceShoulderChecks.REACH * RaceShoulderChecks.REACH
+		for rival: int in Net.participants:
+			if rival == id or (fry and (not Net.fry.alive.has(rival) or rival == _fry_blocked_target(id))):
+				continue
+			var racer := _arena_racer(rival)
+			if not is_instance_valid(racer):
+				continue
+			var offset := racer.global_position - bot.global_position
+			var distance := Vector2(offset.x, offset.z).length_squared()
+			if distance <= nearest and absf(offset.y) <= (FRY_SHOVE_HEIGHT if fry else RaceShoulderChecks.MAX_HEIGHT_DIFFERENCE):
+				nearest = distance
+				rival_id = rival
+		if bot.wants_shoulder_check(delta, rival_id, fry) and _net_timer <= delta:
+			Net.bot_shove(id)
 
 
 func _setup_input() -> void:
@@ -466,12 +546,10 @@ func _play_input(event: InputEvent) -> void:
 		_cam_pitch = clampf(_cam_pitch + motion.screen_relative.y * MOUSE_SENSITIVITY, -0.1, 1.1)
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
-			and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		_open_modes()
-
 
 func _update_play(delta: float) -> void:
+	if _room:
+		return
 	if _countdown_left > 0.0:
 		_update_countdown(delta)
 		return
@@ -498,6 +576,9 @@ func _update_play(delta: float) -> void:
 			if _solo_fry != null:
 				_update_fry_bots(delta)
 				_update_shoulder_checks(delta, false)
+			if Net.active:
+				_update_online_bots(delta)
+				_update_net(delta, false)
 			_update_spectator_camera(delta, match_state.alive, match_state.holder)
 			return
 	var hands := _is_hands_mode()
@@ -560,6 +641,7 @@ func _update_play(delta: float) -> void:
 	if Net.active:
 		if Net.race_running and (was_on_floor != on_floor or (shoulder_pressed and not Net.is_fry_match())):
 			_net_timer = 0.0
+		_update_online_bots(delta)
 		_update_net(delta)
 		if Net.mode == GameMode.Kind.RACE and _body.reached_finish() and Net.race_running and not _claimed:
 			# Сервер объявляет финиш всем игрокам
@@ -726,18 +808,17 @@ func _spawn_heading() -> float:
 func _spawn_spot() -> Vector3:
 	if _is_hands_mode():
 		if not Net.active:
-			return HandsRound.spawn(0, RaceBot.NAMES.size() + 1)
+			return HandsRound.spawn(0, _bots.size() + 1)
 		var ids: Array = Net.hands.participants
 		var slot := ids.find(Net.local_id)
 		return HandsRound.CENTER if slot < 0 else HandsRound.spawn(slot, ids.size())
 	if _solo_fry != null:
-		return _fry_spawn(0, RaceBot.NAMES.size() + 1)
+		return _fry_spawn(0, _bots.size() + 1)
 	if not Net.active:
 		return _track.spawn_point
 	if Net.is_fry_match():
-		var ids := Net.nicks.keys()
-		ids.sort()
-		return _fry_spawn(ids.find(Net.local_id), maxi(1, ids.size()))
+		var slot := Net.participants.find(Net.local_id)
+		return _track.spawn_point if slot < 0 else _fry_spawn(slot, Net.participants.size())
 	# Раскидываем игроков поперёк старта, чтобы не стояли друг в друге
 	var slot := Net.local_id % 7 - 3
 	return _track.spawn_point + Vector3(0.0, 0.0, slot * SPAWN_SPREAD)
@@ -925,9 +1006,9 @@ func _update_online_fry_input(pressed: bool) -> void:
 		var excluded := _fry_blocked_target(local_id)
 		for id: int in _fry_history:
 			var puppet := _puppets.get(id) as SausagePuppet
-			if puppet == null or not Net.fry.alive.has(id):
+			if not Net.fry.alive.has(id) or (puppet == null and not _online_bots.has(id)):
 				continue
-			var viewed_at := roundi(puppet.displayed_msec)
+			var viewed_at := roundi(puppet.displayed_msec) if puppet != null else _bot_sample_times.get(id, 0) as int
 			var target := _fry_history[id].at(viewed_at)
 			if target == null or not target.eligible or Net.host_msec() - viewed_at > FRY_REWIND_MS \
 					or not RaceShoulderChecks.in_reach(attacker, target, RaceShoulderChecks.REACH, FRY_SHOVE_HEIGHT):
@@ -981,6 +1062,8 @@ func _show_shoulder_windup(attacker_id: int, target_id: int, direction: Vector3)
 			_shove_pose_left = RaceShoulderChecks.WINDUP_TIME + RaceShoulderChecks.FOLLOW_THROUGH_TIME
 		_predicted_fry_windup = false
 		_shoulder_cooldown_left = RaceShoulderChecks.COOLDOWN
+	elif _online_bots.has(attacker_id):
+		_online_bots[attacker_id].show_shoulder_windup(direction)
 	elif Net.active:
 		var puppet := _puppets.get(attacker_id) as SausagePuppet
 		if puppet != null:
@@ -1015,6 +1098,8 @@ func _apply_shoulder_hit(attacker_id: int, target_id: int, impulse: Vector3) -> 
 		_play_sfx("bonk", 0.05)
 	if target_id == local_id:
 		_body.receive_shoulder_hit(impulse)
+	elif _online_bots.has(target_id):
+		_online_bots[target_id].receive_shoulder_hit(impulse)
 	elif not Net.active:
 		var bot := instance_from_id(target_id) as RaceBot
 		if bot != null:
@@ -1040,7 +1125,7 @@ func _arena_racer(id: int) -> Node3D:
 	if id == _local_shoulder_id():
 		return _body
 	if Net.active:
-		return _puppets.get(id) as SausagePuppet
+		return _online_bots.get(id) if _online_bots.has(id) else _puppets.get(id) as SausagePuppet
 	return instance_from_id(id) as RaceRunner
 
 
@@ -1099,20 +1184,26 @@ func _update_spectator_camera(delta: float, alive: Array, preferred_id := 0, fal
 	_ui.show_spectator(_arena_name(_spectator_id), targets.size() > 1)
 
 
+func _nearest_fry_rival(match_state: FryMatch, holder: Node3D) -> Node3D:
+	var nearest := INF
+	var target: Node3D
+	var excluded := _fry_blocked_target(match_state.holder)
+	for id in match_state.alive:
+		if id == match_state.holder or id == excluded:
+			continue
+		var rival := _arena_racer(id)
+		if not is_instance_valid(rival) or rival.global_position.y < -0.5:
+			continue
+		var distance := holder.global_position.distance_squared_to(rival.global_position)
+		if distance < nearest:
+			target = rival
+			nearest = distance
+	return target
+
+
 func _update_fry_bots(delta: float) -> void:
-	var holder := instance_from_id(_solo_fry.holder) as RaceRunner
-	var target: RaceRunner
-	if holder is RaceBot:
-		var nearest := INF
-		var excluded := _fry_blocked_target(_solo_fry.holder)
-		for racer in _racers:
-			if racer == holder or racer.get_instance_id() == excluded or racer.global_position.y < -0.5 \
-					or not _solo_fry.alive.has(racer.get_instance_id()):
-				continue
-			var distance := holder.global_position.distance_squared_to(racer.global_position)
-			if distance < nearest:
-				target = racer
-				nearest = distance
+	var holder := _arena_racer(_solo_fry.holder)
+	var target := _nearest_fry_rival(_solo_fry, holder) if holder is RaceBot else null
 	for bot in _bots:
 		if _solo_fry.alive.has(bot.get_instance_id()):
 			bot.advance_fry(delta, holder, target)
@@ -1178,7 +1269,10 @@ func _update_fry(delta: float) -> void:
 		_sausage_shadow.hide()
 		_ui.clear_shoulder_hint()
 	for bot in _bots:
-		bot.visible = match_state.alive.has(bot.get_instance_id())
+		if not Net.active:
+			bot.visible = match_state.alive.has(bot.get_instance_id())
+	for id: int in _online_bots:
+		_online_bots[id].visible = match_state.alive.has(id)
 	for id: int in _puppets:
 		if not match_state.alive.has(id):
 			(_puppets[id] as SausagePuppet).hide()
@@ -1209,7 +1303,7 @@ func _update_fry(delta: float) -> void:
 		elif _fry_result_delay > 0.0:
 			_fry_result_delay = maxf(0.0, _fry_result_delay - delta)
 		else:
-			_ui.set_arena_restart_available(not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+			_ui.set_arena_restart_available(not Net.active)
 			return
 		if _fry_result_delay == 0.0:
 			var title := "Матч окончен"
@@ -1218,7 +1312,7 @@ func _update_fry(delta: float) -> void:
 				title = "Ты победил!" if winner == local_id else "Победитель — %s" % _arena_name(winner)
 			var message := "Последний на арене" if not match_state.alive.is_empty() else "На арене никого не осталось"
 			_ui.show_arena_result(title, message, not Net.active or Net.is_host())
-			_ui.set_arena_restart_available(not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+			_ui.set_arena_restart_available(not Net.active)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 
@@ -1250,8 +1344,14 @@ func _update_fry(delta: float) -> void:
 
 func _update_fry_roster(match_state: FryMatch, playing: bool) -> void:
 	var survivors := PackedStringArray()
+	var bots_alive := 0
 	for id in match_state.alive:
-		survivors.append(_arena_name(id))
+		if (Net.active and id < 0) or (not Net.active and id != _local_shoulder_id()):
+			bots_alive += 1
+		else:
+			survivors.append(_arena_name(id))
+	if bots_alive > 0:
+		survivors.append("Ботов: %d" % bots_alive)
 	var footer := "Ты наблюдаешь" if not playing else "Падение за край — выбывание"
 	if Net.active and not Net.latency_label().is_empty():
 		footer += "\n" + Net.latency_label()
@@ -1348,7 +1448,7 @@ func _update_hands(delta: float) -> bool:
 				title = "Ты победил!" if winner == local_id else "%s побеждает!" % _arena_name(winner)
 				message = "Последний на арене"
 			_ui.show_arena_result(title, message, host)
-			_ui.set_arena_restart_available(host)
+			_ui.set_arena_restart_available(not Net.active)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			_hands_result_host = int(host)
 		_show_hand_wave(now, {})
@@ -1484,52 +1584,37 @@ func _capture_racer(attack: HandAttack, id: int) -> void:
 		puppet.free()
 
 
-func _update_net(delta: float) -> void:
+func _update_net(delta: float, send_local := true) -> void:
 	_net_timer -= delta
-	if _net_timer <= 0.0:
-		_net_timer = NET_SEND_INTERVAL
-		var state := _local_net_state()
-		Net.send_state(state)
-
-	for id: int in _puppets:
-		(_puppets[id] as SausagePuppet).set_nick(Net.nick_of(id))
-	if Net.is_fry_match() or Net.is_hands_match():
+	if _net_timer > 0.0:
 		return
-	_ui.set_fry_available(Net.is_host() and Net.nicks.size() >= 2)
-	var lines := PackedStringArray()
-	var ids: Array = Net.nicks.keys()
-	ids.sort()
-	for id: int in ids:
-		var marks := ("★ " if id == Net.leader_id else "") + ("(ты)" if id == Net.local_id else "")
-		lines.append("%s  %s" % [Net.nick_of(id), marks] if not marks.is_empty() else Net.nick_of(id))
-	var footer := ""
-	if not Net.race_running:
-		footer = "Enter — выбор режима" if Net.is_host() else "Режим выбирает ведущий комнаты"
-	if not Net.latency_label().is_empty():
-		footer = footer + "\n" + Net.latency_label() if not footer.is_empty() else Net.latency_label()
-	_ui.set_room(Net.code, "\n".join(lines), footer)
+	_net_timer = NET_SEND_INTERVAL
+	if send_local:
+		Net.send_state(_local_net_state())
+	if not _online_bots.is_empty():
+		Net.send_bots(_online_bots, Net.host_msec())
 
 
 func _on_race_started() -> void:
 	if not _playing:
 		return
 	_room = false
+	_ui.close_pause()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_clear_online_racers()
 	_claimed = false
 	_play_time = Net.race_elapsed()
 	_build_track(Net.race_seed, _play_time)
+	_spawn_online_bots()
 	_safe_spots.clear()
 	_safe_timer = 0.0
 	_net_timer = 0.0
 	_reset_shoulder_checks()
 	_reset_fry_view()
 	_ui.hide_arena_result()
-	if Net.mode == GameMode.Kind.RACE:
-		_ui.show_timer()
+	_ui.show_race(Net.mode == GameMode.Kind.RACE, false, Net.is_fry_match())
 	if Net.mode == GameMode.Kind.RACE or Net.is_hands_match():
 		_ui.show_shoulder_hint()
-	if _ui.paused:
-		# Ведущий перезапустил заезд, пока игрок стоял в меню паузы: обновляем кнопку
-		_pause()
 	_heading = _spawn_heading()
 	_cam_yaw = _heading + PI
 	_teleport(_spawn_spot())
@@ -1540,6 +1625,7 @@ func _on_race_ended() -> void:
 	if not _playing:
 		return
 	_room = true
+	_clear_online_racers()
 	_claimed = false
 	_build_track(Net.race_seed, _play_time)
 	_safe_spots.clear()
@@ -1549,8 +1635,7 @@ func _on_race_ended() -> void:
 	_reset_fry_view()
 	_ui.hide_arena_result()
 	_ui.show_room()
-	if _ui.paused:
-		_pause()
+	_open_modes()
 	_cam_yaw = _track.spawn_heading + PI
 	_heading = _track.spawn_heading
 	_teleport(_spawn_spot())
@@ -1558,13 +1643,16 @@ func _on_race_ended() -> void:
 
 
 func _on_player_state(peer_id: int, state: Array) -> void:
-	if not _playing or Net.fry_finished():
+	if not _playing or _room or Net.fry_finished():
 		return
 	if Net.is_hands_match() and not Net.hands.alive.has(peer_id):
 		return
 	if Net.is_fry_match():
 		if not Net.fry.alive.has(peer_id) or not _record_fry_sample(peer_id, state):
 			return
+	if _online_bots.has(peer_id):
+		_bot_sample_times[peer_id] = int(state[6])
+		return
 	if not _puppets.has(peer_id):
 		var color: Color = RaceBot.COLORS[-peer_id - 1] if peer_id < 0 else SausagePuppet.SAUSAGE_COLOR
 		var puppet := SausagePuppet.new(Net.nick_of(peer_id), color)
@@ -1601,9 +1689,14 @@ func _on_winner_decided(peer_id: int, nick: String, time: float) -> void:
 	if not _playing:
 		return
 	var feet := Vector3.INF
-	if peer_id != Net.local_id and _puppets.has(peer_id):
-		feet = (_puppets[peer_id] as SausagePuppet).feet
-	_start_cutscene(nick, time, feet)
+	var racer := _arena_racer(peer_id)
+	if racer != null:
+		feet = racer.global_position
+	if peer_id < 0:
+		var color: Color = RaceBot.COLORS[-peer_id - 1]
+		_sausage_skin.albedo_color = color
+		_sausage_limbs.albedo_color = color.darkened(0.15)
+	_start_cutscene(nick, time, feet, peer_id == Net.local_id)
 
 
 func _on_net_disconnected() -> void:
@@ -1617,49 +1710,67 @@ func _on_net_disconnected() -> void:
 # --- Пауза, перезапуск и выход ---
 
 func _pause() -> void:
-	if not _playing or _fry_finished() or _hands_result_host >= 0:
+	if not _playing or _room or _fry_finished() or _hands_result_host >= 0:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not Net.active:
 		_track.set_physics_process(false)
 		if _fry_blast_motion != null and _fry_blast_motion.is_valid():
 			_fry_blast_motion.pause()
-	var restart_text := "Выбрать режим" if _room else "Начать заново"
-	var room_text := "" if _room else "В комнату"
+	var restart_text := "Начать заново"
+	var room_text := "Настройки матча"
 	var note := ""
 	if Net.active:
-		note = "Комната %s · игроков: %d" % [Net.code, Net.nicks.size()]
-		if not Net.is_host():
-			restart_text = ""
-			room_text = ""
-			note += "\nРежим выбирает ведущий комнаты" if _room else "\nПерезапустить заезд может только ведущий"
-		elif not _room:
-			restart_text = "Перезапустить заезд"
-			room_text = "Вернуть всех в комнату"
+		note = "Комната %s" % Net.code
+		restart_text = ""
+		room_text = "Вернуть всех в комнату" if Net.is_host() else ""
 	_ui.open_pause(restart_text, note, room_text)
 
 
-## Выбор режима доступен в комнате ведущему, а в соло — самому игроку.
 func _open_modes() -> void:
-	if not _playing or not _room or (Net.active and not Net.is_host()):
-		return
-	_play_sfx("click")
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if not Net.active:
+	if _room:
 		_track.set_physics_process(false)
-	_ui.open_modes("Все игроки комнаты перейдут в выбранный режим" if Net.active else "",
-		not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+	_refresh_setup()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_ui.open_modes()
 
 
-func _start_mode(mode: GameMode.Kind) -> void:
-	if Net.active and mode == GameMode.Kind.HOT_POTATO and (not Net.is_host() or Net.nicks.size() < 2):
+func _refresh_setup() -> void:
+	if not Net.active:
+		_ui.set_match_setup(_solo_mode, GameSettings.bot_count, GameSettings.bot_difficulty,
+			false, true, "", "", 0, 1, false, "")
 		return
+	if Net.race_running:
+		return
+	var lines := PackedStringArray()
+	for id: int in Net.nicks:
+		var name := Net.nick_of(id)
+		if id == Net.local_id:
+			name += " (ты)"
+		if id == Net.leader_id:
+			name += " · ведущий"
+		lines.append("%s  %s" % ["✓" if Net.ready_ids.has(id) else "○", name])
+	_ui.set_match_setup(Net.setup.mode, Net.setup.botCount, Net.setup.difficulty,
+		true, Net.is_host(), Net.code, "\n".join(lines), Net.ready_ids.size(), Net.nicks.size(),
+		Net.ready_ids.has(Net.local_id), Net.lobby_notice)
+
+
+func _configure_match(mode: GameMode.Kind, count: int, difficulty: RaceBot.Difficulty) -> void:
 	_play_sfx("click")
 	if Net.active:
-		_resume()
-		Net.start_mode(mode)
+		Net.configure_match(mode, count, difficulty)
+	else:
+		_solo_mode = mode
+		GameSettings.set_solo_bots(count, difficulty)
+		_refresh_setup()
+
+
+func _start_mode() -> void:
+	_play_sfx("click")
+	if Net.active:
+		Net.start_match()
 		return
-	match mode:
+	match _solo_mode:
 		GameMode.Kind.RACE:
 			_solo_start = SoloStart.RACE
 		GameMode.Kind.HOT_POTATO:
@@ -1675,7 +1786,6 @@ func _return_to_room() -> void:
 		if (Net.fry_finished() or _hands_result_host >= 0) and not Net.is_host():
 			_leave()
 			return
-		_resume()
 		Net.end_race()
 		return
 	_solo_start = SoloStart.ROOM
@@ -1699,8 +1809,7 @@ func _restart() -> void:
 		return
 	_play_sfx("click")
 	if Net.active:
-		_resume()
-		Net.restart_race()
+		Net.end_race()
 		return
 	if _solo_hands != null:
 		_solo_start = SoloStart.HANDS
@@ -1711,6 +1820,9 @@ func _restart() -> void:
 
 func _leave() -> void:
 	_play_sfx("click")
+	if _in_menu and not Net.active:
+		_ui.close_pause()
+		return
 	Net.leave()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().reload_current_scene.call_deferred()
@@ -1728,7 +1840,7 @@ func _menu_nick() -> String:
 
 func _menu_solo() -> void:
 	_play_sfx("click")
-	_enter_play(GameSettings.bot_difficulty, true)
+	_open_modes()
 
 
 func _menu_host() -> void:
@@ -1760,14 +1872,14 @@ func _menu_join() -> void:
 		_ui.set_menu_busy(false, Net.error)
 
 
-func _enter_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false, solo_hands := false) -> void:
-	_ui.set_menu_busy(true, "Загружаем комнату…" if room or (Net.active and not Net.race_running) else "Загружаем трассу…")
+func _enter_play(solo_fry := false, solo_hands := false) -> void:
+	_ui.set_menu_busy(true, "Загружаем комнату…" if Net.active and not Net.race_running else "Загружаем трассу…")
 	# Даём меню отобразить статус до подготовки 3D-сцены.
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_build_world()
 	_in_menu = false
-	_start_play(difficulty, room, solo_fry, solo_hands)
+	_start_play(solo_fry, solo_hands)
 
 
 # --- Звуки ---

@@ -16,6 +16,7 @@ const PIXEL_BUDGETS := {
 var mode := AUTO
 var detected_quality := FAST
 var nickname := ""
+var bot_count := 3
 var bot_difficulty := RaceBot.Difficulty.NORMAL
 var _config := ConfigFile.new()
 var _max_scale := 1.0
@@ -29,8 +30,9 @@ func _ready() -> void:
 	_config.load(SETTINGS_PATH)
 	nickname = str(_config.get_value("player", "nick", ""))
 	var saved_difficulty = _config.get_value("solo", "difficulty", RaceBot.Difficulty.NORMAL)
-	if saved_difficulty is int and saved_difficulty >= 0 and saved_difficulty < RaceBot.DIFFICULTY_NAMES.size():
+	if saved_difficulty is int and saved_difficulty >= 1 and saved_difficulty < RaceBot.DIFFICULTY_NAMES.size():
 		bot_difficulty = saved_difficulty as RaceBot.Difficulty
+	bot_count = clampi(int(_config.get_value("solo", "bots", 0 if saved_difficulty == 0 else 3)), 0, RaceBot.MAX_COUNT)
 	var saved_mode := str(_config.get_value("graphics", "mode", AUTO))
 	if saved_mode in QUALITY_MODES:
 		mode = saved_mode
@@ -60,7 +62,9 @@ func save_nickname(value: String) -> Error:
 	return _config.save(SETTINGS_PATH)
 
 
-func set_bot_difficulty(difficulty: RaceBot.Difficulty) -> Error:
+func set_solo_bots(count: int, difficulty: RaceBot.Difficulty) -> Error:
+	bot_count = count
+	_config.set_value("solo", "bots", count)
 	bot_difficulty = difficulty
 	_config.set_value("solo", "difficulty", bot_difficulty)
 	return _config.save(SETTINGS_PATH)

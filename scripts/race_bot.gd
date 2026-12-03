@@ -4,9 +4,10 @@ extends RaceRunner
 enum Difficulty { NO_BOTS, EASY, NORMAL, HARD }
 
 const DIFFICULTY_NAMES := ["Без ботов", "Легко", "Средне", "Сложно"]
-const NAMES := ["Чили", "Паприка", "Карри"]
-const COLORS := [Color("#c45150"), Color("#bf754b"), Color("#d4a541")]
-const LANES := [-1.35, 1.35, -2.45]
+const MAX_COUNT := 10
+const NAMES := ["Чили", "Паприка", "Карри", "Имбирь", "Тмин", "Шалфей", "Корица", "Базилик", "Мята", "Гвоздика"]
+const COLORS := [Color("#c45150"), Color("#bf754b"), Color("#d4a541"), Color("#bf6557"), Color("#a88355"), Color("#879253"), Color("#a86245"), Color("#7e9562"), Color("#61968a"), Color("#9b596e")]
+const LANES := [-1.35, 1.35, -2.45, 2.45, -0.65, 0.65]
 const SPEEDS := [0.0, 3.90, 4.95, 5.8]
 const SPINNER_LOOKAHEAD := [0.0, 0.15, 0.22, 0.30]
 const START_DELAYS := [0.0, 0.7, 0.35, 0.0]
@@ -45,15 +46,15 @@ var _hands_reaction_ms := 0
 func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
 	_track = track
 	_difficulty = difficulty
-	_speed = SPEEDS[difficulty] - slot * 0.08
+	_speed = SPEEDS[difficulty] - (slot % 4) * 0.08
 	_disc_speed = clampf(_speed, 4.35, RUN_SPEED)
-	_lane = LANES[slot]
+	_lane = LANES[slot % LANES.size()]
 	_wait = START_DELAYS[difficulty] + slot * (0.08 if difficulty == Difficulty.HARD else 0.13)
 	_heading = track.spawn_heading
-	_hands_reaction_ms = [0, 890, 760, 630][difficulty] - slot * 80
+	_hands_reaction_ms = [0, 1080, 850, 620][difficulty] - (slot % 3) * 65
 	racer_name = NAMES[slot]
 	racer_color = COLORS[slot]
-	position = track.spawn_point + Vector3(0.0, 0.0, _lane)
+	position = track.spawn_point + Vector3(-0.8 - floorf(float(slot) / LANES.size()) * 0.8, 0.0, _lane)
 	_checkpoint = position
 	collision_layer = 0
 	_puppet = SausagePuppet.new(racer_name, racer_color)
@@ -71,9 +72,9 @@ func advance(delta: float, racers: Array[RaceRunner], look_for_shoulder: bool) -
 	_update_pose_and_respawn()
 
 
-func advance_fry(delta: float, holder: RaceRunner, rival: RaceRunner) -> void:
+func advance_fry(delta: float, holder: Node3D, rival: Node3D) -> void:
 	_wait -= delta
-	var speed := FryMatch.run_speed(holder == self)
+	var speed: float = FryMatch.run_speed(holder == self) * [0.0, 0.78, 0.92, 1.02][_difficulty]
 	var radial := global_position - _track.spawn_point
 	radial.y = 0.0
 	var projected := radial + horizontal_velocity * FRY_EDGE_LOOKAHEAD
@@ -110,7 +111,7 @@ func advance_hands(delta: float, now: int, wave: Dictionary) -> void:
 	_update_pose_and_shadow()
 
 
-func _navigate_fry(delta: float, holder: RaceRunner, rival: RaceRunner, speed: float, can_jump: bool) -> void:
+func _navigate_fry(delta: float, holder: Node3D, rival: Node3D, speed: float, can_jump: bool) -> void:
 	var target := global_position
 	var jump := false
 	if holder == self and rival != null:
@@ -141,6 +142,10 @@ func _navigate_fry(delta: float, holder: RaceRunner, rival: RaceRunner, speed: f
 func set_fry_spawn(spot: Vector3) -> void:
 	_checkpoint = spot
 	teleport(spot)
+
+
+func network_state(seed: int, now: int) -> Array:
+	return [global_position, _heading, pace, is_on_floor(), can_shoulder_check(), seed, now]
 
 
 func character_model() -> Node3D:

@@ -1,6 +1,7 @@
 extends Node
 
 ## Клиент коопа. Комнаты и правила матча работают на Cloudflare.
+signal lobby_changed
 signal race_started
 signal race_ended
 signal player_state(peer_id: int, state: Array)
@@ -20,6 +21,10 @@ var code := ""
 var local_id := 0
 var leader_id := 0
 var nicks := {}
+var ready_ids: Array = []
+var participants: Array = []
+var setup := {}
+var lobby_notice := ""
 var race_running := false
 var race_seed := 0
 var mode := GameMode.Kind.RACE
@@ -98,14 +103,34 @@ func leave() -> void:
 	error = ""
 
 
-func start_mode(p_mode: GameMode.Kind) -> void:
+func configure_match(p_mode: GameMode.Kind, count: int, difficulty: RaceBot.Difficulty) -> void:
 	if is_host() and not race_running:
-		_send({"t": "start", "mode": p_mode})
+		_send({"t": "setup", "mode": p_mode, "botCount": count, "difficulty": difficulty})
 
 
-func restart_race() -> void:
-	if is_host() and race_running:
-		_send({"t": "restart"})
+func set_ready(ready: bool) -> void:
+	_send({"t": "ready", "ready": ready, "revision": setup.revision})
+
+
+func start_match() -> void:
+	if is_host() and not race_running:
+		_send({"t": "start", "revision": setup.revision})
+
+
+func send_bots(bots: Dictionary, now: int) -> void:
+	if _peer == null or _peer.get_current_outbound_buffered_amount() >= 4096:
+		return
+	var states := []
+	for id: int in bots:
+		if not is_fry_match() or fry.alive.has(id):
+			var bot: RaceBot = bots[id]
+			states.append([id, _encode_state(bot.network_state(race_seed, now))])
+	if not states.is_empty():
+		_send({"t": "bot_states", "states": states})
+
+
+func bot_shove(id: int) -> void:
+	_send({"t": "bot_shove", "seed": race_seed, "id": id})
 
 
 func end_race() -> void:
@@ -153,8 +178,11 @@ func request_shoulder_check() -> void:
 	_send({"t": "shove", "seed": race_seed})
 
 
-func claim_finish() -> void:
-	_send({"t": "finish", "seed": race_seed})
+func claim_finish(bot := 0) -> void:
+	var message := {"t": "finish", "seed": race_seed}
+	if bot < 0:
+		message.bot = bot
+	_send(message)
 
 
 func send_state(state: Array) -> void:
@@ -193,6 +221,9 @@ func _process(_delta: float) -> void:
 func _receive(message: Dictionary) -> void:
 	match message.get("t"):
 		"welcome":
+			if not message.has("setup"):
+				error = "Сервер кооператива ещё не обновлён"
+				return
 			local_id = int(message.id)
 			_clock_offset = int(message.now) - Time.get_ticks_msec()
 			active = true
@@ -213,17 +244,22 @@ func _receive(message: Dictionary) -> void:
 			_apply_roster(message)
 			if message.t == "left":
 				player_left.emit(int(message.id))
+			lobby_changed.emit()
 		"start":
 			_apply_match(message)
 			race_started.emit()
 		"end":
+			_apply_roster(message)
+			lobby_notice = "Ведущий отключился. Матч завершён." if message.get("reason") == "host_left" else ""
 			race_running = false
 			fry = FryMatch.new()
 			hands = {}
 			race_ended.emit()
 		"winner":
+			_apply_roster(message)
 			race_running = false
-			winner_decided.emit(int(message.id), str(message.nick), float(message.time))
+			var winner := int(message.id)
+			winner_decided.emit(winner, nick_of(winner) if winner < 0 else str(message.nick), float(message.time))
 		"states":
 			for entry: Array in message.states:
 				var state: Array = entry[1]
@@ -265,6 +301,8 @@ func _sync_clock(sent: int, server_msec: int) -> void:
 
 func _apply_roster(message: Dictionary) -> void:
 	leader_id = int(message.leader)
+	setup = message.setup
+	ready_ids = message.ready.map(func(id): return int(id))
 	nicks.clear()
 	for player: Array in message.players:
 		nicks[int(player[0])] = str(player[1])
@@ -272,6 +310,8 @@ func _apply_roster(message: Dictionary) -> void:
 
 func _apply_match(message: Dictionary) -> void:
 	_apply_roster(message)
+	lobby_notice = ""
+	participants = message.get("participants", []).map(func(id): return int(id))
 	race_seed = int(message.seed)
 	_race_started_msec = int(message.started)
 	race_running = _race_started_msec > 0
@@ -329,6 +369,10 @@ func _close() -> void:
 	local_id = 0
 	leader_id = 0
 	nicks.clear()
+	setup.clear()
+	ready_ids.clear()
+	participants.clear()
+	lobby_notice = ""
 	race_running = false
 	race_seed = 0
 	mode = GameMode.Kind.RACE

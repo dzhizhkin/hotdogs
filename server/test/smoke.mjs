@@ -37,9 +37,24 @@ function connect(room, name, ticket) {
 	};
 }
 
+async function configure(host, mode, botCount = 0, difficulty = 2) {
+	host.send({ t: "setup", mode, botCount, difficulty });
+	const snapshot = await host.next("players", ({ setup }) =>
+		setup.mode === mode && setup.botCount === botCount && setup.difficulty === difficulty);
+	assert.deepEqual(snapshot.ready, []);
+	return snapshot.setup.revision;
+}
+
+async function readyAndStart(host, members, revision) {
+	for (const client of members) client.send({ t: "ready", revision, ready: true });
+	await host.next("players", ({ setup, ready }) => setup.revision === revision && ready.length === members.length);
+	host.send({ t: "start", revision });
+	return host.next("start");
+}
+
 try {
 	const health = await fetch(new URL("/health", base));
-	assert.deepEqual(await health.json(), { service: "hotdogs-race", protocol: 1 });
+	assert.deepEqual(await health.json(), { service: "hotdogs-race", protocol: 2 });
 
 	const room = await newRoom();
 	assert.equal((await connect(room, "No ticket").next("error")).error, "not_found");
@@ -65,9 +80,17 @@ try {
 	const other = connect(otherRoom, "Other", otherRoom.ticket);
 	assert.deepEqual((await other.next("welcome")).players, [[1, "Other"]]);
 
-	guest.send({ t: "start", mode: 1 });
-	host.send({ t: "start", mode: 0 });
-	const race = await host.next("start");
+	const revision = first.setup.revision;
+	guest.send({ t: "setup", mode: 2, botCount: 10, difficulty: 3 });
+	guest.send({ t: "ready", revision, ready: true });
+	await host.next("players", ({ ready }) => ready.includes(second.id));
+	host.send({ t: "start", revision });
+	await assert.rejects(host.next("start", () => true, 250), /did not receive start/);
+	const updated = await configure(host, 0, 0, 3);
+	assert.ok(updated > revision);
+	host.send({ t: "ready", revision, ready: true });
+	guest.send({ t: "start", revision: updated });
+	const race = await readyAndStart(host, [host, guest], updated);
 	assert.equal(race.mode, 0);
 	assert.equal((await guest.next("start")).seed, race.seed);
 	const raceMotion = setInterval(() => {
@@ -96,8 +119,7 @@ try {
 	const third = connect(room, "Third");
 	const thirdId = (await third.next("welcome")).id;
 	const thirdNow = await synchronizedClock(third);
-	guest.send({ t: "start", mode: 1 });
-	const fry = await guest.next("start");
+	const fry = await readyAndStart(guest, [guest, third], await configure(guest, 1));
 	await third.next("start");
 	assert.equal(fry.mode, 1);
 	const holder = fry.fry.holder === second.id ? guest : third;
@@ -127,8 +149,10 @@ try {
 	assert.equal((await guest.next("fry")).fry.alive.length, 1);
 	const fourth = connect(room, "Fourth");
 	await fourth.next("welcome");
-	guest.send({ t: "restart" });
-	const restarted = await guest.next("start");
+	guest.send({ t: "end" });
+	const returned = await guest.next("end");
+	assert.deepEqual(returned.ready, []);
+	const restarted = await readyAndStart(guest, [guest, third, fourth], returned.setup.revision);
 	const { fry: blast } = await guest.next("fry", ({ fry }) => !!fry.breakUntil, 25_000);
 	assert.equal(blast.eliminated, restarted.fry.holder);
 	assert.equal(blast.holder, 0);
@@ -153,8 +177,7 @@ try {
 	const chefGuest = connect(handsRoom, "Dodger");
 	const dodger = await chefGuest.next("welcome");
 	const [runnerNow, dodgerNow] = await Promise.all([synchronizedClock(chefHost), synchronizedClock(chefGuest)]);
-	chefHost.send({ t: "start", mode: 2 });
-	const handsStart = await chefHost.next("start");
+	const handsStart = await readyAndStart(chefHost, [chefHost, chefGuest], await configure(chefHost, 2, 3));
 	assert.equal(handsStart.mode, 2);
 	assert.equal((await chefGuest.next("start")).seed, handsStart.seed);
 	assert.deepEqual(handsStart.hands.participants, [runner.id, dodger.id, -1, -2, -3]);
@@ -218,8 +241,10 @@ try {
 		const { id } = await client.next("welcome");
 		extraPlayers.push({ client, id });
 	}
-	chefHost.send({ t: "restart" });
-	const restart = await chefHost.next("start");
+	chefHost.send({ t: "end" });
+	await chefHost.next("end");
+	const restart = await readyAndStart(chefHost, [chefHost, chefGuest, watcher, ...extraPlayers.map(({ client }) => client)],
+		await configure(chefHost, 2));
 	assert.equal(restart.mode, 2);
 	assert.notEqual(restart.seed, handsStart.seed);
 	assert.deepEqual(restart.hands.alive, [runner.id, dodger.id, welcome.id, ...extraPlayers.map(({ id }) => id)]);
@@ -246,6 +271,53 @@ try {
 	assert.deepEqual(finished.alive, [runner.id]);
 	chefHost.send({ t: "end" });
 	await watcher.next("end");
+	const botsRoom = await newRoom();
+	const botHost = connect(botsRoom, "Bots", botsRoom.ticket);
+	const botWelcome = await botHost.next("welcome");
+	botHost.send({ t: "setup", mode: 1, botCount: 11, difficulty: 3 });
+	await assert.rejects(botHost.next("players", ({ setup }) => setup.botCount === 11, 250), /did not receive players/);
+	const botIds = Array.from({ length: 10 }, (_, index) => -1 - index);
+	for (const mode of [0, 1, 2]) {
+		const match = await readyAndStart(botHost, [botHost], await configure(botHost, mode, 10, 3));
+		assert.deepEqual(match.participants, [botWelcome.id, ...botIds]);
+		if (mode === 0 || mode === 1) {
+			botHost.send({ t: "bot_states", states: botIds.map((id) => [id, state(match.seed, id)]) });
+			const packet = await botHost.next("states", ({ states }) => states.some(([, pose]) => pose[5] === match.seed));
+			assert.deepEqual(packet.states.map(([id]) => id), botIds);
+		}
+		if (mode === 1) {
+			assert.deepEqual(match.fry.alive, match.participants);
+			const holder = match.fry.holder;
+			const rival = holder < 0 ? holder : -1;
+			const target = holder < 0 ? botWelcome.id : rival;
+			const botNow = await synchronizedClock(botHost);
+			const motion = setInterval(() => {
+				const now = botNow();
+				botHost.send({ t: "state", state: state(match.seed, 0, 0, now) });
+				botHost.send({ t: "bot_states", states: botIds.map((id) =>
+					[id, state(match.seed, id === rival ? 1.5 : 40 + id, 0, now)]) });
+			}, 45);
+			try {
+				const poses = await botHost.next("states", ({ states }) => states.some(([id, pose]) =>
+					id === rival && pose[0][0] === 1.5));
+				if (holder < 0) {
+					botHost.send({ t: "bot_shove", seed: match.seed, id: holder });
+				} else {
+					const viewedAt = poses.states.find(([id]) => id === rival)[1][6];
+					botHost.send({ t: "pass", seed: match.seed, round: match.fry.round, attempt: 1,
+						target, view: viewedAt, state: state(match.seed, 0, 0, botNow()) });
+				}
+				await botHost.next("fry", ({ fry }) => fry.holder === target);
+			} finally {
+				clearInterval(motion);
+			}
+		}
+		if (mode === 2) assert.deepEqual(match.hands.alive, match.participants);
+		botHost.send(mode === 0 ? { t: "finish", seed: match.seed, bot: -10 } : { t: "end" });
+		const result = await botHost.next(mode === 0 ? "winner" : "end");
+		if (mode === 0) assert.equal(result.id, -10);
+		assert.deepEqual(result.ready, []);
+	}
 	console.log("Cloudflare co-op smoke passed");
 } finally {
 	for (const socket of sockets) socket.close();
