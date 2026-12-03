@@ -40,6 +40,7 @@ export interface Hands {
 	round: number;
 	alive: number[];
 	wave?: Wave;
+	falls?: { at: number; caught: { id: number; feet: Vec3 } }[];
 	winner?: number;
 	bots: Bot[];
 	botTime: number;
@@ -68,6 +69,7 @@ function finishIfLast(match: Hands) {
 export function advanceHands(match: Hands, now: number, histories: ReadonlyMap<number, History>) {
 	if (!match.nextAt || now < match.nextAt) return false;
 	const wave = match.wave;
+	if (finishIfLast(match)) return true;
 	if (wave && !wave.resolved) {
 		for (const grab of wave.grabs) {
 			let distance = grab.radius;
@@ -88,7 +90,6 @@ export function advanceHands(match: Hands, now: number, histories: ReadonlyMap<n
 		match.nextAt = now + LIFT_AND_CHOP_MS;
 		return true;
 	}
-	if (finishIfLast(match)) return true;
 	match.round++;
 	const count = Math.min(match.round, 3);
 	const quadrants = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -106,10 +107,24 @@ export function advanceHands(match: Hands, now: number, histories: ReadonlyMap<n
 	return true;
 }
 
-export function removeHandsPlayer(match: Hands, id: number) {
+export function catchHandsFall(match: Hands, id: number, feet: Vec3, now: number) {
+	if (match.winner !== undefined || !match.alive.includes(id)) return false;
+	(match.falls ??= []).push({ at: now, caught: { id, feet } });
+	match.alive = match.alive.filter((alive) => alive !== id);
+	if (match.alive.length <= 1) match.nextAt = now + LIFT_AND_CHOP_MS;
+	return true;
+}
+
+export function removeHandsPlayer(match: Hands, id: number, now: number) {
 	if (match.winner !== undefined || !match.alive.includes(id)) return false;
 	match.alive = match.alive.filter((alive) => alive !== id);
-	if (!match.wave?.resolved || !match.wave.grabs.some((grab) => grab.caught)) finishIfLast(match);
+	if (match.alive.length <= 1) {
+		const lastFall = match.falls?.at(-1);
+		const fallEnd = lastFall ? lastFall.at + LIFT_AND_CHOP_MS : 0;
+		const waveEnd = match.wave?.resolved && match.wave.grabs.some((grab) => grab.caught) ? match.nextAt : 0;
+		if (Math.max(fallEnd, waveEnd) > now) match.nextAt = Math.max(fallEnd, waveEnd);
+		else finishIfLast(match);
+	}
 	return true;
 }
 
@@ -168,6 +183,6 @@ export function moveHandsBots(match: Hands, now: number, seed: number) {
 
 export function handsSnapshot(match?: Hands) {
 	if (!match) return undefined;
-	const { participants, nextAt, round, alive, wave, winner } = match;
-	return { participants, nextAt, round, alive, wave, winner };
+	const { participants, nextAt, round, alive, wave, falls, winner } = match;
+	return { participants, nextAt, round, alive, wave, falls, winner };
 }

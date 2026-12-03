@@ -3,7 +3,7 @@ import type { Env } from "./index";
 import { advanceFry, blocked, History, inReach, parseState, passFry, removePlayer, startFry, windup } from "./match";
 import type { Attempt, Fry, State } from "./match";
 
-import { advanceHands, HANDS_FALL_Y, handsSnapshot, moveHandsBots, removeHandsPlayer, startHands } from "./hands";
+import { advanceHands, catchHandsFall, HANDS_FALL_Y, handsSnapshot, moveHandsBots, removeHandsPlayer, startHands } from "./hands";
 import type { Hands } from "./hands";
 
 const MAX_PLAYERS = 8;
@@ -119,7 +119,7 @@ export class Room extends DurableObject<Env> {
 					await this.fryChanged();
 				}
 				if (room.hands) {
-					const fell = fallingOut && removeHandsPlayer(room.hands, player.id);
+					const fell = fallingOut && catchHandsFall(room.hands, player.id, state[0], now);
 					if (advanceHands(room.hands, now, this.histories) || fell) await this.handsChanged();
 				}
 				return;
@@ -155,7 +155,7 @@ export class Room extends DurableObject<Env> {
 			await this.end({ t: "end" });
 		} else if (room.fry && removePlayer(room.fry, player.id, Date.now())) {
 			await this.fryChanged();
-		} else if (room.hands && removeHandsPlayer(room.hands, player.id)) {
+		} else if (room.hands && removeHandsPlayer(room.hands, player.id, Date.now())) {
 			await this.handsChanged();
 		} else {
 			this.save();
@@ -295,7 +295,7 @@ export class Room extends DurableObject<Env> {
 			for (const [id, state] of moveHandsBots(hands, now, room.seed)) {
 				this.record(id, state);
 				this.pendingStates.set(id, state);
-				if (state[0][1] < HANDS_FALL_Y && removeHandsPlayer(hands, id)) changed = true;
+				if (state[0][1] < HANDS_FALL_Y && catchHandsFall(hands, id, state[0], now)) changed = true;
 			}
 			if (advanceHands(hands, now, this.histories) || changed) void this.handsChanged();
 			if (hands.winner === undefined && hands.bots.some(({ id }) => hands.alive.includes(id))) this.queueTick();

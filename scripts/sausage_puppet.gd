@@ -49,6 +49,10 @@ func set_nick(nick: String) -> void:
 	_label.text = nick
 
 
+func character_model() -> Node3D:
+	return _model
+
+
 func set_fry_protected(protected: bool) -> void:
 	if _fry_protected == protected:
 		return

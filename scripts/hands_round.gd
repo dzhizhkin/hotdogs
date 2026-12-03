@@ -8,7 +8,7 @@ const CHOP_MS := 2600
 const WARNING_MS := 1500
 
 # Online matches use the same public snapshot shape.
-var state := {"participants": [], "round": 0, "nextAt": 2800, "alive": []}
+var state := {"participants": [], "round": 0, "nextAt": 2800, "alive": [], "falls": []}
 
 
 func start(ids: Array[int]) -> void:
@@ -20,17 +20,20 @@ func advance(now: int, positions: Dictionary[int, Vector3]) -> void:
 	if state.has("winner"):
 		return
 	var wave: Dictionary = state.get("wave", {})
-	state.alive = state.alive.filter(func(id): return positions[id].y >= FALL_Y)
-	var chopping: bool = not wave.is_empty() and wave.resolved and wave.grabs.any(func(grab): return grab.has("caught"))
-	if not chopping and _finish_if_last():
-		return
+	for id: int in state.alive.duplicate():
+		var feet := positions[id]
+		if feet.y < FALL_Y:
+			state.alive.erase(id)
+			state.falls.append({"at": now, "caught": {"id": id, "feet": [feet.x, feet.y, feet.z]}})
+			if state.alive.size() <= 1:
+				state.nextAt = now + CHOP_MS
 	if now < state.nextAt:
+		return
+	if _finish_if_last():
 		return
 	if not wave.is_empty() and not wave.resolved:
 		_resolve_wave(wave, positions)
 		state.nextAt = now + CHOP_MS
-		return
-	if _finish_if_last():
 		return
 
 	state.round += 1

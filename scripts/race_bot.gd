@@ -143,6 +143,10 @@ func set_fry_spawn(spot: Vector3) -> void:
 	teleport(spot)
 
 
+func character_model() -> Node3D:
+	return _puppet.character_model()
+
+
 func set_fry_protected(protected: bool) -> void:
 	_puppet.set_fry_protected(protected)
 

@@ -206,6 +206,10 @@ try {
 	assert.ok(!welcome.hands.participants.includes(welcome.id));
 	chefGuest.send({ t: "state", state: state(handsStart.seed, -85, -4, dodgerNow()) });
 	const { hands: afterFall } = await chefHost.next("hands", ({ hands }) => !hands.alive.includes(dodger.id));
+	const fall = afterFall.falls.find(({ caught }) => caught.id === dodger.id);
+	assert.deepEqual(fall.caught.feet, [-85, -4, 0]);
+	assert.equal(afterFall.winner, undefined);
+	assert.deepEqual((await watcher.next("hands", ({ hands }) => hands.falls?.length)).hands.falls, afterFall.falls);
 	assert.ok(afterFall.alive.every((id) => id < 0));
 
 	const extraPlayers = [];
@@ -236,6 +240,8 @@ try {
 		client.send({ t: "state", state: state(restart.seed, -85, -4, runnerNow()) });
 	}
 	const { hands: finished } = await chefHost.next("hands", ({ hands }) => hands.winner !== undefined);
+	assert.equal(finished.falls.length, 7);
+	assert.ok(runnerNow() >= Math.max(...finished.falls.map(({ at }) => at)) + 2550);
 	assert.equal(finished.winner, runner.id);
 	assert.deepEqual(finished.alive, [runner.id]);
 	chefHost.send({ t: "end" });

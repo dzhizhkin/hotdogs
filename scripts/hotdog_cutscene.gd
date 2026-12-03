@@ -151,9 +151,12 @@ var _racers: Array[RaceRunner] = []
 var _solo_fry: FryMatch
 var _solo_hands: HandsRound
 var _hand_attacks: Array[HandAttack] = []
+var _fall_attacks: Dictionary[int, HandAttack] = {}
 var _hands_wave := -1
 var _hands_result_host := -1
 var _hands_chops_played := 0
+var _hands_slam_played := false
+var _own_hand_attack: HandAttack
 var _spectator_id := 0
 var _fry_marker: Node3D
 var _fry_shell_meshes: Array[MeshInstance3D] = []
@@ -1349,12 +1352,25 @@ func _update_hands(delta: float) -> bool:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			_hands_result_host = int(host)
 		_show_hand_wave(now, {})
+		_show_hand_falls(now, [])
 		return false
 
 	var wave: Dictionary = state.get("wave", {})
 	var capture_focus := _show_hand_wave(now, wave)
+	_show_hand_falls(now, state.get("falls", []))
 	if not playing:
-		_update_spectator_camera(delta, alive, 0, capture_focus)
+		if is_instance_valid(_own_hand_attack) and _own_hand_attack.capture_focus.is_finite():
+			var target := _own_hand_attack.capture_focus + Vector3.UP * 0.9
+			var view := _own_hand_attack.global_basis * Vector3(-5.2, 2.0, 4.0)
+			var eye := target + view
+			if _own_hand_attack.over_edge:
+				eye.y = maxf(eye.y, 1.6)
+			else:
+				eye = _camera.global_position.lerp(eye, 1.0 - exp(-9.0 * delta))
+			_camera.look_at_from_position(eye, target, Vector3.UP)
+			_ui.hide_spectator()
+		else:
+			_update_spectator_camera(delta, alive, 0, capture_focus)
 	var instruction := "Ты наблюдаешь"
 	if playing:
 		instruction = "WASD — бег · Мышь — камера" if wave.is_empty() else "Уворачивайся и держись подальше от края"
@@ -1371,6 +1387,8 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 		_hand_attacks.clear()
 		_hands_wave = stamp
 		_hands_chops_played = 0
+		_hands_slam_played = false
+		_own_hand_attack = null
 		if not wave.is_empty():
 			for grab: Dictionary in wave.grabs:
 				var angle := 0.68 if _hand_attacks.size() % 2 == 0 else -0.68
@@ -1390,27 +1408,80 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 		if wave.resolved and grab.has("caught"):
 			caught_someone = true
 			var caught_id := int(grab.caught.id)
-			if Net.active and caught_id < 0:
-				attack.victim_color = RaceBot.COLORS[-caught_id - 1]
-			elif not Net.active:
-				var bot := _arena_racer(caught_id) as RaceBot
-				if is_instance_valid(bot):
-					attack.victim_color = bot.racer_color
+			_capture_racer(attack, caught_id)
 			attack.animate(now, stamp, int(wave.grabAt), grab, true)
 			if caught_id == local_id:
+				_own_hand_attack = attack
 				own_focus = attack.capture_focus
 			elif attack.capture_focus.is_finite() and _camera.global_position.distance_squared_to(attack.capture_focus) \
 					< _camera.global_position.distance_squared_to(nearby_focus):
 				nearby_focus = attack.capture_focus
 		else:
 			attack.animate(now, stamp, int(wave.grabAt), grab, wave.resolved)
+	var elapsed := now - int(wave.get("grabAt", now))
+	var since_slam := elapsed - HandAttack.SLAM_MS
+	var shake := clampf(1.0 - since_slam / 290.0, 0.0, 1.0) if since_slam >= 0 else 0.0
+	_camera.h_offset = 0.16 * shake * sin(since_slam * 0.098)
+	_camera.v_offset = 0.24 * shake * cos(since_slam * 0.075)
+	if not wave.is_empty() and not _hands_slam_played and since_slam >= 0:
+		_hands_slam_played = true
+		if since_slam < 290:
+			_play_sfx("land", 0.08)
 	if caught_someone:
-		var elapsed := now - int(wave.grabAt)
 		while _hands_chops_played < HandAttack.CHOP_TIMES_MS.size() and elapsed >= HandAttack.CHOP_TIMES_MS[_hands_chops_played]:
 			if elapsed < HandAttack.CHOP_TIMES_MS[_hands_chops_played] + 200:
 				_play_sfx("bonk", 0.1)
 			_hands_chops_played += 1
 	return own_focus if own_focus.is_finite() else nearby_focus
+
+
+func _show_hand_falls(now: int, falls: Array) -> void:
+	var active_ids: Array[int] = []
+	for event: Dictionary in falls:
+		var at := int(event.at)
+		if now >= at + HandsRound.CHOP_MS:
+			continue
+		var id := int(event.caught.id)
+		active_ids.append(id)
+		if not _fall_attacks.has(id):
+			var feet: Array = event.caught.feet
+			# Bring the character back inside the rim so everyone can see the cuts.
+			var limit := HandsRound.HALF_SIZE - 2.0
+			var local_x := float(feet[0]) - HandsRound.CENTER.x
+			var spot := Vector3(clampf(local_x, -limit, limit), 0.0, clampf(feet[2], -limit, limit))
+			var attack := HandAttack.new(1.0, atan2(local_x, float(feet[2])))
+			attack.over_edge = true
+			_track.add_child(attack)
+			attack.global_position = HandsRound.CENTER + spot
+			_fall_attacks[id] = attack
+			_capture_racer(attack, id)
+		var attack := _fall_attacks[id]
+		attack.animate(now, at - HandsRound.WARNING_MS, at, event, true)
+		if id == _local_shoulder_id():
+			_own_hand_attack = attack
+	for id: int in _fall_attacks.keys():
+		if not active_ids.has(id):
+			_fall_attacks[id].hide()
+			_fall_attacks[id].queue_free()
+			_fall_attacks.erase(id)
+
+
+func _capture_racer(attack: HandAttack, id: int) -> void:
+	if attack.has_capture():
+		return
+	if id == _local_shoulder_id():
+		attack.capture(_sausage)
+		return
+	var racer := _arena_racer(id)
+	if racer is RaceBot or racer is SausagePuppet:
+		attack.capture(racer.character_model())
+	elif Net.active:
+		# An observer can receive the elimination before the first movement packet.
+		var color: Color = RaceBot.COLORS[-id - 1] if id < 0 else SausagePuppet.SAUSAGE_COLOR
+		var puppet := SausagePuppet.new("", color)
+		attack.add_child(puppet)
+		attack.capture(puppet.character_model())
+		puppet.free()
 
 
 func _update_net(delta: float) -> void:
@@ -2273,9 +2344,13 @@ func _build_table() -> void:
 
 
 func _build_track(layout_seed: int, elapsed: float) -> void:
+	_camera.h_offset = 0.0
+	_camera.v_offset = 0.0
 	_spectator_id = 0
 	_ui.hide_spectator()
 	_hand_attacks.clear()
+	_fall_attacks.clear()
+	_own_hand_attack = null
 	_hands_wave = -1
 	if _hands_result_host >= 0:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

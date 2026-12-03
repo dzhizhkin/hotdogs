@@ -146,6 +146,27 @@ def mayo():
 	return out
 
 
+def scream():
+	# Voiced open vowel, with a rising pitch and a catch in the breath.
+	length = 1.23
+	phase = 0.0
+	voice = []
+	for i in range(int(length * RATE)):
+		t = i / RATE
+		pitch = 360 + 200 * math.sin(math.pi * t / length) + 26 * math.sin(TAU * 8.3 * t)
+		phase += TAU * pitch / RATE
+		sample = 0.0
+		for harmonic in range(1, 11):
+			freq = pitch * harmonic
+			vowel = sum(gain * math.exp(-0.5 * ((freq - center) / width) ** 2)
+			            for center, width, gain in [(850, 250, 1.0), (1450, 310, 0.8), (2850, 400, 0.32)])
+			sample += math.sin(phase * harmonic) * (0.09 + vowel) / harmonic
+		envelope = min(1, t / 0.055, (length - t) / 0.18)
+		breath = 1 - 0.68 * math.exp(-((t - 0.61) / 0.04) ** 2)
+		voice.append(sample * envelope * breath)
+	return voice
+
+
 def giggle():
 	# «Хи-хи-хи»: короткие писки с вибрато, каждый чуть ниже
 	parts = []
@@ -207,6 +228,7 @@ SOUNDS = {
 	"click": (click, 0.5),
 	"countdown": (countdown, 0.6),
 	"fry_blast": (fry_blast, 0.82),
+	"scream": (scream, 0.64),
 }
 
 
