@@ -134,16 +134,16 @@ def squish():
 
 
 def mayo():
-	# Майонез из бутылки, ~3 с: пульсирующий хлюпающий шум
+	# Тихий сток соуса с мягким затуханием.
 	length = 3.1
-	base = noise(length, 1400, attack=0.05, decay=0.6)
+	base = noise(length, 1800, attack=0.12, decay=0.7)
 	out = []
-	for i, s in enumerate(base):
+	for i, sample in enumerate(base):
 		t = i / RATE
-		pulse = 0.55 + 0.45 * math.sin(TAU * 7.0 * t + 1.5 * math.sin(TAU * 1.3 * t))
-		out.append(s * pulse)
-	gurgle = sweep(140, 110, length, triangle, attack=0.1, vibrato=0.2)
-	return mix((out, 1.0), (gurgle, 0.15))
+		fade = min(t / 0.22, (length - t) / 0.48, 1.0)
+		ripple = 0.88 + 0.08 * math.sin(TAU * 2.3 * t) + 0.04 * math.sin(TAU * 5.6 * t)
+		out.append(sample * ripple * fade)
+	return out
 
 
 def giggle():

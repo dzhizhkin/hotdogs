@@ -1,6 +1,6 @@
 extends Node3D
 
-## Кат-сцена: мультяшная сосиска подбегает и запрыгивает в булочку,
+## Кат-сцена: мультяшная сосиска подбегает и проскальзывает в булочку,
 ## затем камера переходит на вид сверху и хот-дог поливают майонезом.
 ## Вся геометрия строится в коде, внешних ассетов нет.
 ## В игровом режиме сначала сосиской управляет игрок (вид от 3-го лица),
@@ -16,8 +16,8 @@ signal finished
 
 # Тайминги фаз, секунды
 const RUN_END := 2.6
-const CROUCH_END := 2.9
-const JUMP_END := 3.6
+const SLIDE_START := 3.19
+const SLIDE_END := 4.22
 const TOP_CUT := 4.6
 const BOTTLE_IN_END := 5.3
 const POUR_END := 8.4
@@ -27,29 +27,29 @@ const FADE_START := 10.2
 const END_TIME := 12.5
 
 const RUN_FROM_X := -7.0
-const JUMP_FROM_X := -2.4
-const JUMP_HEIGHT := 1.6
+const SLIDE_FROM_X := -2.4
 const STAND_Y := RaceRunner.STAND_Y
 const LIE_POS := Vector3(0.0, 0.46, 0.0)
 const SAUSAGE_RADIUS := 0.22
 const SAUSAGE_LENGTH := 1.8
 const BUN_LENGTH := 1.55
+const BUN_HALF_OFFSET := 0.25
+const SLIDE_ENTRY_X := (SAUSAGE_LENGTH + BUN_LENGTH) * 0.5 + 0.04
+const SLIDE_ENTRY_SPEED := 1.15
 const STEP_RATE := 16.0
 
-# Зигзаг майонеза вдоль сосиски (глаза на +X не заливаем)
-const MAYO_X_FROM := -0.66
-const MAYO_X_TO := 0.1
-const MAYO_WAVES := 4.5
-const MAYO_AMPLITUDE := 0.17
-const MAYO_STEP := 0.022
-const MAYO_SAMPLES := 668
-const NOZZLE_HEIGHT := 1.1
+# Соус лежит вдоль сосиски, глаза на +X остаются открытыми.
+const MAYO_X_FROM := -0.675
+const MAYO_X_TO := 0.14
+const MAYO_ROWS := 72
+const MAYO_COLUMNS := 22
+const NOZZLE_HEIGHT := 0.73
+const MAYO_FALL_TIME := 0.26
+const MAYO_STREAM_DRIFT := 0.09
+const MAYO_BOTTLE_TILT := Vector3(-0.48, 0.0, 0.53)
 
 const BLINKS := [1.2, 4.15, 6.3, 9.3, 9.75]
-# Празднование после соло-финиша: подскок с сальто в булочке раз в цикл и облёт камерой
-const ENCORE_CYCLE := 2.6
-const ENCORE_AIR := 0.7
-const ENCORE_HOP_HEIGHT := 0.55
+# Празднование после соло-финиша: сосиска ёрзает в булочке, камера облетает её
 const ENCORE_ORBIT_SPEED := 0.22
 const ENCORE_ORBIT_RADIUS := 4.3
 const ENCORE_LOOK := Vector3(-0.05, 0.45, 0.0)
@@ -69,7 +69,7 @@ const SHOULDER_STATE_TIMEOUT_MS := 300
 # Звуки: имя файла в assets/audio/sfx → громкость, дБ
 const SFX := {
 	"step": -14.0, "jump": -8.0, "land": -9.0, "bonk": -4.0, "fall": -8.0, "pop": -8.0,
-	"squish": -4.0, "mayo": -8.0, "giggle": -6.0, "fanfare": -6.0, "whistle": -8.0, "click": -10.0,
+	"mayo": -13.0, "giggle": -6.0, "fanfare": -6.0, "whistle": -8.0, "click": -10.0,
 	"countdown": -8.0, "fry_blast": -5.0,
 }
 # Глубже этой высоты сосиска точно летит в пропасть — свистим
@@ -78,7 +78,9 @@ const FALL_WHISTLE_Y := -2.0
 const OUTLINE := preload("res://scripts/toon_outline.tres")
 const SAUSAGE_COLOR := Color(0.86, 0.34, 0.22)
 const BUN_COLOR := Color(0.94, 0.68, 0.36)
-const MAYO_COLOR := Color(1.0, 0.98, 0.93)
+const MAYO_COATING := preload("res://scripts/mayo_coating.gdshader")
+const MAYO_STREAM := preload("res://scripts/mayo_stream.gdshader")
+const MAYO_STREAM_COLOR := Color(0.91, 0.93, 0.96, 0.48)
 
 const GROUND_SHADER := """
 shader_type spatial;
@@ -126,9 +128,11 @@ var _bliss: Node3D
 var _happy_eyes: Node3D
 var _grin: Node3D
 var _bun: Node3D
+var _bun_halves: Array[Node3D] = []
 var _bottle: Node3D
-var _bottle_body: MeshInstance3D
 var _stream: MeshInstance3D
+var _stream_chunk: MeshInstance3D
+var _stream_drop: MeshInstance3D
 var _ui: GameInterface
 var _last_fps := -1
 
@@ -145,9 +149,17 @@ var _track: RaceTrack
 var _bots: Array[RaceBot] = []
 var _racers: Array[RaceRunner] = []
 var _solo_fry: FryMatch
+var _solo_hands: HandsRound
+var _hand_attacks: Array[HandAttack] = []
+var _hands_wave := -1
+var _hands_result_host := -1
+var _hands_chops_played := 0
+var _spectator_id := 0
 var _fry_marker: Node3D
 var _fry_shell_meshes: Array[MeshInstance3D] = []
 var _fry_seen_round := 0
+var _fry_blast_center := Vector3.INF
+var _fry_blast_motion: Tween
 var _fry_warning_second := 0
 var _fry_result_delay := -1.0
 var _fry_protected_id := 0
@@ -168,14 +180,13 @@ var _last_fry_sample_msec := 0
 var _run_phase := 0.0
 var _cam_yaw := 0.0
 var _cam_pitch := 0.35
-# Откуда сосиска прыгает в булочку (точка под ногами) и как она в этот момент повёрнута
-var _jump_from := Vector3(JUMP_FROM_X, 0.0, 0.0)
-var _q_jump: Quaternion
+# Откуда начинается заход к торцу булочки и как сосиска в этот момент повёрнута
+var _slide_from := Vector3(SLIDE_FROM_X, 0.0, 0.0)
+var _q_approach: Quaternion
 # Кат-сцена начата из игры: камера плавно перетекает из вида от 3-го лица
 var _seamless := false
 var _encore := false
 var _encore_t := 0.0
-var _encore_landings := 0
 var _encore_from_pos := Vector3.ZERO
 var _cam_from_pos := Vector3.ZERO
 var _cam_from_look := Vector3.ZERO
@@ -195,16 +206,18 @@ var _falling := false
 var _q_run: Quaternion
 var _q_lie: Quaternion
 var _last_step_sign := 1.0
-var _mayo_mat: StandardMaterial3D
-var _mayo_blobs: MultiMesh
-var _mayo_progress := PackedFloat32Array()
+var _mayo_coating: MeshInstance3D
+var _mayo_coating_mat: ShaderMaterial
+var _mayo_chunk_mesh: SphereMesh
+var _mayo_chunk_mat: StandardMaterial3D
+var _mayo_chunks: Array[MeshInstance3D] = []
 var _puff_mesh: SphereMesh
 var _puff_mat: StandardMaterial3D
 var _shadow_mesh: CylinderMesh
 var _shadow_mat: StandardMaterial3D
 var _sausage_shadow: MeshInstance3D
 
-enum SoloStart { MENU, ROOM, RACE, FRY }
+enum SoloStart { MENU, ROOM, RACE, FRY, HANDS }
 
 ## Переживает перезагрузку сцены: соло после неё сразу попадает в комнату или в новый забег, минуя меню
 static var _solo_start := SoloStart.MENU
@@ -238,7 +251,7 @@ func _ready() -> void:
 		var start := _solo_start
 		_solo_start = SoloStart.MENU
 		if start != SoloStart.MENU:
-			_enter_play(GameSettings.bot_difficulty, start == SoloStart.ROOM, start == SoloStart.FRY)
+			_enter_play(GameSettings.bot_difficulty, start == SoloStart.ROOM, start == SoloStart.FRY, start == SoloStart.HANDS)
 			return
 		_ui.menu.show()
 		# Сюда же возвращаемся из кооп-комнаты: показываем, почему, например потерю соединения
@@ -259,10 +272,10 @@ func _build_world() -> void:
 	_q_run = Quaternion(Vector3.BACK, -0.12) * Quaternion(Vector3.UP, deg_to_rad(50.0))
 	# Лёжа: ось сосиски вдоль +X, лицо смотрит вверх
 	_q_lie = Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).get_rotation_quaternion()
-	_q_jump = _q_run
+	_q_approach = _q_run
 
-	_mayo_mat = _toon(MAYO_COLOR, false)
-	_mayo_mat.roughness = 0.2
+	_mayo_chunk_mesh = _sphere(1.0, 5, 3)
+	_mayo_chunk_mat = _toon(Color("c3bcb0"), false)
 	_puff_mesh = _sphere(0.1)
 	_puff_mat = _toon(Color(0.95, 0.93, 0.9), false)
 
@@ -271,7 +284,7 @@ func _build_world() -> void:
 	_build_bun()
 	_build_sausage()
 	_fry_shell_meshes = SausagePuppet.fry_shell_meshes(_sausage, _sausage_skin, _sausage_limbs)
-	_build_mayo_blobs()
+	_build_mayo_coating()
 	_build_bottle()
 	for sfx_name: String in SFX:
 		if not _sfx.has(sfx_name):
@@ -344,7 +357,7 @@ func _update(t: float) -> void:
 # --- Игровой режим ---
 
 ## В кооп комната или режим определяются состоянием хоста, в соло — параметром room.
-func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false) -> void:
+func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false, solo_hands := false) -> void:
 	_room = not Net.race_running if Net.active else room
 	var layout_seed := randi()
 	if Net.active:
@@ -352,8 +365,10 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 		_play_time = Net.race_elapsed()
 	if solo_fry:
 		_solo_fry = FryMatch.new()
-		if difficulty == RaceBot.Difficulty.NO_BOTS:
-			difficulty = RaceBot.Difficulty.NORMAL
+	if (solo_fry or solo_hands) and difficulty == RaceBot.Difficulty.NO_BOTS:
+		difficulty = RaceBot.Difficulty.NORMAL
+	if solo_hands:
+		_solo_hands = HandsRound.new()
 	_body = RaceRunner.new()
 	_build_track(layout_seed, _play_time)
 	_playing = true
@@ -371,16 +386,21 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 			_racers.append(bot)
 			if solo_fry:
 				bot.set_fry_spawn(_fry_spawn(slot + 1, RaceBot.NAMES.size() + 1))
+			elif solo_hands:
+				bot.teleport(HandsRound.spawn(slot + 1, RaceBot.NAMES.size() + 1))
 	add_child(_body)
-	if solo_fry:
+	if solo_fry or solo_hands:
 		var ids: Array[int] = []
 		for racer in _racers:
 			ids.append(racer.get_instance_id())
-		_solo_fry.start(ids, _play_time)
+		if solo_fry:
+			_solo_fry.start(ids, _play_time)
+		else:
+			_solo_hands.start(ids)
 	_body.teleport(_spawn_spot())
 	_heading = _spawn_heading()
 	_cam_yaw = _heading + PI
-	_ui.show_race(not _room and not _is_fry_mode(), not _bots.is_empty() and not solo_fry, Net.active or _room or solo_fry)
+	_ui.show_race(not _room and not _is_fry_mode() and not _is_hands_mode(), not _bots.is_empty() and not solo_fry and not solo_hands, Net.active or _room or solo_fry)
 	if not _is_fry_mode() and (Net.race_running or not _bots.is_empty()):
 		_ui.show_shoulder_hint()
 	if not Net.active and _room:
@@ -395,7 +415,7 @@ func _start_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_f
 		_track.set_physics_process(false)
 		_set_fade(0.0)
 		_animate_player(0.0, true)
-		if not solo_fry:
+		if not solo_fry and not solo_hands:
 			_update_solo(0.0)
 		_ui.show_countdown(START_COUNT)
 		_play_sfx("countdown")
@@ -422,7 +442,7 @@ func _setup_input() -> void:
 
 
 func _play_input(event: InputEvent) -> void:
-	if _fry_finished():
+	if _fry_finished() or _hands_result_host >= 0:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if _ui.paused:
@@ -433,7 +453,11 @@ func _play_input(event: InputEvent) -> void:
 		return
 	if _ui.paused:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event.is_action_pressed("ui_left"):
+		_cycle_spectator(-1)
+	elif event.is_action_pressed("ui_right"):
+		_cycle_spectator(1)
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		_cam_yaw -= motion.screen_relative.x * MOUSE_SENSITIVITY
 		_cam_pitch = clampf(_cam_pitch + motion.screen_relative.y * MOUSE_SENSITIVITY, -0.1, 1.1)
@@ -455,15 +479,30 @@ func _update_play(delta: float) -> void:
 		var match_state := Net.fry if Net.active else _solo_fry
 		if match_state.round_number == 0 or match_state.finished():
 			return
-		if not match_state.alive.has(_local_shoulder_id()):
+		var watching := not match_state.alive.has(_local_shoulder_id())
+		if match_state.break_until > 0.0:
+			_play_time += delta
+			_shoulder_cooldown_left = maxf(0.0, _shoulder_cooldown_left - delta)
+			if _solo_fry != null:
+				_shoulder_checks.advance(delta, {}, _track)
+			if watching:
+				_update_spectator_camera(delta, match_state.alive, 0, _fry_blast_center - Vector3.UP)
+			elif _fry_blast_center.is_finite():
+				_follow_camera(delta, false, _fry_blast_center - Vector3.UP)
+			return
+		if watching:
 			_play_time += delta
 			if _solo_fry != null:
 				_update_fry_bots(delta)
 				_update_shoulder_checks(delta, false)
-			var carrier := _fry_racer(match_state.holder)
-			if is_instance_valid(carrier):
-				_follow_camera(delta, false, carrier.global_position)
+			_update_spectator_camera(delta, match_state.alive, match_state.holder)
 			return
+	var hands := _is_hands_mode()
+	if hands and not _update_hands(delta):
+		_play_time += delta
+		if _hands_result_host < 0 and _solo_hands != null:
+			_update_shoulder_checks(delta, false)
+		return
 	_play_time += delta
 	_shove_pose_left = maxf(0.0, _shove_pose_left - delta)
 	_shoulder_cooldown_left = maxf(0.0, _shoulder_cooldown_left - delta)
@@ -492,21 +531,29 @@ func _update_play(delta: float) -> void:
 			_play_sfx("land", 0.1)
 	_land_squash = move_toward(_land_squash, 0.0, delta * 6.0)
 
-	_remember_safe_spot(delta)
+	if not hands:
+		_remember_safe_spot(delta)
 	if not _falling and _body.global_position.y < FALL_WHISTLE_Y:
 		_falling = true
 		_play_sfx("fall", 0.05)
 	if _solo_fry != null:
 		_check_fry_fall(_local_shoulder_id(), _body.global_position)
-	elif not Net.is_fry_match() and _body.global_position.y < RaceTrack.FALL_Y:
+	elif not hands and not Net.is_fry_match() and _body.global_position.y < RaceTrack.FALL_Y:
 		_respawn()
 
 	_animate_player(delta, on_floor, was_on_floor)
 	_follow_camera(delta)
 	if _ui.fade.visible:
 		_set_fade(1.0 - smoothstep(0.0, 0.5, _play_time))
-	_ui.timer.text = _format_time(_play_time)
 	var shoulder_pressed := controls and Input.is_action_just_pressed("shoulder_check") and _shoulder_cooldown_left <= 0.0
+	if hands:
+		if Net.active:
+			if shoulder_pressed or was_on_floor != on_floor:
+				_net_timer = 0.0
+			_update_net(delta)
+		_update_shoulder_checks(delta, shoulder_pressed)
+		return
+	_ui.timer.text = _format_time(_play_time)
 	if Net.active:
 		if Net.race_running and (was_on_floor != on_floor or (shoulder_pressed and not Net.is_fry_match())):
 			_net_timer = 0.0
@@ -566,8 +613,8 @@ func _update_solo(delta: float) -> void:
 		_sausage_skin.albedo_color = winner.racer_color
 		_sausage_limbs.albedo_color = winner.racer_color.darkened(0.15)
 		_start_cutscene(winner.racer_name, _play_time, winner.global_position)
-		if _cam_from_pos.distance_squared_to(_jump_from) > 100.0:
-			_cam_from_pos = _jump_from + Vector3(-3.5, 2.1, 4.2)
+		if _cam_from_pos.distance_squared_to(_slide_from) > 100.0:
+			_cam_from_pos = _slide_from + Vector3(-3.5, 2.1, 4.2)
 
 
 func _animate_player(delta: float, on_floor: bool, can_step := false) -> void:
@@ -666,13 +713,20 @@ func _fry_spawn(slot: int, total: int) -> Vector3:
 
 
 func _spawn_heading() -> float:
-	if _is_fry_mode():
+	if _is_fry_mode() or _is_hands_mode():
 		var inward := _track.spawn_point - _spawn_spot()
-		return atan2(inward.x, inward.z)
+		if not inward.is_zero_approx():
+			return atan2(inward.x, inward.z)
 	return _track.spawn_heading
 
 
 func _spawn_spot() -> Vector3:
+	if _is_hands_mode():
+		if not Net.active:
+			return HandsRound.spawn(0, RaceBot.NAMES.size() + 1)
+		var ids: Array = Net.hands.participants
+		var slot := ids.find(Net.local_id)
+		return HandsRound.CENTER if slot < 0 else HandsRound.spawn(slot, ids.size())
 	if _solo_fry != null:
 		return _fry_spawn(0, RaceBot.NAMES.size() + 1)
 	if not Net.active:
@@ -702,7 +756,7 @@ func _follow_camera(delta: float, snap := false, focus := Vector3.INF) -> void:
 	_camera.look_at_from_position(pos, target, Vector3.UP)
 
 
-## В булочку прыгает победитель с точки, в которой он финишировал.
+## Победитель заходит к торцу булочки с точки, в которой он финишировал.
 func _start_cutscene(winner_nick := "", time := -1.0, winner_feet := Vector3.INF, player_won := false) -> void:
 	_playing = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -718,13 +772,12 @@ func _start_cutscene(winner_nick := "", time := -1.0, winner_feet := Vector3.INF
 		time = _play_time
 	_ui.show_finish(winner_nick, _format_time(time), player_won, "Сейчас вернёмся в комнату %s" % Net.code if Net.active else "")
 	var feet := _body.global_position if winner_feet == Vector3.INF else winner_feet
-	# Прыгает в булочку прямо с того места, где стоит, развернувшись к ней
-	_jump_from = Vector3(feet.x, 0.0, feet.z)
-	var to_bun := LIE_POS - _jump_from
-	_q_jump = _run_rotation(atan2(to_bun.x, to_bun.z), 0.0)
+	_slide_from = feet
+	var to_bun := LIE_POS - _slide_from
+	_q_approach = _run_rotation(atan2(to_bun.x, to_bun.z), 0.0)
 	_seamless = true
 	_cam_from_pos = _camera.global_position
-	_cam_from_look = _jump_from + Vector3.UP
+	_cam_from_look = _slide_from + Vector3.UP
 	_t = RUN_END
 
 
@@ -733,7 +786,6 @@ func _start_cutscene(winner_nick := "", time := -1.0, winner_feet := Vector3.INF
 func _start_encore() -> void:
 	_encore = true
 	_encore_t = 0.0
-	_encore_landings = 0
 	_encore_from_pos = _camera.global_position
 	_set_fade(0.0)
 	_ui.show_result_actions()
@@ -744,31 +796,14 @@ func _start_encore() -> void:
 func _update_encore(delta: float) -> void:
 	_encore_t += delta
 	var e := _encore_t
-	var cycle := fmod(e, ENCORE_CYCLE)
-	var landings := floori(e / ENCORE_CYCLE)
-	if landings != _encore_landings:
-		_encore_landings = landings
-		_play_sfx("squish", 0.1)
-		if landings % 2 == 1:
-			_play_sfx("giggle", 0.1)
-
-	# Конец цикла — в воздухе с сальто вдоль сосиски, начало — пружинит после шлепка
-	var s := (cycle - (ENCORE_CYCLE - ENCORE_AIR)) / ENCORE_AIR
-	var lift := 0.0
-	var flip := 0.0
-	var w := 0.0
-	if s > 0.0:
-		lift = 4.0 * ENCORE_HOP_HEIGHT * s * (1.0 - s)
-		flip = TAU * smoothstep(0.15, 0.85, s)
-	elif landings > 0:
-		w = _landing_wobble(JUMP_END + cycle)
 	var joy := _joy(0.0)
-	var roll := (sin(e * 9.0) * 0.2 + sin(e * 23.0) * 0.05) * joy
-	var yaw := sin(e * 6.3) * 0.07 * joy
-	_sausage.position = LIE_POS + Vector3.UP * (lift + absf(sin(e * 22.0)) * 0.025 * joy)
-	_sausage.quaternion = Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, roll + flip) * _q_lie
-	_sausage.scale = Vector3(1.0 + w * 0.4, 1.0 + w * 0.2, 1.0 - w)
-	_bun.scale = Vector3(1.0 + 0.08 * w, 1.0 - 0.25 * w, 1.0 + 0.12 * w)
+	var shimmy := pow(0.5 + 0.5 * sin(e * 2.5), 3.0) * joy
+	var roll := sin(e * 9.0) * (0.16 + 0.16 * shimmy) * joy
+	var yaw := sin(e * 6.3) * 0.05 * joy
+	_sausage.position = LIE_POS + Vector3(sin(e * 7.0) * 0.12 * shimmy, 0.0, sin(roll) * 0.06)
+	_sausage.quaternion = Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, roll) * _q_lie
+	_sausage.scale = Vector3(1.0 + 0.05 * shimmy, 1.0 - 0.08 * shimmy, 1.0 + 0.04 * shimmy)
+	_pose_bun(0.04 * shimmy, 0.1 * shimmy)
 	_animate_face(HAPPY_END + e)
 
 	# Из вида сверху камера уходит в медленный облёт; точка взгляда ниже булочки,
@@ -801,6 +836,11 @@ func _update_shoulder_checks(delta: float, shoulder_pressed: bool) -> void:
 		var match_state := Net.fry if Net.active else _solo_fry
 		for peer_id in racers.keys():
 			if not match_state.alive.has(peer_id):
+				racers.erase(peer_id)
+	elif _is_hands_mode():
+		var alive: Array = Net.hands.alive if Net.active else _solo_hands.state.alive
+		for peer_id in racers.keys():
+			if not alive.has(peer_id):
 				racers.erase(peer_id)
 	if Net.is_fry_match():
 		_update_online_fry_input(shoulder_pressed)
@@ -955,7 +995,7 @@ func _on_shoulder_hit(attacker_id: int, target_id: int, impulse: Vector3) -> voi
 
 
 func _on_online_shoulder_hit(attacker_id: int, target_id: int, direction: Vector3, position: Vector3) -> void:
-	if _playing and not Net.is_fry_match():
+	if _playing and not Net.is_fry_match() and not Net.is_hands_match():
 		var side := _track.side_at(position)
 		if direction.dot(side) < -0.1:
 			side = -side
@@ -993,7 +1033,7 @@ func _fry_blocked_target(attacker_id: int) -> int:
 	return match_state.blocked_target(attacker_id, Net.race_elapsed() if Net.active else _play_time)
 
 
-func _fry_racer(id: int) -> Node3D:
+func _arena_racer(id: int) -> Node3D:
 	if id == _local_shoulder_id():
 		return _body
 	if Net.active:
@@ -1001,13 +1041,59 @@ func _fry_racer(id: int) -> Node3D:
 	return instance_from_id(id) as RaceRunner
 
 
-func _fry_name(id: int) -> String:
+func _arena_name(id: int) -> String:
 	if Net.active:
 		return Net.nick_of(id)
 	if id == _body.get_instance_id():
 		return "Ты"
 	var bot := instance_from_id(id) as RaceBot
 	return bot.racer_name
+
+
+func _spectator_targets(alive: Array) -> Array[int]:
+	var targets: Array[int] = []
+	for id: int in alive:
+		var racer := _arena_racer(id)
+		if is_instance_valid(racer) and racer.visible:
+			targets.append(id)
+	return targets
+
+
+func _cycle_spectator(direction: int) -> void:
+	var alive: Array
+	if _is_fry_mode():
+		var match_state := Net.fry if Net.active else _solo_fry
+		if match_state.round_number == 0:
+			return
+		alive = match_state.alive
+	elif _is_hands_mode():
+		var state := Net.hands if Net.active else _solo_hands.state
+		alive = state.alive
+	else:
+		return
+	if alive.has(_local_shoulder_id()):
+		return
+	get_viewport().set_input_as_handled()
+	var targets := _spectator_targets(alive)
+	if targets.size() > 1:
+		var current := maxi(0, targets.find(_spectator_id))
+		_spectator_id = targets[posmod(current + direction, targets.size())]
+
+
+func _update_spectator_camera(delta: float, alive: Array, preferred_id := 0, fallback := Vector3.INF) -> void:
+	var targets := _spectator_targets(alive)
+	if targets.is_empty():
+		_spectator_id = 0
+		_ui.show_spectator("", false)
+		if fallback.is_finite():
+			_follow_camera(delta, false, fallback)
+		return
+
+	if not targets.has(_spectator_id):
+		_spectator_id = preferred_id if targets.has(preferred_id) else targets[0]
+	var target := _arena_racer(_spectator_id)
+	_follow_camera(delta, false, target.global_position)
+	_ui.show_spectator(_arena_name(_spectator_id), targets.size() > 1)
 
 
 func _update_fry_bots(delta: float) -> void:
@@ -1045,7 +1131,7 @@ func _set_fry_protected(id: int, protected: bool) -> void:
 		if _fry_shell_meshes[0].material_overlay != (SausagePuppet.FRY_SHELL if protected else null):
 			SausagePuppet.apply_fry_shell(_fry_shell_meshes, protected)
 	else:
-		var racer := _fry_racer(id)
+		var racer := _arena_racer(id)
 		if racer is SausagePuppet or racer is RaceBot:
 			racer.set_fry_protected(protected)
 
@@ -1056,6 +1142,7 @@ func _reset_fry_view() -> void:
 	_fry_result_delay = -1.0
 	_fry_warning_second = 0
 	_fry_seen_round = 0
+	_fry_blast_center = Vector3.INF
 	_fry_protected_id = 0
 	_set_fry_protected(_local_shoulder_id(), false)
 	_sausage.show()
@@ -1070,10 +1157,15 @@ func _update_fry(delta: float) -> void:
 	if match_state.round_number == 0:
 		return
 	if _fry_seen_round != match_state.round_number:
+		_fry_blast_center = Vector3.INF
 		if _fry_seen_round > 0 and match_state.last_eliminated != 0:
-			var eliminated := _fry_racer(match_state.last_eliminated)
+			var eliminated := _arena_racer(match_state.last_eliminated)
 			if is_instance_valid(eliminated):
-				_fry_explode(eliminated.global_position + Vector3.UP * 1.15)
+				_fry_blast_center = eliminated.global_position + Vector3.UP * 2.95
+				_fry_explode(_fry_blast_center)
+			_shoulder_requests.clear()
+			_fry_buffer_until = 0
+			_predicted_fry_windup = false
 		_fry_seen_round = match_state.round_number
 
 	var local_id := _local_shoulder_id()
@@ -1095,29 +1187,46 @@ func _update_fry(delta: float) -> void:
 		_fry_protected_id = blocked_id
 	_set_fry_protected(blocked_id, true)
 
+	if match_state.break_until > 0.0:
+		_fry_marker.hide()
+		_fry_warning_second = 0
+		_ui.show_fry_countdown(0)
+		_ui.clear_shoulder_hint()
+		var next := "Следующий раунд" if match_state.alive.size() > 1 else "Итоги матча"
+		_ui.show_fry_round("Бум!", next, false)
+		_update_fry_roster(match_state, playing)
+		return
+
 	if match_state.finished():
+		_ui.hide_spectator()
 		_fry_marker.hide()
 		_ui.show_fry_countdown(0)
 		if _fry_result_delay < 0.0:
-			_fry_result_delay = 0.95
+			_fry_result_delay = 0.0 if match_state.last_eliminated != 0 else 0.95
 		elif _fry_result_delay > 0.0:
 			_fry_result_delay = maxf(0.0, _fry_result_delay - delta)
-			if _fry_result_delay == 0.0:
-				var winner: int = match_state.alive[0] if not match_state.alive.is_empty() else 0
-				var title := "Ты победил!" if winner == local_id else "Победитель — %s" % _fry_name(winner)
-				_ui.show_fry_result(title, "Последний на арене", not Net.active or Net.is_host())
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_ui.set_fry_restart_available(not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+		else:
+			_ui.set_arena_restart_available(not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+			return
+		if _fry_result_delay == 0.0:
+			var title := "Матч окончен"
+			if not match_state.alive.is_empty():
+				var winner := match_state.alive[0]
+				title = "Ты победил!" if winner == local_id else "Победитель — %s" % _arena_name(winner)
+			var message := "Последний на арене" if not match_state.alive.is_empty() else "На арене никого не осталось"
+			_ui.show_arena_result(title, message, not Net.active or Net.is_host())
+			_ui.set_arena_restart_available(not Net.active or (Net.is_host() and Net.nicks.size() >= 2))
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 
 	var carrying := match_state.holder == local_id
-	var holder := "Фри у %s" % _fry_name(match_state.holder)
+	var holder := "Бомба у игрока %s" % _arena_name(match_state.holder)
 	if carrying:
-		holder = "Фри у тебя! Подойди к сопернику и нажми E"
+		holder = "Бомба у тебя! Подойди к сопернику и нажми E"
 		if Net.is_fry_match():
-			holder = "Фри у тебя! E рядом с соперником, даже в прыжке"
+			holder = "Бомба у тебя! E рядом с соперником, даже в прыжке"
 		if blocked_id != 0:
-			holder = "Возврат игроку %s через %.1f с" % [_fry_name(blocked_id), match_state.return_unlock_at - now]
+			holder = "Возврат игроку %s через %.1f с" % [_arena_name(blocked_id), match_state.return_unlock_at - now]
 	var seconds := ceili(maxf(0.0, match_state.deadline - now))
 	var warning := seconds if seconds <= 3 else 0
 	if warning != _fry_warning_second:
@@ -1126,50 +1235,183 @@ func _update_fry(delta: float) -> void:
 			_play_sfx("countdown")
 	_ui.show_fry_countdown(warning)
 	_ui.show_fry_round("Раунд %d  ·  %02d с" % [match_state.round_number, seconds], holder, carrying)
-	var survivors := PackedStringArray()
-	for id in match_state.alive:
-		survivors.append(_fry_name(id))
-	var footer := "Ты наблюдаешь" if not playing else "Падение за край — выбывание"
-	if Net.active and not Net.latency_label().is_empty():
-		footer += "\n" + Net.latency_label()
-	_ui.set_room("В игре · %d" % match_state.alive.size(), "\n".join(survivors), footer)
-	var carrier := _fry_racer(match_state.holder)
+	_update_fry_roster(match_state, playing)
+	var carrier := _arena_racer(match_state.holder)
 	_fry_marker.visible = is_instance_valid(carrier)
 	if _fry_marker.visible:
 		_fry_marker.global_position = carrier.global_position + Vector3.UP * (2.95 + sin(_play_time * 5.0) * 0.10)
 		_fry_marker.rotation.y = _play_time * 2.4
+		var pulse := 1.0 + 0.12 * sin(now * 22.0) if warning > 0 else 1.0
+		_fry_marker.scale = Vector3.ONE * pulse
+
+
+func _update_fry_roster(match_state: FryMatch, playing: bool) -> void:
+	var survivors := PackedStringArray()
+	for id in match_state.alive:
+		survivors.append(_arena_name(id))
+	var footer := "Ты наблюдаешь" if not playing else "Падение за край — выбывание"
+	if Net.active and not Net.latency_label().is_empty():
+		footer += "\n" + Net.latency_label()
+	_ui.set_room("В игре · %d" % match_state.alive.size(), "\n".join(survivors), footer)
 
 
 func _fry_explode(center: Vector3) -> void:
 	_play_sfx("fry_blast")
 	var blast := Node3D.new()
+	blast.name = "BombBlast"
 	_track.add_child(blast)
 	blast.global_position = center
-	var hot := _toon(Color("#ffcf59"), false)
-	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var ember := _toon(Color("#e96532"))
-	var spark := _sphere(0.21, 12, 6)
+	var motion := blast.create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_fry_blast_motion = motion
+	var puffs := _sphere(1.0, 16, 8)
+	var flash := _mesh(blast, puffs, _flat(Color("#fff5b3")))
+	flash.scale = Vector3.ONE * 0.30
+	motion.tween_property(flash, "scale", Vector3.ONE * 1.55, 0.10).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	motion.tween_property(flash, "scale", Vector3.ZERO, 0.12).set_delay(0.10)
+
 	var ring := TorusMesh.new()
-	ring.inner_radius = 0.84
+	ring.inner_radius = 0.86
 	ring.outer_radius = 1.0
 	ring.rings = 32
 	ring.ring_segments = 8
-	var pulse := _mesh(blast, ring, hot)
-	pulse.scale = Vector3(0.4, 0.14, 0.4)
-	var motion := blast.create_tween().set_parallel()
-	motion.tween_property(pulse, "scale", Vector3(3.8, 0.025, 3.8), 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	motion.tween_callback(pulse.hide).set_delay(0.30)
-	for index in 18:
-		var angle := TAU * index / 18.0
-		var offset := Vector3(cos(angle), randf_range(0.28, 0.92), sin(angle)) * randf_range(1.5, 3.9)
-		var fragment := _mesh(blast, spark, hot if index % 3 == 0 else ember)
-		fragment.scale = Vector3.ONE * randf_range(0.7, 1.65)
-		motion.tween_property(fragment, "position", offset, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		motion.tween_property(fragment, "scale", Vector3.ZERO, 0.32).set_delay(0.22)
+	var pulse := _mesh(blast, ring, _flat(Color("#ffcd54")))
+	pulse.scale = Vector3(0.55, 0.8, 0.55)
+	motion.tween_property(pulse, "scale", Vector3(4.3, 0.02, 4.3), 0.33).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	motion.tween_callback(pulse.hide).set_delay(0.33)
+
+	var smoke := _toon(Color("#f47730"), false)
+	motion.tween_property(smoke, "albedo_color", Color("#514659"), 0.35).set_delay(0.12)
+	for index in 8:
+		var angle := TAU * index / 8.0
+		var direction := Vector3(cos(angle), randf_range(-0.28, 0.75), sin(angle))
+		var puff := _mesh(blast, puffs, smoke, direction * 0.35)
+		puff.scale = Vector3.ONE * 0.12
+		motion.tween_property(puff, "position", direction * 1.3 + Vector3.UP * 0.55, 0.71).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		motion.tween_property(puff, "scale", Vector3.ONE * randf_range(0.52, 0.84), 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		motion.tween_property(puff, "scale", Vector3.ZERO, 0.34).set_delay(0.38)
+
+	var spark := _sphere(1.0, 6, 3)
+	var gold := _flat(Color("#ffdf73"))
+	var orange := _flat(Color("#ff8738"))
+	for index in 16:
+		var angle := TAU * index / 16.0
+		var direction := Vector3(cos(angle), randf_range(-0.35, 0.85), sin(angle)).normalized()
+		var fragment := _mesh(blast, spark, gold if index % 3 == 0 else orange, direction * 0.65)
+		fragment.quaternion = Quaternion(Vector3.UP, direction)
+		fragment.scale = Vector3(0.10, randf_range(0.26, 0.53), 0.10)
+		motion.tween_property(fragment, "position", direction * randf_range(2.5, 4.4), 0.52).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		motion.tween_property(fragment, "scale", Vector3.ZERO, 0.29).set_delay(0.22)
 	motion.chain().tween_callback(blast.queue_free)
 
 
 # --- Кооп ---
+
+func _is_hands_mode() -> bool:
+	return _solo_hands != null or Net.is_hands_match()
+
+
+func _update_hands(delta: float) -> bool:
+	var now := Net.host_msec() if Net.active else roundi(_play_time * 1000.0)
+	var state := Net.hands if Net.active else _solo_hands.state
+	if _solo_hands != null and not state.has("winner"):
+		var wave: Dictionary = state.get("wave", {})
+		for bot in _bots:
+			if state.alive.has(bot.get_instance_id()):
+				bot.advance_hands(delta, now, wave)
+		var positions: Dictionary[int, Vector3] = {}
+		for racer in _racers:
+			positions[racer.get_instance_id()] = racer.global_position
+		_solo_hands.advance(now, positions)
+	var alive: Array = state.alive
+	var local_id := _local_shoulder_id()
+	var playing := alive.has(local_id)
+	for bot in _bots:
+		bot.visible = alive.has(bot.get_instance_id())
+	_sausage.visible = playing
+	if not playing:
+		_sausage_shadow.hide()
+		_ui.clear_shoulder_hint()
+	for id: int in _puppets:
+		if not alive.has(id):
+			(_puppets[id] as SausagePuppet).hide()
+
+	if state.has("winner"):
+		var host := not Net.active or Net.is_host()
+		if _hands_result_host != int(host):
+			var winner := int(state.winner)
+			var title := "Ничья"
+			var message := "На арене никого не осталось"
+			if winner != 0:
+				title = "Ты победил!" if winner == local_id else "%s побеждает!" % _arena_name(winner)
+				message = "Последний на арене"
+			_ui.show_arena_result(title, message, host)
+			_ui.set_arena_restart_available(host)
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			_hands_result_host = int(host)
+		_show_hand_wave(now, {})
+		return false
+
+	var wave: Dictionary = state.get("wave", {})
+	var capture_focus := _show_hand_wave(now, wave)
+	if not playing:
+		_update_spectator_camera(delta, alive, 0, capture_focus)
+	var instruction := "Ты наблюдаешь"
+	if playing:
+		instruction = "WASD — бег · Мышь — камера" if wave.is_empty() else "Уворачивайся и держись подальше от края"
+	_ui.show_hands_status(int(state.round), alive.size(), instruction, not playing)
+	return playing
+
+
+func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
+	var stamp := int(wave.get("warnAt", -1))
+	if _hands_wave != stamp:
+		for attack in _hand_attacks:
+			attack.hide()
+			attack.queue_free()
+		_hand_attacks.clear()
+		_hands_wave = stamp
+		_hands_chops_played = 0
+		if not wave.is_empty():
+			for grab: Dictionary in wave.grabs:
+				var angle := 0.68 if _hand_attacks.size() % 2 == 0 else -0.68
+				var attack := HandAttack.new(grab.radius, angle)
+				_track.add_child(attack)
+				attack.global_position = Vector3(grab.x, 0.0, grab.z)
+				_hand_attacks.append(attack)
+			if not wave.resolved and now < int(wave.grabAt):
+				_play_sfx("countdown", 0.05)
+	var caught_someone := false
+	var own_focus := Vector3.INF
+	var nearby_focus := Vector3.INF
+	var local_id := _local_shoulder_id()
+	for index in _hand_attacks.size():
+		var grab: Dictionary = wave.grabs[index]
+		var attack := _hand_attacks[index]
+		if wave.resolved and grab.has("caught"):
+			caught_someone = true
+			var caught_id := int(grab.caught.id)
+			if Net.active and caught_id < 0:
+				attack.victim_color = RaceBot.COLORS[-caught_id - 1]
+			elif not Net.active:
+				var bot := _arena_racer(caught_id) as RaceBot
+				if is_instance_valid(bot):
+					attack.victim_color = bot.racer_color
+			attack.animate(now, stamp, int(wave.grabAt), grab, true)
+			if caught_id == local_id:
+				own_focus = attack.capture_focus
+			elif attack.capture_focus.is_finite() and _camera.global_position.distance_squared_to(attack.capture_focus) \
+					< _camera.global_position.distance_squared_to(nearby_focus):
+				nearby_focus = attack.capture_focus
+		else:
+			attack.animate(now, stamp, int(wave.grabAt), grab, wave.resolved)
+	if caught_someone:
+		var elapsed := now - int(wave.grabAt)
+		while _hands_chops_played < HandAttack.CHOP_TIMES_MS.size() and elapsed >= HandAttack.CHOP_TIMES_MS[_hands_chops_played]:
+			if elapsed < HandAttack.CHOP_TIMES_MS[_hands_chops_played] + 200:
+				_play_sfx("bonk", 0.1)
+			_hands_chops_played += 1
+	return own_focus if own_focus.is_finite() else nearby_focus
+
 
 func _update_net(delta: float) -> void:
 	_net_timer -= delta
@@ -1180,7 +1422,7 @@ func _update_net(delta: float) -> void:
 
 	for id: int in _puppets:
 		(_puppets[id] as SausagePuppet).set_nick(Net.nick_of(id))
-	if Net.is_fry_match():
+	if Net.is_fry_match() or Net.is_hands_match():
 		return
 	_ui.set_fry_available(Net.is_host() and Net.nicks.size() >= 2)
 	var lines := PackedStringArray()
@@ -1209,9 +1451,10 @@ func _on_race_started() -> void:
 	_net_timer = 0.0
 	_reset_shoulder_checks()
 	_reset_fry_view()
-	_ui.hide_fry_result()
-	if not Net.is_fry_match():
+	_ui.hide_arena_result()
+	if Net.mode == GameMode.Kind.RACE:
 		_ui.show_timer()
+	if Net.mode == GameMode.Kind.RACE or Net.is_hands_match():
 		_ui.show_shoulder_hint()
 	if _ui.paused:
 		# Ведущий перезапустил заезд, пока игрок стоял в меню паузы: обновляем кнопку
@@ -1233,7 +1476,7 @@ func _on_race_ended() -> void:
 	_net_timer = 0.0
 	_reset_shoulder_checks()
 	_reset_fry_view()
-	_ui.hide_fry_result()
+	_ui.hide_arena_result()
 	_ui.show_room()
 	if _ui.paused:
 		_pause()
@@ -1246,18 +1489,21 @@ func _on_race_ended() -> void:
 func _on_player_state(peer_id: int, state: Array) -> void:
 	if not _playing or Net.fry_finished():
 		return
+	if Net.is_hands_match() and not Net.hands.alive.has(peer_id):
+		return
 	if Net.is_fry_match():
 		if not Net.fry.alive.has(peer_id) or not _record_fry_sample(peer_id, state):
 			return
 	if not _puppets.has(peer_id):
-		var puppet := SausagePuppet.new(Net.nick_of(peer_id))
+		var color: Color = RaceBot.COLORS[-peer_id - 1] if peer_id < 0 else SausagePuppet.SAUSAGE_COLOR
+		var puppet := SausagePuppet.new(Net.nick_of(peer_id), color)
 		puppet.footfall.connect(_on_remote_footfall)
 		add_child(puppet)
 		_puppets[peer_id] = puppet
 	var puppet: SausagePuppet = _puppets[peer_id]
 	puppet.apply_state(state)
 	puppet.show()
-	if not Net.race_running or not Net.nicks.has(peer_id):
+	if not Net.race_running or (not Net.is_hands_match() and not Net.nicks.has(peer_id)):
 		return
 	if state.size() >= 6 and state[5] == Net.race_seed and state[4] == true \
 			and state[0] is Vector3 and state[0].is_finite() and state[1] is float and is_finite(state[1]):
@@ -1300,11 +1546,13 @@ func _on_net_disconnected() -> void:
 # --- Пауза, перезапуск и выход ---
 
 func _pause() -> void:
-	if not _playing or _fry_finished():
+	if not _playing or _fry_finished() or _hands_result_host >= 0:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not Net.active:
 		_track.set_physics_process(false)
+		if _fry_blast_motion != null and _fry_blast_motion.is_valid():
+			_fry_blast_motion.pause()
 	var restart_text := "Выбрать режим" if _room else "Начать заново"
 	var room_text := "" if _room else "В комнату"
 	var note := ""
@@ -1345,13 +1593,15 @@ func _start_mode(mode: GameMode.Kind) -> void:
 			_solo_start = SoloStart.RACE
 		GameMode.Kind.HOT_POTATO:
 			_solo_start = SoloStart.FRY
+		GameMode.Kind.GIANT_HANDS:
+			_solo_start = SoloStart.HANDS
 	get_tree().reload_current_scene.call_deferred()
 
 
 func _return_to_room() -> void:
 	_play_sfx("click")
 	if Net.active:
-		if Net.fry_finished() and not Net.is_host():
+		if (Net.fry_finished() or _hands_result_host >= 0) and not Net.is_host():
 			_leave()
 			return
 		_resume()
@@ -1367,6 +1617,8 @@ func _resume() -> void:
 	_ui.close_pause()
 	if not Net.active and _countdown_left <= 0.0:
 		_track.set_physics_process(true)
+		if _fry_blast_motion != null and _fry_blast_motion.is_valid():
+			_fry_blast_motion.play()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -1379,7 +1631,10 @@ func _restart() -> void:
 		_resume()
 		Net.restart_race()
 		return
-	_solo_start = SoloStart.FRY if _solo_fry != null else SoloStart.RACE
+	if _solo_hands != null:
+		_solo_start = SoloStart.HANDS
+	else:
+		_solo_start = SoloStart.FRY if _solo_fry != null else SoloStart.RACE
 	get_tree().reload_current_scene.call_deferred()
 
 
@@ -1434,14 +1689,14 @@ func _menu_join() -> void:
 		_ui.set_menu_busy(false, Net.error)
 
 
-func _enter_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false) -> void:
+func _enter_play(difficulty := RaceBot.Difficulty.NO_BOTS, room := false, solo_fry := false, solo_hands := false) -> void:
 	_ui.set_menu_busy(true, "Загружаем комнату…" if room or (Net.active and not Net.race_running) else "Загружаем трассу…")
 	# Даём меню отобразить статус до подготовки 3D-сцены.
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_build_world()
 	_in_menu = false
-	_start_play(difficulty, room, solo_fry)
+	_start_play(difficulty, room, solo_fry, solo_hands)
 
 
 # --- Звуки ---
@@ -1464,8 +1719,6 @@ func _play_sfx(sfx_name: String, pitch_spread := 0.0) -> void:
 ## Звуки кат-сцены привязаны к её таймингам: играют, когда время перешло отметку
 func _play_cues(from: float, to: float) -> void:
 	var cues := {
-		CROUCH_END: "jump",
-		JUMP_END: "squish",
 		BOTTLE_IN_END: "mayo",
 		BOTTLE_IN_END + 0.4: "giggle",
 		FADE_START + 0.5: "fanfare",
@@ -1480,34 +1733,47 @@ func _play_cues(from: float, to: float) -> void:
 func _animate_sausage(t: float) -> void:
 	if t < RUN_END:
 		var phase := t * STEP_RATE
-		var x := lerpf(RUN_FROM_X, JUMP_FROM_X, t / RUN_END)
+		var x := lerpf(RUN_FROM_X, SLIDE_FROM_X, t / RUN_END)
 		_sausage.position = Vector3(x, STAND_Y + absf(sin(phase)) * 0.16, 0.0)
 		_sausage.quaternion = _q_run
 		_set_squash(1.0 + 0.06 * cos(phase * 2.0))
 		_swing_limbs(phase, 1.0)
-	elif t < CROUCH_END:
-		var k := smoothstep(RUN_END, CROUCH_END, t)
-		_sausage.position = _jump_from + _jump_dir() * 0.15 * k + Vector3.UP * (STAND_Y - 0.3 * k)
-		_sausage.quaternion = _q_jump
-		_set_squash(1.0 - 0.25 * k)
+	elif t < SLIDE_START:
+		var s := inverse_lerp(RUN_END, SLIDE_START, t)
+		var k := smoothstep(0.0, 1.0, s)
+		var entry := _slide_entry()
+		# Касательная в конце захода совпадает с начальной скоростью скольжения.
+		var lead := SLIDE_ENTRY_SPEED * (SLIDE_START - RUN_END) * s * s * (1.0 - s)
+		_sausage.position = (_slide_from + Vector3.UP * STAND_Y).lerp(entry, k)
+		_sausage.position.x += signf(entry.x) * lead
+		_sausage.quaternion = _q_approach.slerp(_q_lie, k)
+		_set_squash(1.0 - 0.12 * k)
+		var tuck := lerpf(1.0, 0.35, k)
+		for limb in _limbs:
+			limb.scale = Vector3.ONE * tuck
 		for leg in _legs:
-			leg.rotation.x = 0.0
+			leg.rotation.x = -0.8 * k
 		for arm in _arms:
-			arm.rotation.x = 1.0 * k
-	elif t < JUMP_END:
-		var s := (t - CROUCH_END) / (JUMP_END - CROUCH_END)
-		var from := _jump_from + _jump_dir() * 0.15 + Vector3.UP * (STAND_Y - 0.3)
-		_sausage.position = from.lerp(LIE_POS, s) + Vector3.UP * 4.0 * JUMP_HEIGHT * s * (1.0 - s)
-		_sausage.quaternion = _q_jump.slerp(_q_lie, smoothstep(0.1, 0.85, s))
-		_set_squash(lerpf(0.75, 1.0, minf(s * 6.0, 1.0)) + 0.25 * sin(PI * s))
-		var tuck := 1.0 - smoothstep(0.3, 0.85, s)
+			arm.rotation.x = -1.9 * k
+	elif t < SLIDE_END:
+		var s := inverse_lerp(SLIDE_START, SLIDE_END, t)
+		var entry := _slide_entry()
+		var direction := signf(entry.x)
+		var tangent := SLIDE_ENTRY_SPEED * (SLIDE_END - SLIDE_START) / absf(entry.x)
+		var glide := smoothstep(0.0, 1.0, s) + tangent * s * (1.0 - s) * (1.0 - s)
+		var rise := smoothstep(0.0, 0.7, s)
+		var bend := sin(PI * s) ** 2.0
+		var twist := direction * 0.2 * bend
+		_sausage.position = Vector3(entry.x * (1.0 - glide),
+			lerpf(entry.y, LIE_POS.y, rise), twist * 0.13)
+		var tilt := -direction * 0.1 * bend
+		_sausage.quaternion = Quaternion(Vector3.BACK, tilt) * Quaternion(Vector3.RIGHT, twist) * _q_lie
+		_set_squash(lerpf(0.88, 1.0, smoothstep(0.0, 1.0, s)) + 0.13 * bend)
+		var tuck := 0.35 * (1.0 - smoothstep(0.0, 0.46, s))
 		for limb in _limbs:
 			limb.visible = tuck > 0.01
 			limb.scale = Vector3.ONE * maxf(tuck, 0.01)
-		for arm in _arms:
-			arm.rotation.x = lerpf(1.0, -2.5, smoothstep(0.0, 0.3, s))
 	else:
-		var w := _landing_wobble(t)
 		var h := 0.0
 		if t > BOTTLE_OUT_END and t < HAPPY_END:
 			var u := (t - BOTTLE_OUT_END) / (HAPPY_END - BOTTLE_OUT_END)
@@ -1519,7 +1785,7 @@ func _animate_sausage(t: float) -> void:
 		_sausage.position = LIE_POS + Vector3.UP * absf(sin(t * 22.0)) * 0.025 * joy
 		_sausage.quaternion = Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, roll) * _q_lie
 		# Локальная Z лежащей сосиски смотрит вверх — по ней и сплющиваем
-		_sausage.scale = Vector3(1.0 + w * 0.4 + h, 1.0 + w * 0.2 - h * 0.5, 1.0 - w + h)
+		_sausage.scale = Vector3(1.0 + h, 1.0 - h * 0.5, 1.0 + h)
 		for limb in _limbs:
 			limb.visible = false
 
@@ -1543,14 +1809,13 @@ func _run_rotation(heading: float, lean: float) -> Quaternion:
 	return Quaternion(Vector3.UP, heading) * Quaternion(Vector3.RIGHT, 0.15 * lean)
 
 
-func _jump_dir() -> Vector3:
-	var dir := LIE_POS - _jump_from
-	dir.y = 0.0
-	return dir.normalized()
+func _slide_entry() -> Vector3:
+	var side := -1.0 if _slide_from.x <= 0.0 else 1.0
+	return Vector3(side * SLIDE_ENTRY_X, 0.31, 0.0)
 
 
 func _animate_sausage_shadow(t: float, ground_y := 0.0) -> void:
-	_sausage_shadow.visible = t < JUMP_END and not is_nan(ground_y)
+	_sausage_shadow.visible = t < SLIDE_END and not is_nan(ground_y)
 	if not _sausage_shadow.visible:
 		return
 	# Пятно тянется вдоль проекции сосиски и сжимается с высотой
@@ -1575,111 +1840,142 @@ func _set_squash(stretch: float) -> void:
 	_sausage.scale = Vector3(side, stretch, side)
 
 
-func _landing_wobble(t: float) -> float:
-	if t < JUMP_END:
-		return 0.0
-	var tau := t - JUMP_END
-	return 0.35 * exp(-5.0 * tau) * cos(18.0 * tau)
-
-
 func _animate_bun(t: float) -> void:
-	var w := _landing_wobble(t)
-	_bun.scale = Vector3(1.0 + 0.08 * w, 1.0 - 0.25 * w, 1.0 + 0.12 * w)
+	var s := inverse_lerp(SLIDE_START, SLIDE_END, t)
+	var open := smoothstep(0.02, 0.46, s) * (1.0 - smoothstep(0.58, 1.0, s))
+	_pose_bun(0.11 * open, 0.0)
+
+
+func _pose_bun(spread: float, wobble: float) -> void:
+	_bun.scale = Vector3(1.0 + 0.24 * wobble, 1.0 - 0.25 * wobble, 1.0 + 0.12 * wobble)
+	for i in _bun_halves.size():
+		var side := float(i * 2 - 1)
+		_bun_halves[i].position.z = side * (BUN_HALF_OFFSET + spread)
+		_bun_halves[i].rotation.x = side * (spread - 0.22 * wobble)
 
 
 func _animate_mayo(t: float) -> void:
-	_bottle.visible = t >= TOP_CUT
-	_stream.visible = false
-	if t < TOP_CUT:
-		return
+	_bottle.visible = t >= TOP_CUT and t < BOTTLE_OUT_END
+	_stream.hide()
+	_stream_chunk.hide()
+	_stream_drop.hide()
+	if t < BOTTLE_IN_END:
+		if _mayo_coating.visible:
+			_pour_to(0.0)
+		if t < TOP_CUT:
+			return
 
 	var nozzle_y := LIE_POS.y + SAUSAGE_RADIUS + NOZZLE_HEIGHT
-	var start := _surface_point(0.0)
-	start.y = nozzle_y
-	var tilt := Vector3(-0.6, 0.0, 0.0)
+	var p := smoothstep(BOTTLE_IN_END, POUR_END - 0.22, t)
+	var hit := _sausage.to_global(_coating_point(p, 0.0))
+	var nozzle := Vector3(hit.x - MAYO_STREAM_DRIFT, nozzle_y, hit.z)
 
 	if t < BOTTLE_IN_END:
 		var k := smoothstep(TOP_CUT, BOTTLE_IN_END, t)
-		_bottle.position = (start + Vector3(-1.6, 1.8, -0.6)).lerp(start, k)
-		_bottle_body.scale = Vector3.ONE
+		_bottle.position = (nozzle + Vector3(-1.6, 1.8, -0.6)).lerp(nozzle, k)
+		_bottle.rotation = Vector3(-0.12, 0.0, 0.1).lerp(MAYO_BOTTLE_TILT, k)
 	elif t < POUR_END:
-		var p := (t - BOTTLE_IN_END) / (POUR_END - BOTTLE_IN_END)
-		_pour_to(p)
-		var hit := _sausage.to_global(_lie_local(_surface_point(p)))
-		var nozzle := Vector3(hit.x, nozzle_y, hit.z)
+		var elapsed := t - BOTTLE_IN_END
+		var taper := smoothstep(0.0, 0.32, elapsed) * (1.0 - smoothstep(POUR_END - 0.48, POUR_END, t))
+		var thickness := lerpf(0.28, 1.0, taper)
+		var fall := minf(elapsed / MAYO_FALL_TIME, 1.0)
+		var drop := fall * fall
 		_bottle.position = nozzle
-		tilt.z = sin(t * 6.0) * 0.08
-		var squeeze := 0.9 + 0.03 * sin(t * 9.0)
-		_bottle_body.scale = Vector3(squeeze, 1.0, squeeze)
-		_stream.visible = true
-		_stream.position = (nozzle + hit) * 0.5
-		var thick := 1.0 + 0.15 * sin(t * 31.0)
-		_stream.scale = Vector3(thick, nozzle.y - hit.y, thick)
+		_bottle.rotation = MAYO_BOTTLE_TILT
+		_stream.visible = drop > 0.001
+		var length := (nozzle.y - hit.y) * drop
+		_stream.position = nozzle + Vector3.DOWN * length * 0.5
+		_stream.scale = Vector3(thickness, maxf(length, 0.001), thickness)
+		var stream_mat := _stream.material_override as ShaderMaterial
+		stream_mat.set_shader_parameter("drift", MAYO_STREAM_DRIFT * drop / thickness)
+
+		var flow := elapsed * 1.7
+		var chunk_fall := fmod(flow, 1.0) * 2.4
+		var chunk_depth := chunk_fall * chunk_fall
+		if drop > chunk_depth and thickness > 0.55:
+			_stream_chunk.show()
+			_stream_chunk.position = _mayo_fall_point(nozzle, nozzle.lerp(hit, drop), chunk_depth / drop)
+			_stream_chunk.rotation = Vector3(flow * 3.0, flow * 4.0, 0.4)
 	else:
-		_pour_to(1.0)
-		var end := _surface_point(1.0)
-		end.y = nozzle_y
 		var k := smoothstep(POUR_END, BOTTLE_OUT_END, t)
-		_bottle.position = end.lerp(end + Vector3(1.8, 1.8, -0.6), k * k)
-		_bottle_body.scale = Vector3.ONE
-	_bottle.rotation = tilt
+		_bottle.position = nozzle.lerp(nozzle + Vector3(1.8, 1.8, -0.6), k)
+		_bottle.rotation = MAYO_BOTTLE_TILT.lerp(Vector3(-0.12, 0.0, 0.1), k)
+
+		var tail := (t - POUR_END) / MAYO_FALL_TIME
+		if tail < 1.0:
+			_stream_drop.show()
+			_stream_drop.position = _mayo_fall_point(nozzle, hit, tail * tail)
+			_stream_drop.scale = Vector3(0.009, 0.012 + 0.014 * tail, 0.009)
+
+	if t >= BOTTLE_IN_END:
+		# Слой появляется после того, как соус успел долететь и растечься.
+		var spread := smoothstep(BOTTLE_IN_END + MAYO_FALL_TIME, POUR_END + 0.28, t)
+		_pour_to(1.06 * spread)
 
 
-func _surface_point(p: float) -> Vector3:
-	var x := lerpf(MAYO_X_FROM, MAYO_X_TO, p)
-	var z := sin(p * TAU * MAYO_WAVES) * MAYO_AMPLITUDE
-	var y := LIE_POS.y + sqrt(maxf(SAUSAGE_RADIUS * SAUSAGE_RADIUS - z * z, 0.0))
-	return Vector3(x, y, z)
+func _mayo_fall_point(nozzle: Vector3, hit: Vector3, depth: float) -> Vector3:
+	var point := nozzle.lerp(hit, depth)
+	# Совпадает с изгибом струи в mayo_stream.gdshader.
+	point.x = lerpf(nozzle.x, hit.x, depth * (1.7 - 0.7 * depth))
+	return point
 
 
-# Точка на неподвижно лежащей сосиске → её локальные координаты,
-# чтобы майонез держался на поверхности, пока она ёрзает
-func _lie_local(point: Vector3) -> Vector3:
-	return _q_lie.inverse() * (point - LIE_POS)
+# Поперечник слоя огибает сосиску, плавно истончаясь к краям.
+func _coating_point(p: float, across: float) -> Vector3:
+	var phase := p * TAU
+	var center := 0.24 * sin(phase * 1.25 - 0.6) + 0.08 * sin(phase * 2.1)
+	var taper := smoothstep(0.0, 0.19, p) * (1.0 - smoothstep(0.78, 1.0, p))
+	var width := (0.32 + 0.56 * taper) * (1.0 + 0.18 * sin(phase * 2.3))
+	var angle := center + across * width
+	var dome := maxf(1.0 - across * across, 0.0)
+	var swell := 0.027 + 0.008 * sin(phase * 2.7 + across * 3.0)
+	var radius := SAUSAGE_RADIUS + 0.002 + swell * dome * taper
+	return Vector3(sin(angle) * radius, lerpf(MAYO_X_FROM, MAYO_X_TO, p), cos(angle) * radius)
 
 
-func _build_mayo_blobs() -> void:
-	# Расставляем капли по траектории заранее, чтобы их шаг не зависел от FPS.
-	var last := Vector3.INF
-	for sample in range(MAYO_SAMPLES + 1):
-		var p := float(sample) / MAYO_SAMPLES
-		var point := _surface_point(p)
-		if point.distance_squared_to(last) >= MAYO_STEP * MAYO_STEP:
-			_mayo_progress.append(p)
-			last = point
+func _build_mayo_coating() -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in range(MAYO_ROWS + 1):
+		var p := float(row) / MAYO_ROWS
+		for column in range(MAYO_COLUMNS + 1):
+			var u := float(column) / MAYO_COLUMNS
+			surface.set_uv(Vector2(p, u))
+			surface.add_vertex(_coating_point(p, u * 2.0 - 1.0))
 
-	_mayo_blobs = MultiMesh.new()
-	_mayo_blobs.transform_format = MultiMesh.TRANSFORM_3D
-	_mayo_blobs.mesh = _sphere(0.055, 12, 6)
-	_mayo_blobs.instance_count = _mayo_progress.size()
-	_mayo_blobs.visible_instance_count = 0
-	# Все капли с запасом помещаются в локальные границы сосиски.
-	_mayo_blobs.custom_aabb = AABB(Vector3(-0.5, -1.0, -0.5), Vector3(1.0, 2.0, 1.0))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = _mayo_blobs
-	node.material_override = _mayo_mat
-	_sausage.add_child(node)
+	var stride := MAYO_COLUMNS + 1
+	for row in MAYO_ROWS:
+		for column in MAYO_COLUMNS:
+			var near := row * stride + column
+			var far := near + stride
+			for index in [near, far, near + 1, near + 1, far, far + 1]:
+				surface.add_index(index)
+	surface.generate_normals()
+	_mayo_coating_mat = ShaderMaterial.new()
+	_mayo_coating_mat.shader = MAYO_COATING
+	_mayo_coating = _mesh(_sausage, surface.commit(), _mayo_coating_mat)
+	_mayo_coating.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mayo_coating.hide()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 731
+	for p: float in [0.18, 0.27, 0.41, 0.53, 0.57, 0.74, 0.82]:
+		var point := _coating_point(p, rng.randf_range(-0.52, 0.52))
+		var radial := Vector3(point.x, 0.0, point.z).normalized()
+		var chunk := _mesh(_sausage, _mayo_chunk_mesh, _mayo_chunk_mat, point - radial * 0.009)
+		chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		chunk.rotation = Vector3(0.2, rng.randf_range(0.0, TAU), 0.35)
+		chunk.scale = Vector3(0.016, 0.02, 0.007) * rng.randf_range(0.72, 1.12)
+		chunk.hide()
+		_mayo_chunks.append(chunk)
 
 
 func _pour_to(p: float) -> void:
-	var visible_count := _mayo_blobs.visible_instance_count
-	var index := visible_count
-	while index < _mayo_progress.size() and _mayo_progress[index] <= p:
-		_grow_blob(index, _lie_local(_surface_point(_mayo_progress[index])))
-		index += 1
-	if index != visible_count:
-		_mayo_blobs.visible_instance_count = index
-
-
-func _grow_blob(index: int, point: Vector3) -> void:
-	_mayo_blobs.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * 0.01), point))
-	# Локальная Z сосиски — вертикаль, капля приплюснута по ней
-	var size := randf_range(0.9, 1.15)
-	var tween := create_tween()
-	tween.tween_method(func(scale: Vector3) -> void:
-		_mayo_blobs.set_instance_transform(index, Transform3D(Basis.from_scale(scale), point)),
-		Vector3.ONE * 0.01, Vector3(size, size, size * 0.6), 0.14) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_mayo_coating_mat.set_shader_parameter("progress", p)
+	_mayo_coating.visible = p > 0.0
+	var x := lerpf(MAYO_X_FROM, MAYO_X_TO, p)
+	for chunk in _mayo_chunks:
+		chunk.visible = chunk.position.y < x
 
 
 func _spawn_puff(leg: Node3D) -> void:
@@ -1727,12 +2023,15 @@ func _animate_face(t: float) -> void:
 		dir.z = maxf(dir.z, 0.0) + 0.9
 		_pupils[i].position = dir.normalized() * 0.065
 
-	# Круглый рот сменяется широкой улыбкой, которая подрагивает от смеха
-	_mouth.visible = joy < 0.3
-	_mouth.scale = Vector3(1.3, 0.9, 0.5) * maxf(1.0 - joy / 0.3, 0.01)
-	var grin := clampf((joy - 0.3) / 0.7, 0.0, 1.0)
+	# Перед заездом появляется ухмылка, под струёй она переходит в смех.
+	var smirk := 0.55 * smoothstep(RUN_END + 0.2, SLIDE_START, t)
+	smirk *= 1.0 - smoothstep(BOTTLE_IN_END, BOTTLE_IN_END + 0.4, t)
+	var expression := maxf(joy, smirk)
+	_mouth.visible = expression < 0.3
+	_mouth.scale = Vector3(1.3, 0.9, 0.5) * maxf(1.0 - expression / 0.3, 0.01)
+	var grin := clampf((expression - 0.3) / 0.7, 0.0, 1.0)
 	_grin.visible = grin > 0.0
-	_grin.scale = Vector3(1.0, maxf(grin * (0.7 + 0.3 * laugh), 0.01), 1.0)
+	_grin.scale = Vector3(1.0, maxf(grin * (1.0 - 0.3 * joy * (1.0 - laugh)), 0.01), 1.0)
 
 
 func _animate_camera(t: float) -> void:
@@ -1740,17 +2039,18 @@ func _animate_camera(t: float) -> void:
 	var look: Vector3
 	if t < TOP_CUT:
 		# Вид сбоку: камера едет за сосиской и плавно перекадрируется на булочку
-		var run_x := lerpf(RUN_FROM_X, JUMP_FROM_X, minf(t / RUN_END, 1.0))
-		var frame_x := lerpf(run_x, -0.9, smoothstep(RUN_END - 1.2, JUMP_END, t))
-		var push := smoothstep(JUMP_END, TOP_CUT, t)
-		pos = Vector3(frame_x + 0.2 * push, 1.7 - 0.2 * push, 6.2 - 1.2 * push)
-		look = Vector3(frame_x + 0.4 + 0.3 * push, 0.9 - 0.2 * push, 0.0)
+		var run_x := lerpf(RUN_FROM_X, SLIDE_FROM_X, minf(t / RUN_END, 1.0))
+		var entry_side := signf(_slide_entry().x)
+		var frame_x := lerpf(run_x, 0.6 * entry_side, smoothstep(RUN_END - 1.2, SLIDE_START, t))
+		var push := smoothstep(RUN_END - 0.7, SLIDE_END, t)
+		pos = Vector3(frame_x + 0.55 * entry_side * push, 1.7 + 0.35 * push, 6.2 - 2.45 * push)
+		look = Vector3(frame_x * (1.0 - 0.64 * push) + 0.4 * (1.0 - push), 0.9 - 0.38 * push, 0.0)
 		if _seamless:
 			# Из вида от 3-го лица камера перетекает в боковой план с той же стороны стола,
-			# чтобы не пролетать сквозь прыгающую сосиску
+			# чтобы сохранить ракурс захода в булочку
 			if _cam_from_pos.z < 0.0:
 				pos.z = -pos.z
-			var k := smoothstep(RUN_END, JUMP_END + 0.4, t)
+			var k := smoothstep(RUN_END, SLIDE_START + 0.28, t)
 			pos = _cam_from_pos.lerp(pos, k)
 			look = _cam_from_look.lerp(look, k)
 	else:
@@ -1758,9 +2058,6 @@ func _animate_camera(t: float) -> void:
 		var k := smoothstep(TOP_CUT, FADE_START, t)
 		pos = Vector3(-0.05, 3.0 - 0.4 * k, 0.85 - 0.1 * k)
 		look = Vector3(-0.05, 0.45, 0.0)
-	if t >= JUMP_END and t < TOP_CUT:
-		var shake := 0.1 * exp(-9.0 * (t - JUMP_END))
-		pos += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * shake
 	_camera.look_at_from_position(pos, look, Vector3.UP)
 
 
@@ -1976,12 +2273,21 @@ func _build_table() -> void:
 
 
 func _build_track(layout_seed: int, elapsed: float) -> void:
+	_spectator_id = 0
+	_ui.hide_spectator()
+	_hand_attacks.clear()
+	_hands_wave = -1
+	if _hands_result_host >= 0:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_hands_result_host = -1
 	if is_instance_valid(_track):
 		remove_child(_track)
 		_track.queue_free()
 	var layout := RaceTrack.Layout.ROOM if _room else RaceTrack.Layout.RACE
 	if _is_fry_mode():
 		layout = RaceTrack.Layout.FRY_ARENA
+	elif _is_hands_mode():
+		layout = RaceTrack.Layout.HANDS_ARENA
 	_body.allow_airborne_shoves = Net.is_fry_match()
 	_track = RaceTrack.new(layout_seed, elapsed, layout)
 	add_child(_track)
@@ -1999,23 +2305,41 @@ func _build_track(layout_seed: int, elapsed: float) -> void:
 
 func _build_fry_marker() -> void:
 	_fry_marker = Node3D.new()
+	_fry_marker.name = "BombMarker"
 	_track.add_child(_fry_marker)
 	_fry_marker.hide()
-	var fry := BoxMesh.new()
-	fry.size = Vector3(0.24, 0.94, 0.24)
-	var gold := _toon(Color("#ffbd35"))
-	gold.emission_enabled = true
-	gold.emission = Color("#ff6e16")
-	gold.emission_energy_multiplier = 0.3
-	for index in 3:
-		var stick := _mesh(_fry_marker, fry, gold, Vector3((index - 1) * 0.24, 0.36, 0.0))
-		stick.rotation.z = (1 - index) * 0.18
-	var carton := BoxMesh.new()
-	carton.size = Vector3(0.75, 0.47, 0.42)
-	_mesh(_fry_marker, carton, _toon(Color("#e12e23")))
+	var bomb := _mesh(_fry_marker, _sphere(0.54), _toon(Color("#22233e")))
+	bomb.scale = Vector3(1.0, 0.93, 1.0)
+	var collar := CylinderMesh.new()
+	collar.top_radius = 0.20
+	collar.bottom_radius = 0.23
+	collar.height = 0.24
+	_mesh(_fry_marker, collar, _toon(Color("#596181")), Vector3(0.0, 0.49, 0.0))
+
+	var fuse := PackedVector3Array([
+		Vector3(0.0, 0.58, 0.0), Vector3(0.02, 0.75, 0.0),
+		Vector3(0.14, 0.87, 0.0), Vector3(0.32, 0.88, 0.0),
+		Vector3(0.45, 0.80, 0.0),
+	])
+	var rope := _toon(Color("#ecb873"))
+	for index in fuse.size() - 1:
+		var from := fuse[index]
+		var to := fuse[index + 1]
+		var segment := CapsuleMesh.new()
+		segment.radius = 0.056
+		segment.height = from.distance_to(to) + 2.0 * segment.radius
+		segment.radial_segments = 10
+		segment.rings = 3
+		var part := _mesh(_fry_marker, segment, rope, (from + to) * 0.5)
+		part.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
+
+	var flare := _mesh(_fry_marker, _sphere(0.15, 8, 4), _flat(Color("#ff8432")), fuse[-1])
+	flare.scale = Vector3(1.55, 0.72, 0.72)
+	flare.rotation.z = 0.55
+	_mesh(_fry_marker, _sphere(0.087, 10, 6), _flat(Color("#fff297")), fuse[-1])
 	var label := Label3D.new()
-	label.text = "ГОРЯЧАЯ ФРИ"
-	label.position.y = 1.1
+	label.text = "БОМБА"
+	label.position.y = 1.15
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#ffe09b")
@@ -2035,30 +2359,32 @@ func _build_bun() -> void:
 	half.height = BUN_LENGTH
 	half.radial_segments = 40
 	half.rings = 10
-	for side in [-1.0, 1.0]:
-		var node := _mesh(_bun, half, mat, Vector3(0.0, 0.3, 0.25 * side))
-		node.rotation.z = PI * 0.5
-
-	var sesame := MultiMesh.new()
-	sesame.transform_format = MultiMesh.TRANSFORM_3D
-	sesame.mesh = _sphere(1.0, 10, 5)
-	sesame.instance_count = 24
-	var seed_index := 0
+	var sesame_mesh := _sphere(1.0, 10, 5)
+	var sesame_mat := _toon(Color("ffeac0"), false)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 397
-	for side in [-1, 1]:
-		for i in 12:
+	for side in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(0.0, 0.3, BUN_HALF_OFFSET * side)
+		_bun.add_child(pivot)
+		_bun_halves.append(pivot)
+		_mesh(pivot, half, mat).rotation.z = PI * 0.5
+
+		var sesame := MultiMesh.new()
+		sesame.transform_format = MultiMesh.TRANSFORM_3D
+		sesame.mesh = sesame_mesh
+		sesame.instance_count = 12
+		for i in sesame.instance_count:
 			var x := -0.56 + i * 0.101 + rng.randf_range(-0.024, 0.024)
 			var angle := rng.randf_range(-0.8, 0.8)
-			var pos := Vector3(x, 0.3 + 0.258 * cos(angle), 0.25 * side + 0.258 * sin(angle))
+			var pos := Vector3(x, 0.258 * cos(angle), 0.258 * sin(angle))
 			var rotation := Basis.from_euler(Vector3(angle, rng.randf_range(-0.9, 0.9), 0.0))
 			var size := Basis.from_scale(Vector3(0.041, 0.012, 0.019))
-			sesame.set_instance_transform(seed_index, Transform3D(rotation * size, pos))
-			seed_index += 1
-	var seeds := MultiMeshInstance3D.new()
-	seeds.multimesh = sesame
-	seeds.material_override = _toon(Color("ffeac0"), false)
-	_bun.add_child(seeds)
+			sesame.set_instance_transform(i, Transform3D(rotation * size, pos))
+		var seeds := MultiMeshInstance3D.new()
+		seeds.multimesh = sesame
+		seeds.material_override = sesame_mat
+		pivot.add_child(seeds)
 
 	var bottom := CapsuleMesh.new()
 	bottom.radius = 0.3
@@ -2197,7 +2523,7 @@ func _build_bottle() -> void:
 	body.height = 0.75
 	body.radial_segments = 48
 	body.rings = 0
-	_bottle_body = _mesh(_bottle, body, _toon(Color(0.98, 0.96, 0.88)), Vector3(0.0, 0.655, 0.0))
+	var bottle_body := _mesh(_bottle, body, _toon(Color(0.98, 0.96, 0.88)), Vector3(0.0, 0.655, 0.0))
 
 	var band := CylinderMesh.new()
 	band.top_radius = 0.205
@@ -2205,17 +2531,32 @@ func _build_bottle() -> void:
 	band.height = 0.2
 	band.radial_segments = body.radial_segments
 	band.rings = 0
-	_mesh(_bottle_body, band, _toon(Color(0.98, 0.78, 0.2), false), Vector3(0.0, -0.05, 0.0))
+	_mesh(bottle_body, band, _toon(Color(0.98, 0.78, 0.2), false), Vector3(0.0, -0.05, 0.0))
 
 	var stream := CylinderMesh.new()
-	stream.top_radius = 0.024
-	stream.bottom_radius = 0.024
+	stream.top_radius = 0.014
+	stream.bottom_radius = 0.007
 	stream.height = 1.0
-	stream.radial_segments = 16
-	stream.rings = 0
-	_stream = _mesh(self, stream, _mayo_mat)
-	_stream.visible = false
+	stream.radial_segments = 12
+	stream.rings = 10
+	var stream_mat := ShaderMaterial.new()
+	stream_mat.shader = MAYO_STREAM
+	stream_mat.set_shader_parameter("sauce_color", MAYO_STREAM_COLOR)
+	_stream = _mesh(self, stream, stream_mat)
 	_stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stream.hide()
+
+	var drop_mat := _toon(MAYO_STREAM_COLOR, false)
+	drop_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	drop_mat.roughness = 0.19
+	_stream_drop = _mesh(self, _sphere(1.0, 12, 8), drop_mat)
+	_stream_drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stream_drop.hide()
+
+	_stream_chunk = _mesh(self, _mayo_chunk_mesh, _mayo_chunk_mat)
+	_stream_chunk.scale = Vector3(0.006, 0.011, 0.006)
+	_stream_chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stream_chunk.hide()
 	# Бутылка висит у самой камеры, её размытая тень только шумит на скатерти
 	for part in _bottle.find_children("*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,0 +1,467 @@
+HOTDOGS: TIKTOK SCRIPTS (EN)
+Voiceover lines, 5-25 sec each. Casual, swearing allowed. Pick, trim, combine.
+Game facts: you're a sausage, race across a kitchen table to one bun, up to 8 players, free, macOS + Windows,
+E = shove (4s cooldown), Space = jump / dodge a shove, winner gets mayo.
+Obstacles: cheese stairs, scattered toasts, pizza with spinning stick, cucumber slices sliding sideways, butter puddles, ketchup fountains.
+Modes: Race, Hot Potato (french fry, 20s rounds, holder runs faster, 3s no-pass-back lock).
+Bots: easy / medium / hard. Room code = 4 characters, no accounts.
+
+==================================================
+A. FORMAL / "IN THIS GAME YOU..." (product-style hooks)
+==================================================
+
+1. In this game you're a sausage. You run across a kitchen table. You shove your friends off it. All for one bun. It's free.
+
+2. In this game you play as a hot dog and the goal is to get inside the bun before anyone else. Yes, really. Yes, it's free.
+
+3. In this game you jump on cheese stairs, dodge a spinning pizza stick, and try not to fall off a cucumber. It is much harder than it sounds.
+
+4. In this game there's one bun and eight sausages. Do the math.
+
+5. In this game the winner gets covered in mayo. That's the whole reward. And somehow it's enough.
+
+6. In this game you can play with up to eight friends. No accounts, no signup. You just type a four-letter code and you're in.
+
+7. In this game every race is different. The obstacles reshuffle, so you can't memorize the track. Chaos, every time.
+
+8. In this game you can shove other players. You can also dodge shoves. The timing is everything, and everyone's bad at it.
+
+9. In this game a single jump decides the whole race. Miss it, and you're back at the cutting board.
+
+10. In this game the table is the enemy. One wrong step and you fall off the edge. You respawn from your last foothold, but the clock keeps running.
+
+11. In this game you don't level up. You don't unlock anything. You just run, shove, fall, and run again. Each round takes about a minute.
+
+12. In this game the first sausage into the bun gets mayo. Everyone else gets revenge.
+
+13. In this game there's a second mode where you pass a hot french fry to your friends until the timer runs out. Whoever's holding it loses.
+
+14. In this game the player carrying the fry runs faster. So the one in danger is also the one chasing you.
+
+15. In this game you can't pass the fry right back to the person who gave it to you. At least for three seconds. Which feels like a lifetime.
+
+16. In this game the bots come in three difficulties. Easy is a warm-up. Hard will shoulder-check you off a table without a second thought.
+
+17. In this game you pick a nickname and you're ready. No tutorial. The game trusts you to figure out how to shove a friend off a pizza.
+
+18. In this game the controls are five keys. W, A, S, D, space, and E. Okay, six. You still won't be good at it.
+
+19. In this game a spinning stick over a pizza will send you flying backwards. Or off the table entirely. Learn the rhythm.
+
+20. In this game the cucumbers move sideways. You have to time your jump. Or fall. Probably fall.
+
+21. In this game puddles of butter make you slide. Ketchup fountains launch you into the air. The kitchen is not on your side.
+
+22. In this game a short race feels like a long war. Friendships are tested. Mayo is the prize.
+
+23. In this game politeness is a weakness. The polite sausages finish last. It says so on the website.
+
+24. In this game you can start a room, send your friends the code, and press Enter. That's it. Chaos begins in seconds.
+
+25. In this game, it's you, a bun, and seven people who want it more than you. Free on Mac and Windows.
+
+26. In this game you fall, you laugh, you try again. It's a ten-minute game that eats an entire evening.
+
+27. In this game there are no weapons. Just your hands, a table, and bad intentions.
+
+28. In this game the camera swings around when someone wins and shows the mayo pour from above. It's weirdly satisfying.
+
+29. In this game you get a second chance after every fall. You just don't get your time back.
+
+30. In this game, "one more round" is a lie you will tell yourself at least ten times.
+
+==================================================
+B. RAGE / FAIL MOMENTS
+==================================================
+
+31. Bro. I SAW the stick. I watched it come at me like a slow-motion divorce. And I still jumped into it. Why am I like this.
+
+32. The cucumber was my friend. We had a bond. And then this son of a bitch slides left and drops me on the floor like I owe it money.
+
+33. I led for the entire race. Entire race. Forty seconds of being a god. Then I breathed wrong and now I'm back at the cutting board.
+
+34. Who put butter on the table? Oh right, it's a kitchen. Still. Not cool. I'm a sausage, not a goddamn figure skater.
+
+35. Ketchup fountain sent me to space. Perfect trajectory. Zero landing plan. No regrets. Okay, some regrets.
+
+36. The game literally told me: holes are for decoration, don't fall in them. And my dumb ass went straight for the hole.
+
+37. I had the bun. I could SEE the bun. And then physics said no.
+
+38. I'm not saying the game is rigged. I'm saying it's rigged. Against me. Specifically.
+
+39. Okay, hear me out. I fell off the table four times in a row. That's not bad luck, that's a lifestyle.
+
+40. Fell off the table. Respawned. Fell off again. At this point I'm just a sausage with a gravity problem.
+
+41. Honestly the worst part isn't falling. It's hearing everyone else laugh in the voice chat.
+
+42. I did everything right. Perfect run. Perfect jump. And then a toast just... wasn't there. Who moved the toast?
+
+43. You know that feeling when you're one second from winning and your body decides to jump too early? Yeah. That.
+
+44. I pressed jump so confidently. So, so confidently. And then I jumped into a pizza stick like a fucking idiot.
+
+45. I swear to god if this cucumber moves one more time I'm uninstalling. Anyway, see you in the next round.
+
+46. My brain: dodge left. My hands: do the opposite. Result: me on the floor.
+
+47. Rage level: I started the round calm. I'm now eating my mouse.
+
+48. Last place again. At this point I'm the unofficial mascot of the cutting board.
+
+49. I want to apologize to my mouse for what I said in the last race. It didn't deserve that.
+
+50. You ever lose to a bot on easy mode? No? Cool. Moving on. Don't ask.
+
+51. The funniest part is I still think I'm good at this game.
+
+52. I fell so far off the table the camera just gave up on me.
+
+53. That wasn't a mistake. That was an experimental route. It failed. Fuck.
+
+54. Everyone says "oh it's just a casual game." Then why am I sweating like a fucking marathon runner.
+
+55. It's a free game about sausages and it has genuinely ruined my mood. Ten out of ten.
+
+56. How do I lose to a stick? It's a STICK. It's not even trying. It just spins.
+
+57. One thing I learned: jumping at the last second is not the same as jumping too late. Mostly.
+
+58. If I could go back and tell myself "don't run into the pizza", I would. I'd also fail again.
+
+59. Every time I lose, I say "the next one's mine." I've been saying that for two hours.
+
+60. Fell with the bun in sight. Falling is the only thing I'm consistent at.
+
+==================================================
+C. SHOVING / PVP
+==================================================
+
+61. You ever shove your friend off a table at the finish and feel absolutely nothing? Zero guilt. Bye Vasya.
+
+62. We said we'd run together, no pushing. Then this motherfucker shoulder-checked me off a pizza. It's war now.
+
+63. He wound up the biggest shove of his life, I tapped space, and he flew straight off the table. Dodge so clean I should get paid.
+
+64. Four second cooldown is the longest four seconds of my life. I whiffed the push and now I'm just standing here waiting to die.
+
+65. The site says "polite sausages finish last". True. I said "after you" and now I'm last. Never again.
+
+66. Best feeling in the world: someone lines up a shove, you jump, they sail past you into the void.
+
+67. I pushed him off at the edge and he went silent on voice chat. Beautiful. Peace.
+
+68. Rule one: never stand next to anyone near the edge. Rule two: I'm the one who ruined that rule for everyone.
+
+69. You can't shove again for four seconds. So choose wisely. Or just shove immediately and regret it. I chose regret.
+
+70. There's a short invincibility after you get shoved so you can't be double-tapped. Which is great for me and terrible for my enemies.
+
+71. He shoved me, I got up, I shoved him back. We've both been falling for ten minutes.
+
+72. If a friend says "I won't push you", that's the exact moment you get pushed.
+
+73. Nothing builds trust like running side by side with a friend and then not shoving them. Until the last stretch. Then everything goes out the window.
+
+74. Perfect shove timing: when they're mid-jump. They land on nothing. It's art.
+
+75. I got shoved off a pizza, off a toast, and off a cucumber. In one race. I'm a collector.
+
+76. Shoving someone at the edge of the table is a love language in this game.
+
+77. I stood at the edge of the table to look cool. I got shoved immediately. Lesson learned: don't look cool.
+
+78. The best part of a shove is the "no, no, no, NO" right after.
+
+79. Dodge. Dodge. Dodge. Fall. That's every race for me.
+
+80. I once pushed my own teammate by accident. There are no teams. It was still awkward.
+
+81. When you hear someone say "behind you" in voice chat, it's already too late.
+
+82. I wound up a shove so big that I lost my own balance. Ended up pushing myself.
+
+83. Everyone's polite until someone's one jump from the bun.
+
+84. The perfect crime: shove a guy and then immediately pretend you were just running.
+
+85. Tactical advice: stay away from the edge. Also, that's the only place I ever fight.
+
+==================================================
+D. WINNING
+==================================================
+
+86. And that, my friends, is what it feels like to win. Warm bun. Mayo on top. Seven adults screaming behind me. I've never been happier.
+
+87. I won by half a sausage. Half a sausage! The universe just felt sorry for me.
+
+88. Dead last at the pizza. Then the guys in front started shoving each other and I just walked up the middle like a ghost. Mayo is mine.
+
+89. Winning isn't everything. But the mayo is.
+
+90. First place. First time. Don't talk to me.
+
+91. I want you all to know that I got the bun and I earned it. By cheating. Just kidding. Mostly.
+
+92. The mayo pour never gets old. Neither does the taste of victory. And by that I mean fake mayo.
+
+93. When you win and everyone else is on the floor, you feel like a king. A small, cylindrical king.
+
+94. First time winning against my friends. They've gone silent. I'm drinking it in.
+
+95. I've never been this proud of a sausage in my life.
+
+96. You jump into the bun and the whole game does a little celebration just for you. The camera spins around. It's amazing.
+
+97. Winners get mayo. Losers get memories. I'm taking the mayo.
+
+98. That final jump into the bun felt so good that I did it again. In the next race. And the next.
+
+99. I may be bad at every other game, but in this one I'm a legend. A legend of a cutting board.
+
+100. One win. One bun. One perfect moment. And then I went back to losing.
+
+101. How it started: me, last place, crying. How it's going: me, covered in mayo, still crying. But happy.
+
+102. Victory dance: jump, spin, brag, repeat. In that order.
+
+103. My friends are mad. I'm winning. This is the best day of my life.
+
+104. Lap of honor? There's no lap. There's just a bun.
+
+105. Winner winner, hot dog dinner.
+
+==================================================
+E. HOT POTATO (FRY MODE)
+==================================================
+
+106. I have the fry. Everybody's looking at me. Nobody is going near me. Five seconds. Four. Somebody walk into me, I'm begging.
+
+107. You can't pass it back right away. Who designed this? Oh, it's me. I'm punished by my own game rules.
+
+108. Final two. Me and Sardelka. Nobody's talking. Just two sausages and one burning hot french fry.
+
+109. When you hold the fry, you run faster. So I'm a speedy little psycho chasing my best friend. Say goodbye to the friendship.
+
+110. Twenty seconds. That's all it takes to ruin a friendship.
+
+111. In hot potato mode, you're either the hunter or the hunted. Mostly the hunted.
+
+112. I handed the fry off with two seconds left and won the round. I'm a genius. I'm also a terrible friend.
+
+113. Pass the fry. Pass the fry. PASS THE FRY. Ah, shit.
+
+114. The best part of this mode is the silence right before the timer ends. Everyone just stops. Everyone just stares.
+
+115. Holding the fry is the loneliest feeling on earth. Nobody wants you. Everyone avoids you.
+
+116. If you don't shove someone in the last five seconds, you're going down. Simple math.
+
+117. The fry gives you a speed boost. Which is great, until you realize it also makes you the target.
+
+118. They fell off the table and the fry just sat there waiting for me. I didn't want it. I took it anyway.
+
+119. I got the fry back immediately after giving it away and I'm questioning every life decision.
+
+120. In hot potato, the bell is the only thing you can trust. And even that's lying to you.
+
+121. One mistake and you're out. One shove and you're safe. Peak game design.
+
+122. Three seconds of lock to stop you from passing it back. Three seconds that feel like three hours.
+
+123. The scariest sound in this game is the ticking right before the bell.
+
+124. Do I have the fry? Yes. Do I want the fry? Absolutely not. Is there any way out? Also no.
+
+125. The final duel in hot potato is the most intense two seconds in gaming. You can quote me.
+
+126. I ran at my friend at full speed with the fry. He ran away. I laughed. Then I realized I had to hold it.
+
+127. Watching someone get stuck with the fry at the last second is better than winning.
+
+128. Hot potato rule number one: act like you don't have the fry. It doesn't work, but still.
+
+129. I passed the fry. They passed it back. I passed it again. This is how wars start.
+
+130. If you hold the fry for the full twenty seconds, you're out. If you don't, you're a coward. Choose.
+
+==================================================
+F. OBSTACLE-SPECIFIC
+==================================================
+
+131. Cheese stairs: looks easy, climbs hard. The holes are only for decoration but I fall into them anyway.
+
+132. Pizza with a stick. Yeah, you read that right. A spinning stick. On a pizza. And it will ruin your day.
+
+133. Cucumber slices go back and forth. You have to jump at the right moment. I never do.
+
+134. Toasts scattered everywhere. You jump from one to another while your friends try to shove you off. It's basically parkour for sausages.
+
+135. Butter puddles make you slide. If you're near the edge, it's goodbye.
+
+136. Ketchup fountains launch you into the air. Where you land is a mystery. Usually it's the floor.
+
+137. The track rearranges itself every race. I still fall in the same place every time. That's talent.
+
+138. Tip: wait for the stick to pass, then go. Don't wait too long. Don't go too early. Don't do anything. Just pray.
+
+139. The cheese stairs are the warm-up. The pizza stick is the exam. I always fail the exam.
+
+140. The cucumber isn't hard. It's just betrayal on wheels.
+
+141. Fun fact: the obstacles look delicious. They're all lying.
+
+142. The toast section is where friendships go to die.
+
+143. Every obstacle in this game was designed by someone who hates me personally.
+
+144. The kitchen table has everything: cheese, pizza, cucumbers, ketchup, butter. And it all wants me dead.
+
+145. You can fall off a table and still come back. It just costs you time and dignity.
+
+146. Respawn happens at your last foothold. Which is a kind way of saying "try again, dummy".
+
+147. There's one obstacle I haven't died on yet. I'm saving it for the next race.
+
+148. The pizza stick has a rhythm. I don't. That's the problem.
+
+149. Moving cucumbers, spinning sticks, butter slides. It's a ninja warrior course made of lunch.
+
+150. The scariest part of the track is the one you haven't seen yet. They change every time.
+
+==================================================
+G. POV / NARRATION / HOOKS
+==================================================
+
+151. POV: you're a sausage. You have one goal. Get to the bun. Your friends are also sausages. They're going to push you off a pizza.
+
+152. Watch this guy. He's been perfect for thirty seconds. Clean jumps. Clean run. Wait for it. Wait for it. ...Yeah. There it is.
+
+153. Ranking my friends by how much I want to push them off a table. Vasya, number one, because he talks too much.
+
+154. This free game makes me feel like a kid and a murderer at the same time. You play a sausage. You push other sausages off a table.
+
+155. Four letters. That's it. Four letters and you're in a room with seven other idiots. No account. Just pure chaos.
+
+156. Why does the mayo pour look so smooth? Why is it so satisfying? I'm watching this like it's a cooking show.
+
+157. I turned the bots to hard because I'm a confident man. A bot just shoulder-checked me off the table with zero hesitation.
+
+158. Tell me you're a sausage without telling me you're a sausage. I'll start: I'm falling off a cucumber.
+
+159. Nobody told me a game about hot dogs would give me this much anxiety.
+
+160. This is what happens when you give eight friends a bun and no rules.
+
+161. If you've never been betrayed by a cucumber, you haven't lived.
+
+162. Day one of playing this game with my friends. Friendship status: terminated.
+
+163. This game is five minutes of fun and two hours of lying to yourself that you'll stop.
+
+164. I downloaded this to kill ten minutes. It's been four hours. Send help. And mayo.
+
+165. Things I never thought I'd say: "I got pushed off a pizza by my best friend and I deserve it."
+
+166. If I'm being honest, I just wanted to see a hot dog get mayo. Now I'm emotionally invested.
+
+167. Reasons to play this game: one, it's free. Two, you can ruin your friends' day. Three, mayo.
+
+168. It's a game about sausages. It's also a game about betrayal, ambition, and cheese.
+
+169. This is the stupidest game I've ever played and I can't stop.
+
+170. You wouldn't think a hot dog racing game would make grown men scream. You'd be wrong.
+
+171. They said "go outside." I said "I'm a sausage on a mission."
+
+172. I love how the game doesn't take itself seriously. Neither do I. But I'm still going to win.
+
+173. This game has the most satisfying win animation I've ever seen. And I've seen a lot of win animations.
+
+174. Free game. Eight players. One bun. Zero friendships left.
+
+175. Tired of serious games? Play as a sausage. Seriously.
+
+==================================================
+H. BOTS / SOLO
+==================================================
+
+176. No friends online? No problem. Bots on easy, medium, or hard. Hard is a bastard.
+
+177. I played against easy bots and still lost. This isn't a game, it's therapy.
+
+178. Medium bots are the sweet spot. They shove you just enough to make you cry.
+
+179. Hard bots don't miss. They don't hesitate. They don't care about your feelings.
+
+180. The bots on hard shove you right when you're about to jump. It's like they can read my mind. My very small mind.
+
+181. Playing solo against bots is how I practice before I embarrass myself in front of friends.
+
+182. I beat the bots. I beat the hard bots. Then I played real people and lost to a ten-year-old.
+
+183. I love how bots also fall off the table. It makes me feel less alone.
+
+184. Training with bots is the only time I feel like a champion. Then reality hits.
+
+185. Even bots celebrate when they win. Rude.
+
+==================================================
+I. FRIENDS / ROOM / SOCIAL
+==================================================
+
+186. Create a room, send the code, press Enter. Thirty seconds later you're screaming at your best friend.
+
+187. The host decides who goes first. No arguments. Nobody argues. Except me.
+
+188. We were supposed to play one round. It's been two hours and my voice is gone.
+
+189. If your friend group needs a new game, this is it. If your friend group needs to stay friends, don't play it.
+
+190. Eight players on one table is a recipe for pure madness. And mayo.
+
+191. The best part of playing with friends: you know exactly who to blame.
+
+192. My friends: "it's just a game." Also my friends: "I'll never forgive you for that shove."
+
+193. Game night rules: no mercy, no teams, no friends.
+
+194. Sent the code to the group chat. Within a minute, six people joined. Within five minutes, three left angrily.
+
+195. Playing with friends is great. Playing against friends is better.
+
+==================================================
+J. ONE-LINERS (5-8 sec quick cuts)
+==================================================
+
+196. I came, I jumped, I fell, I cried.
+
+197. Skill issue. Mine. Entirely.
+
+198. That's not a cucumber, that's a traitor.
+
+199. Pizza stick: 1. Me: 0. Again.
+
+200. Mayo's mine, bitches.
+
+201. Nobody pushes me. Except everyone.
+
+202. One bun. Eight idiots. Let's go.
+
+203. I'm not slipping, I'm tactically sliding off the table.
+
+204. Don't trust a sausage who says "let's be friends".
+
+205. Born to run. Forced to fall.
+
+206. Hot dog? More like hot mess.
+
+207. Bun's life chose me.
+
+208. Fuck the cucumbers.
+
+209. Mayo or die.
+
+210. Another day, another table fall.

@@ -118,7 +118,7 @@ func advance(delta: float, racers: Dictionary[int, Racer], track: RaceTrack) -> 
 		# На бегу допускаем небольшой разрыв после замаха. Прыжок убирает цель из выборки.
 		if in_reach(attacker, target, CONTACT_REACH):
 			var direction := attempt.direction
-			if track.layout != RaceTrack.Layout.FRY_ARENA:
+			if track.layout not in [RaceTrack.Layout.FRY_ARENA, RaceTrack.Layout.HANDS_ARENA]:
 				var side := track.side_at(target.feet)
 				if direction.dot(side) < -0.1:
 					side = -side

@@ -4,13 +4,17 @@
 
 Snowy Evening is a Godot game with a Cloudflare co-op backend and a download site. `project.godot` starts at `scenes/startup.tscn`. Gameplay scenes live in `scenes/`, GDScript and shaders in `scripts/`, and models, audio, and game data in `assets/`. The co-op Worker and Durable Object code lives in `server/src/`, with tests in `server/test/`. The static download site lives in `site/` and is published to GitHub Pages.
 
+## Session Start
+
+Before starting work in a new session, check `git status`. If there are uncommitted changes, including untracked files, save them in a local commit on the `tmp` branch before making any edits. Create `tmp` if it does not exist and preserve its existing history if it does.
+
 ## Build and Run
 
 Use Godot 4.7.2 with the Mobile renderer. Run these commands from the project root.
 
-- `godot --path .` launches the game.
+- When the user includes `$` in a command as a launch marker, run `godot --path .` from the project root.
 - `godot --headless --path . --import` imports assets and generates Godot metadata.
-- After every change, run `sh tools/build.sh` before reporting the work complete. It rebuilds the macOS and Windows releases, verifies the macOS bundle signature, and refreshes both ZIP archives in `build/upload/`.
+- Run `sh tools/build.sh` only when the user requests a release build. It rebuilds the macOS and Windows releases, verifies the macOS bundle signature, and refreshes both ZIP archives in `build/upload/`.
 - Run `npm ci` in `server/` to install dependencies. There, `npm run dev` starts the local Worker and `npm run typecheck` checks TypeScript.
 - `python3 -m http.server -d site` previews the download site. A push to `main` runs `.github/workflows/release.yml`: it builds both platforms, publishes the archives as a new GitHub release, and deploys `site/` to Pages with a generated `builds.json`.
 

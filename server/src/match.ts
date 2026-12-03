@@ -2,6 +2,7 @@ export type Vec3 = [number, number, number];
 export type State = [Vec3, number, number, boolean, boolean, number, number];
 
 const ROUND_MS = 20_000;
+const BLAST_BREAK_MS = 1_350;
 const REWIND_MS = 300;
 const MAX_SAMPLE_GAP = 100;
 const REACH = 3.2;
@@ -12,6 +13,7 @@ export interface Fry {
 	round: number;
 	holder: number;
 	deadline: number;
+	breakUntil?: number;
 	alive: number[];
 	eliminated: number;
 	returnTarget: number;
@@ -32,12 +34,32 @@ function clearLock(fry: Fry) {
 	fry.returnUntil = 0;
 }
 
-export function removePlayer(fry: Fry, id: number, now: number, reason: "left" | "fall" | "timeout") {
-	if (!fry.alive.includes(id) || fry.alive.length <= 1) return false;
+export function advanceFry(fry: Fry, now: number) {
+	if (fry.breakUntil) {
+		if (now < fry.breakUntil) return false;
+		delete fry.breakUntil;
+		if (fry.alive.length > 1) {
+			fry.holder = pick(fry.alive);
+			fry.deadline = now + ROUND_MS;
+		}
+		return true;
+	}
+	if (!fry.deadline || now < fry.deadline) return false;
+	fry.eliminated = fry.holder;
+	fry.alive = fry.alive.filter((id) => id !== fry.holder);
+	fry.round++;
+	fry.holder = fry.deadline = 0;
+	fry.breakUntil = now + BLAST_BREAK_MS;
+	clearLock(fry);
+	return true;
+}
+
+export function removePlayer(fry: Fry, id: number, now: number) {
+	if (!fry.alive.includes(id) || (!fry.breakUntil && fry.alive.length <= 1)) return false;
 	fry.alive = fry.alive.filter((player) => player !== id);
 	if (fry.holder === id) {
 		fry.round++;
-		fry.eliminated = reason === "timeout" ? id : 0;
+		fry.eliminated = 0;
 		fry.holder = fry.alive.length > 1 ? pick(fry.alive) : 0;
 		fry.deadline = fry.holder ? now + ROUND_MS : 0;
 		clearLock(fry);

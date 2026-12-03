@@ -1,0 +1,5037 @@
+{
+ "001_clone.mp3": {
+  "n": 1,
+  "voice": "clone",
+  "text": "[confident] In this game you're a sausage. You run across a kitchen table. You shove your friends off it. All for one bun. It's free."
+ },
+ "002_liam.mp3": {
+  "n": 2,
+  "voice": "liam",
+  "text": "[excited] In this game you play as a hot dog and the goal is to get inside the bun before anyone else. Yes, really. Yes, it's free."
+ },
+ "003_sarah.mp3": {
+  "n": 3,
+  "voice": "sarah",
+  "text": "[casual] In this game you jump on cheese stairs, dodge a spinning pizza stick, and try not to fall off a cucumber. It is much harder than it sounds."
+ },
+ "004_ryan.mp3": {
+  "n": 4,
+  "voice": "ryan",
+  "text": "[amused] In this game there's one bun and eight sausages. Do the math."
+ },
+ "005_kari.mp3": {
+  "n": 5,
+  "voice": "kari",
+  "text": "[deadpan] In this game the winner gets covered in mayo. That's the whole reward. And somehow it's enough."
+ },
+ "006_matt.mp3": {
+  "n": 6,
+  "voice": "matt",
+  "text": "[upbeat] In this game you can play with up to eight friends. No accounts, no signup. You just type a four-letter code and you're in."
+ },
+ "007_clone.mp3": {
+  "n": 7,
+  "voice": "clone",
+  "text": "[laughs] [casual] In this game every race is different. The obstacles reshuffle, so you can't memorize the track. Chaos, every time."
+ },
+ "008_jessica.mp3": {
+  "n": 8,
+  "voice": "jessica",
+  "text": "[confident] In this game you can shove other players. You can also dodge shoves. The timing is everything, and everyone's bad at it."
+ },
+ "009_markn.mp3": {
+  "n": 9,
+  "voice": "markn",
+  "text": "[excited] In this game a single jump decides the whole race. Miss it, and you're back at the cutting board."
+ },
+ "010_clone.mp3": {
+  "n": 10,
+  "voice": "clone",
+  "text": "[casual] In this game the table is the enemy. One wrong step and you fall off the edge. You respawn from your last foothold, but the clock keeps running."
+ },
+ "011_liam.mp3": {
+  "n": 11,
+  "voice": "liam",
+  "text": "[amused] In this game you don't level up. You don't unlock anything. You just run, shove, fall, and run again. Each round takes about a minute."
+ },
+ "012_sarah.mp3": {
+  "n": 12,
+  "voice": "sarah",
+  "text": "[deadpan] In this game the first sausage into the bun gets mayo. Everyone else gets revenge."
+ },
+ "013_ryan.mp3": {
+  "n": 13,
+  "voice": "ryan",
+  "text": "[upbeat] In this game there's a second mode where you pass a hot french fry to your friends until the timer runs out. Whoever's holding it loses."
+ },
+ "014_kari.mp3": {
+  "n": 14,
+  "voice": "kari",
+  "text": "[laughs] [casual] In this game the player carrying the fry runs faster. So the one in danger is also the one chasing you."
+ },
+ "015_matt.mp3": {
+  "n": 15,
+  "voice": "matt",
+  "text": "[confident] In this game you can't pass the fry right back to the person who gave it to you. At least for three seconds. Which feels like a lifetime."
+ },
+ "016_clone.mp3": {
+  "n": 16,
+  "voice": "clone",
+  "text": "[excited] In this game the bots come in three difficulties. Easy is a warm-up. Hard will shoulder-check you off a table without a second thought."
+ },
+ "017_jessica.mp3": {
+  "n": 17,
+  "voice": "jessica",
+  "text": "[casual] In this game you pick a nickname and you're ready. No tutorial. The game trusts you to figure out how to shove a friend off a pizza."
+ },
+ "018_markn.mp3": {
+  "n": 18,
+  "voice": "markn",
+  "text": "[amused] In this game the controls are five keys. W, A, S, D, space, and E. Okay, six. You still won't be good at it."
+ },
+ "019_clone.mp3": {
+  "n": 19,
+  "voice": "clone",
+  "text": "[deadpan] In this game a spinning stick over a pizza will send you flying backwards. Or off the table entirely. Learn the rhythm."
+ },
+ "020_liam.mp3": {
+  "n": 20,
+  "voice": "liam",
+  "text": "[whispers] In this game the cucumbers move sideways. You have to time your jump. Or fall. Probably fall."
+ },
+ "021_sarah.mp3": {
+  "n": 21,
+  "voice": "sarah",
+  "text": "[laughs] [casual] In this game puddles of butter make you slide. Ketchup fountains launch you into the air. The kitchen is not on your side."
+ },
+ "022_ryan.mp3": {
+  "n": 22,
+  "voice": "ryan",
+  "text": "[confident] In this game a short race feels like a long war. Friendships are tested. Mayo is the prize."
+ },
+ "023_kari.mp3": {
+  "n": 23,
+  "voice": "kari",
+  "text": "[excited] In this game politeness is a weakness. The polite sausages finish last. It says so on the website."
+ },
+ "024_matt.mp3": {
+  "n": 24,
+  "voice": "matt",
+  "text": "[casual] In this game you can start a room, send your friends the code, and press Enter. That's it. Chaos begins in seconds."
+ },
+ "025_clone.mp3": {
+  "n": 25,
+  "voice": "clone",
+  "text": "[amused] In this game, it's you, a bun, and seven people who want it more than you. Free on Mac and Windows."
+ },
+ "026_jessica.mp3": {
+  "n": 26,
+  "voice": "jessica",
+  "text": "[deadpan] In this game you fall, you laugh, you try again. It's a ten-minute game that eats an entire evening."
+ },
+ "027_markn.mp3": {
+  "n": 27,
+  "voice": "markn",
+  "text": "[upbeat] In this game there are no weapons. Just your hands, a table, and bad intentions."
+ },
+ "028_clone.mp3": {
+  "n": 28,
+  "voice": "clone",
+  "text": "[laughs] [casual] In this game the camera swings around when someone wins and shows the mayo pour from above. It's weirdly satisfying."
+ },
+ "029_liam.mp3": {
+  "n": 29,
+  "voice": "liam",
+  "text": "[confident] In this game you get a second chance after every fall. You just don't get your time back."
+ },
+ "030_sarah.mp3": {
+  "n": 30,
+  "voice": "sarah",
+  "text": "[excited] In this game, \"one more round\" is a lie you will tell yourself at least ten times."
+ },
+ "031_clone.mp3": {
+  "n": 31,
+  "voice": "clone",
+  "text": "[frustrated] Bro. I SAW the stick. I watched it come at me like a slow-motion divorce. And I still jumped into it. Why am I like this. [sighs]"
+ },
+ "032_liam.mp3": {
+  "n": 32,
+  "voice": "liam",
+  "text": "[groans] The cucumber was my friend. We had a bond. And then this son of a bitch slides left and drops me on the floor like I owe it money."
+ },
+ "033_jessica.mp3": {
+  "n": 33,
+  "voice": "jessica",
+  "text": "[shouting, angry] I led for the entire race. Entire race. Forty seconds of being a god. Then I breathed wrong and now I'm back at the cutting board. [long sigh]"
+ },
+ "034_harry.mp3": {
+  "n": 34,
+  "voice": "harry",
+  "text": "[sighs] Who put butter on the table? Oh right, it's a kitchen. Still. Not cool. I'm a sausage, not a goddamn figure skater."
+ },
+ "035_russell.mp3": {
+  "n": 35,
+  "voice": "russell",
+  "text": "[exasperated] Ketchup fountain sent me to space. Perfect trajectory. Zero landing plan. No regrets. Okay, some regrets."
+ },
+ "036_laura.mp3": {
+  "n": 36,
+  "voice": "laura",
+  "text": "[laughs in disbelief] The game literally told me: holes are for decoration, don't fall in them. And my dumb ass went straight for the hole."
+ },
+ "037_clone.mp3": {
+  "n": 37,
+  "voice": "clone",
+  "text": "[annoyed] I had the bun. I could SEE the bun. And then physics said no."
+ },
+ "038_markd.mp3": {
+  "n": 38,
+  "voice": "markd",
+  "text": "[frustrated] I'm not saying the game is rigged. I'm saying it's rigged. Against me. Specifically. [laughs]"
+ },
+ "039_charlie.mp3": {
+  "n": 39,
+  "voice": "charlie",
+  "text": "[groans] Okay, hear me out. I fell off the table four times in a row. That's not bad luck, that's a lifestyle."
+ },
+ "040_kari.mp3": {
+  "n": 40,
+  "voice": "kari",
+  "text": "[shouting, angry] Fell off the table. Respawned. Fell off again. At this point I'm just a sausage with a gravity problem. [laughs]"
+ },
+ "041_ryan.mp3": {
+  "n": 41,
+  "voice": "ryan",
+  "text": "[sighs] Honestly the worst part isn't falling. It's hearing everyone else laugh in the voice chat."
+ },
+ "042_sarah.mp3": {
+  "n": 42,
+  "voice": "sarah",
+  "text": "[exasperated] I did everything right. Perfect run. Perfect jump. And then a toast just... wasn't there. Who moved the toast?"
+ },
+ "043_clone.mp3": {
+  "n": 43,
+  "voice": "clone",
+  "text": "[laughs in disbelief] You know that feeling when you're one second from winning and your body decides to jump too early? Yeah. That."
+ },
+ "044_markn.mp3": {
+  "n": 44,
+  "voice": "markn",
+  "text": "[annoyed] I pressed jump so confidently. So, so confidently. And then I jumped into a pizza stick like a fucking idiot."
+ },
+ "045_matt.mp3": {
+  "n": 45,
+  "voice": "matt",
+  "text": "[frustrated] I swear to god if this cucumber moves one more time I'm uninstalling. Anyway, see you in the next round. [laughs]"
+ },
+ "046_clone.mp3": {
+  "n": 46,
+  "voice": "clone",
+  "text": "[groans] My brain: dodge left. My hands: do the opposite. Result: me on the floor."
+ },
+ "047_liam.mp3": {
+  "n": 47,
+  "voice": "liam",
+  "text": "[shouting, angry] Rage level: I started the round calm. I'm now eating my mouse. [groans]"
+ },
+ "048_jessica.mp3": {
+  "n": 48,
+  "voice": "jessica",
+  "text": "[sighs] Last place again. At this point I'm the unofficial mascot of the cutting board."
+ },
+ "049_harry.mp3": {
+  "n": 49,
+  "voice": "harry",
+  "text": "[exasperated] I want to apologize to my mouse for what I said in the last race. It didn't deserve that."
+ },
+ "050_russell.mp3": {
+  "n": 50,
+  "voice": "russell",
+  "text": "[laughs in disbelief] You ever lose to a bot on easy mode? No? Cool. Moving on. Don't ask. [sighs]"
+ },
+ "051_laura.mp3": {
+  "n": 51,
+  "voice": "laura",
+  "text": "[annoyed] The funniest part is I still think I'm good at this game."
+ },
+ "052_clone.mp3": {
+  "n": 52,
+  "voice": "clone",
+  "text": "[frustrated] I fell so far off the table the camera just gave up on me."
+ },
+ "053_markd.mp3": {
+  "n": 53,
+  "voice": "markd",
+  "text": "[groans] That wasn't a mistake. That was an experimental route. It failed. Fuck. [sighs]"
+ },
+ "054_charlie.mp3": {
+  "n": 54,
+  "voice": "charlie",
+  "text": "[shouting, angry] Everyone says \"oh it's just a casual game.\" Then why am I sweating like a fucking marathon runner."
+ },
+ "055_kari.mp3": {
+  "n": 55,
+  "voice": "kari",
+  "text": "[sighs] It's a free game about sausages and it has genuinely ruined my mood. Ten out of ten."
+ },
+ "056_ryan.mp3": {
+  "n": 56,
+  "voice": "ryan",
+  "text": "[exasperated] How do I lose to a stick? It's a STICK. It's not even trying. It just spins."
+ },
+ "057_sarah.mp3": {
+  "n": 57,
+  "voice": "sarah",
+  "text": "[laughs in disbelief] One thing I learned: jumping at the last second is not the same as jumping too late. Mostly."
+ },
+ "058_clone.mp3": {
+  "n": 58,
+  "voice": "clone",
+  "text": "[annoyed] If I could go back and tell myself \"don't run into the pizza\", I would. I'd also fail again. [laughs]"
+ },
+ "059_markn.mp3": {
+  "n": 59,
+  "voice": "markn",
+  "text": "[frustrated] Every time I lose, I say \"the next one's mine.\" I've been saying that for two hours."
+ },
+ "060_matt.mp3": {
+  "n": 60,
+  "voice": "matt",
+  "text": "[groans] Fell with the bun in sight. Falling is the only thing I'm consistent at."
+ },
+ "061_clone.mp3": {
+  "n": 61,
+  "voice": "clone",
+  "text": "[mischievous] You ever shove your friend off a table at the finish and feel absolutely nothing? Zero guilt. Bye Vasya."
+ },
+ "062_liam.mp3": {
+  "n": 62,
+  "voice": "liam",
+  "text": "[laughs] We said we'd run together, no pushing. Then this motherfucker shoulder-checked me off a pizza. It's war now."
+ },
+ "063_jessica.mp3": {
+  "n": 63,
+  "voice": "jessica",
+  "text": "[smug] He wound up the biggest shove of his life, I tapped space, and he flew straight off the table. Dodge so clean I should get paid."
+ },
+ "064_harry.mp3": {
+  "n": 64,
+  "voice": "harry",
+  "text": "[excited] Four second cooldown is the longest four seconds of my life. I whiffed the push and now I'm just standing here waiting to die."
+ },
+ "065_russell.mp3": {
+  "n": 65,
+  "voice": "russell",
+  "text": "[evil chuckle] The site says \"polite sausages finish last\". True. I said \"after you\" and now I'm last. Never again."
+ },
+ "066_laura.mp3": {
+  "n": 66,
+  "voice": "laura",
+  "text": "[whispers, delighted] Best feeling in the world: someone lines up a shove, you jump, they sail past you into the void."
+ },
+ "067_clone.mp3": {
+  "n": 67,
+  "voice": "clone",
+  "text": "[amused] I pushed him off at the edge and he went silent on voice chat. Beautiful. Peace."
+ },
+ "068_markd.mp3": {
+  "n": 68,
+  "voice": "markd",
+  "text": "[mischievous] Rule one: never stand next to anyone near the edge. Rule two: I'm the one who ruined that rule for everyone."
+ },
+ "069_charlie.mp3": {
+  "n": 69,
+  "voice": "charlie",
+  "text": "[laughs] You can't shove again for four seconds. So choose wisely. Or just shove immediately and regret it. I chose regret."
+ },
+ "070_kari.mp3": {
+  "n": 70,
+  "voice": "kari",
+  "text": "[smug] There's a short invincibility after you get shoved so you can't be double-tapped. Which is great for me and terrible for my enemies."
+ },
+ "071_ryan.mp3": {
+  "n": 71,
+  "voice": "ryan",
+  "text": "[excited] He shoved me, I got up, I shoved him back. We've both been falling for ten minutes."
+ },
+ "072_sarah.mp3": {
+  "n": 72,
+  "voice": "sarah",
+  "text": "[evil chuckle] If a friend says \"I won't push you\", that's the exact moment you get pushed. [laughs]"
+ },
+ "073_clone.mp3": {
+  "n": 73,
+  "voice": "clone",
+  "text": "[shouting] Nothing builds trust like running side by side with a friend and then not shoving them. Until the last stretch. Then everything goes out the window."
+ },
+ "074_markn.mp3": {
+  "n": 74,
+  "voice": "markn",
+  "text": "[amused] Perfect shove timing: when they're mid-jump. They land on nothing. It's art."
+ },
+ "075_matt.mp3": {
+  "n": 75,
+  "voice": "matt",
+  "text": "[mischievous] I got shoved off a pizza, off a toast, and off a cucumber. In one race. I'm a collector."
+ },
+ "076_clone.mp3": {
+  "n": 76,
+  "voice": "clone",
+  "text": "[laughs] Shoving someone at the edge of the table is a love language in this game."
+ },
+ "077_liam.mp3": {
+  "n": 77,
+  "voice": "liam",
+  "text": "[smug] I stood at the edge of the table to look cool. I got shoved immediately. Lesson learned: don't look cool. [laughs]"
+ },
+ "078_jessica.mp3": {
+  "n": 78,
+  "voice": "jessica",
+  "text": "[excited] The best part of a shove is the \"no, no, no, NO\" right after."
+ },
+ "079_harry.mp3": {
+  "n": 79,
+  "voice": "harry",
+  "text": "[evil chuckle] Dodge. Dodge. Dodge. Fall. That's every race for me."
+ },
+ "080_russell.mp3": {
+  "n": 80,
+  "voice": "russell",
+  "text": "[shouting] I once pushed my own teammate by accident. There are no teams. It was still awkward."
+ },
+ "081_laura.mp3": {
+  "n": 81,
+  "voice": "laura",
+  "text": "[amused] When you hear someone say \"behind you\" in voice chat, it's already too late."
+ },
+ "082_clone.mp3": {
+  "n": 82,
+  "voice": "clone",
+  "text": "[mischievous] I wound up a shove so big that I lost my own balance. Ended up pushing myself."
+ },
+ "083_markd.mp3": {
+  "n": 83,
+  "voice": "markd",
+  "text": "[laughs] Everyone's polite until someone's one jump from the bun."
+ },
+ "084_charlie.mp3": {
+  "n": 84,
+  "voice": "charlie",
+  "text": "[smug] The perfect crime: shove a guy and then immediately pretend you were just running."
+ },
+ "085_kari.mp3": {
+  "n": 85,
+  "voice": "kari",
+  "text": "[excited] Tactical advice: stay away from the edge. Also, that's the only place I ever fight."
+ },
+ "086_clone.mp3": {
+  "n": 86,
+  "voice": "clone",
+  "text": "[excited] And that, my friends, is what it feels like to win. Warm bun. Mayo on top. Seven adults screaming behind me. I've never been happier."
+ },
+ "087_liam.mp3": {
+  "n": 87,
+  "voice": "liam",
+  "text": "[triumphant] I won by half a sausage. Half a sausage! The universe just felt sorry for me."
+ },
+ "088_jessica.mp3": {
+  "n": 88,
+  "voice": "jessica",
+  "text": "[laughs] Dead last at the pizza. Then the guys in front started shoving each other and I just walked up the middle like a ghost. Mayo is mine."
+ },
+ "089_harry.mp3": {
+  "n": 89,
+  "voice": "harry",
+  "text": "[smug] Winning isn't everything. But the mayo is."
+ },
+ "090_russell.mp3": {
+  "n": 90,
+  "voice": "russell",
+  "text": "[out of breath, happy] First place. First time. Don't talk to me."
+ },
+ "091_laura.mp3": {
+  "n": 91,
+  "voice": "laura",
+  "text": "[shouting, happy] I want you all to know that I got the bun and I earned it. By cheating. Just kidding. Mostly."
+ },
+ "092_clone.mp3": {
+  "n": 92,
+  "voice": "clone",
+  "text": "[excited] The mayo pour never gets old. Neither does the taste of victory. And by that I mean fake mayo."
+ },
+ "093_markd.mp3": {
+  "n": 93,
+  "voice": "markd",
+  "text": "[triumphant] When you win and everyone else is on the floor, you feel like a king. A small, cylindrical king."
+ },
+ "094_charlie.mp3": {
+  "n": 94,
+  "voice": "charlie",
+  "text": "[laughs] First time winning against my friends. They've gone silent. I'm drinking it in."
+ },
+ "095_kari.mp3": {
+  "n": 95,
+  "voice": "kari",
+  "text": "[smug] I've never been this proud of a sausage in my life."
+ },
+ "096_ryan.mp3": {
+  "n": 96,
+  "voice": "ryan",
+  "text": "[out of breath, happy] You jump into the bun and the whole game does a little celebration just for you. The camera spins around. It's amazing."
+ },
+ "097_sarah.mp3": {
+  "n": 97,
+  "voice": "sarah",
+  "text": "[shouting, happy] Winners get mayo. Losers get memories. I'm taking the mayo."
+ },
+ "098_clone.mp3": {
+  "n": 98,
+  "voice": "clone",
+  "text": "[excited] That final jump into the bun felt so good that I did it again. In the next race. And the next. [laughs]"
+ },
+ "099_markn.mp3": {
+  "n": 99,
+  "voice": "markn",
+  "text": "[triumphant] I may be bad at every other game, but in this one I'm a legend. A legend of a cutting board."
+ },
+ "100_matt.mp3": {
+  "n": 100,
+  "voice": "matt",
+  "text": "[laughs] One win. One bun. One perfect moment. And then I went back to losing."
+ },
+ "101_clone.mp3": {
+  "n": 101,
+  "voice": "clone",
+  "text": "[smug] How it started: me, last place, crying. How it's going: me, covered in mayo, still crying. But happy. [laughs]"
+ },
+ "102_liam.mp3": {
+  "n": 102,
+  "voice": "liam",
+  "text": "[out of breath, happy] Victory dance: jump, spin, brag, repeat. In that order."
+ },
+ "103_jessica.mp3": {
+  "n": 103,
+  "voice": "jessica",
+  "text": "[shouting, happy] My friends are mad. I'm winning. This is the best day of my life."
+ },
+ "104_harry.mp3": {
+  "n": 104,
+  "voice": "harry",
+  "text": "[excited] Lap of honor? There's no lap. There's just a bun."
+ },
+ "105_russell.mp3": {
+  "n": 105,
+  "voice": "russell",
+  "text": "[triumphant] Winner winner, hot dog dinner."
+ },
+ "106_clone.mp3": {
+  "n": 106,
+  "voice": "clone",
+  "text": "[panicked, whispering] I have the fry. Everybody's looking at me. Nobody is going near me. Five seconds. Four. Somebody walk into me, I'm begging."
+ },
+ "107_liam.mp3": {
+  "n": 107,
+  "voice": "liam",
+  "text": "[whispers, tense] You can't pass it back right away. Who designed this? Oh, it's me. I'm punished by my own game rules."
+ },
+ "108_jessica.mp3": {
+  "n": 108,
+  "voice": "jessica",
+  "text": "[shouting] Final two. Me and Sardelka. Nobody's talking. Just two sausages and one burning hot french fry."
+ },
+ "109_harry.mp3": {
+  "n": 109,
+  "voice": "harry",
+  "text": "[laughs nervously] When you hold the fry, you run faster. So I'm a speedy little psycho chasing my best friend. Say goodbye to the friendship."
+ },
+ "110_russell.mp3": {
+  "n": 110,
+  "voice": "russell",
+  "text": "[dramatic] Twenty seconds. That's all it takes to ruin a friendship."
+ },
+ "111_laura.mp3": {
+  "n": 111,
+  "voice": "laura",
+  "text": "[hyperventilating] In hot potato mode, you're either the hunter or the hunted. Mostly the hunted."
+ },
+ "112_clone.mp3": {
+  "n": 112,
+  "voice": "clone",
+  "text": "[panicked] I handed the fry off with two seconds left and won the round. I'm a genius. I'm also a terrible friend."
+ },
+ "113_markd.mp3": {
+  "n": 113,
+  "voice": "markd",
+  "text": "[panicked, shouting] Pass the fry. Pass the fry. PASS THE FRY. Ah, shit."
+ },
+ "114_charlie.mp3": {
+  "n": 114,
+  "voice": "charlie",
+  "text": "[whispers] The best part of this mode is the silence right before the timer ends. Everyone just stops. Everyone just stares."
+ },
+ "115_kari.mp3": {
+  "n": 115,
+  "voice": "kari",
+  "text": "[laughs nervously] Holding the fry is the loneliest feeling on earth. Nobody wants you. Everyone avoids you."
+ },
+ "116_ryan.mp3": {
+  "n": 116,
+  "voice": "ryan",
+  "text": "[dramatic] If you don't shove someone in the last five seconds, you're going down. Simple math."
+ },
+ "117_sarah.mp3": {
+  "n": 117,
+  "voice": "sarah",
+  "text": "[hyperventilating] The fry gives you a speed boost. Which is great, until you realize it also makes you the target."
+ },
+ "118_clone.mp3": {
+  "n": 118,
+  "voice": "clone",
+  "text": "[panicked] They fell off the table and the fry just sat there waiting for me. I didn't want it. I took it anyway."
+ },
+ "119_markn.mp3": {
+  "n": 119,
+  "voice": "markn",
+  "text": "[whispers, tense] I got the fry back immediately after giving it away and I'm questioning every life decision."
+ },
+ "120_matt.mp3": {
+  "n": 120,
+  "voice": "matt",
+  "text": "[shouting] In hot potato, the bell is the only thing you can trust. And even that's lying to you."
+ },
+ "121_clone.mp3": {
+  "n": 121,
+  "voice": "clone",
+  "text": "[laughs nervously] One mistake and you're out. One shove and you're safe. Peak game design."
+ },
+ "122_liam.mp3": {
+  "n": 122,
+  "voice": "liam",
+  "text": "[dramatic] Three seconds of lock to stop you from passing it back. Three seconds that feel like three hours."
+ },
+ "123_jessica.mp3": {
+  "n": 123,
+  "voice": "jessica",
+  "text": "[hyperventilating] The scariest sound in this game is the ticking right before the bell."
+ },
+ "124_harry.mp3": {
+  "n": 124,
+  "voice": "harry",
+  "text": "[panicked] Do I have the fry? Yes. Do I want the fry? Absolutely not. Is there any way out? Also no."
+ },
+ "125_russell.mp3": {
+  "n": 125,
+  "voice": "russell",
+  "text": "[whispers, intense] The final duel in hot potato is the most intense two seconds in gaming. You can quote me."
+ },
+ "126_laura.mp3": {
+  "n": 126,
+  "voice": "laura",
+  "text": "[shouting] I ran at my friend at full speed with the fry. He ran away. I laughed. Then I realized I had to hold it."
+ },
+ "127_clone.mp3": {
+  "n": 127,
+  "voice": "clone",
+  "text": "[laughs nervously] Watching someone get stuck with the fry at the last second is better than winning."
+ },
+ "128_markd.mp3": {
+  "n": 128,
+  "voice": "markd",
+  "text": "[dramatic] Hot potato rule number one: act like you don't have the fry. It doesn't work, but still."
+ },
+ "129_charlie.mp3": {
+  "n": 129,
+  "voice": "charlie",
+  "text": "[hyperventilating] I passed the fry. They passed it back. I passed it again. This is how wars start. [laughs]"
+ },
+ "130_kari.mp3": {
+  "n": 130,
+  "voice": "kari",
+  "text": "[panicked] If you hold the fry for the full twenty seconds, you're out. If you don't, you're a coward. Choose."
+ },
+ "131_clone.mp3": {
+  "n": 131,
+  "voice": "clone",
+  "text": "[casual] Cheese stairs: looks easy, climbs hard. The holes are only for decoration but I fall into them anyway."
+ },
+ "132_liam.mp3": {
+  "n": 132,
+  "voice": "liam",
+  "text": "[amused] Pizza with a stick. Yeah, you read that right. A spinning stick. On a pizza. And it will ruin your day."
+ },
+ "133_jessica.mp3": {
+  "n": 133,
+  "voice": "jessica",
+  "text": "[deadpan] Cucumber slices go back and forth. You have to jump at the right moment. I never do. [sighs]"
+ },
+ "134_harry.mp3": {
+  "n": 134,
+  "voice": "harry",
+  "text": "[sarcastic] Toasts scattered everywhere. You jump from one to another while your friends try to shove you off. It's basically parkour for sausages."
+ },
+ "135_russell.mp3": {
+  "n": 135,
+  "voice": "russell",
+  "text": "[exasperated] Butter puddles make you slide. If you're near the edge, it's goodbye."
+ },
+ "136_laura.mp3": {
+  "n": 136,
+  "voice": "laura",
+  "text": "[sighs] Ketchup fountains launch you into the air. Where you land is a mystery. Usually it's the floor."
+ },
+ "137_clone.mp3": {
+  "n": 137,
+  "voice": "clone",
+  "text": "[casual] The track rearranges itself every race. I still fall in the same place every time. That's talent."
+ },
+ "138_markd.mp3": {
+  "n": 138,
+  "voice": "markd",
+  "text": "[amused] Tip: wait for the stick to pass, then go. Don't wait too long. Don't go too early. Don't do anything. Just pray."
+ },
+ "139_charlie.mp3": {
+  "n": 139,
+  "voice": "charlie",
+  "text": "[deadpan] The cheese stairs are the warm-up. The pizza stick is the exam. I always fail the exam."
+ },
+ "140_kari.mp3": {
+  "n": 140,
+  "voice": "kari",
+  "text": "[sarcastic] The cucumber isn't hard. It's just betrayal on wheels."
+ },
+ "141_ryan.mp3": {
+  "n": 141,
+  "voice": "ryan",
+  "text": "[exasperated] Fun fact: the obstacles look delicious. They're all lying."
+ },
+ "142_sarah.mp3": {
+  "n": 142,
+  "voice": "sarah",
+  "text": "[sighs] The toast section is where friendships go to die."
+ },
+ "143_clone.mp3": {
+  "n": 143,
+  "voice": "clone",
+  "text": "[casual] Every obstacle in this game was designed by someone who hates me personally."
+ },
+ "144_markn.mp3": {
+  "n": 144,
+  "voice": "markn",
+  "text": "[amused] The kitchen table has everything: cheese, pizza, cucumbers, ketchup, butter. And it all wants me dead."
+ },
+ "145_matt.mp3": {
+  "n": 145,
+  "voice": "matt",
+  "text": "[deadpan] You can fall off a table and still come back. It just costs you time and dignity."
+ },
+ "146_clone.mp3": {
+  "n": 146,
+  "voice": "clone",
+  "text": "[sarcastic] Respawn happens at your last foothold. Which is a kind way of saying \"try again, dummy\"."
+ },
+ "147_liam.mp3": {
+  "n": 147,
+  "voice": "liam",
+  "text": "[exasperated] There's one obstacle I haven't died on yet. I'm saving it for the next race."
+ },
+ "148_jessica.mp3": {
+  "n": 148,
+  "voice": "jessica",
+  "text": "[sighs] The pizza stick has a rhythm. I don't. That's the problem."
+ },
+ "149_harry.mp3": {
+  "n": 149,
+  "voice": "harry",
+  "text": "[casual] Moving cucumbers, spinning sticks, butter slides. It's a ninja warrior course made of lunch."
+ },
+ "150_russell.mp3": {
+  "n": 150,
+  "voice": "russell",
+  "text": "[amused] The scariest part of the track is the one you haven't seen yet. They change every time."
+ },
+ "151_clone.mp3": {
+  "n": 151,
+  "voice": "clone",
+  "text": "[dramatic narrator] POV: you're a sausage. You have one goal. Get to the bun. Your friends are also sausages. They're going to push you off a pizza."
+ },
+ "152_liam.mp3": {
+  "n": 152,
+  "voice": "liam",
+  "text": "[whispers] Watch this guy. He's been perfect for thirty seconds. Clean jumps. Clean run. Wait for it. Wait for it. ...Yeah. There it is. [sighs]"
+ },
+ "153_jessica.mp3": {
+  "n": 153,
+  "voice": "jessica",
+  "text": "[deadpan] Ranking my friends by how much I want to push them off a table. Vasya, number one, because he talks too much."
+ },
+ "154_harry.mp3": {
+  "n": 154,
+  "voice": "harry",
+  "text": "[amused] This free game makes me feel like a kid and a murderer at the same time. You play a sausage. You push other sausages off a table."
+ },
+ "155_russell.mp3": {
+  "n": 155,
+  "voice": "russell",
+  "text": "[excited] Four letters. That's it. Four letters and you're in a room with seven other idiots. No account. Just pure chaos."
+ },
+ "156_laura.mp3": {
+  "n": 156,
+  "voice": "laura",
+  "text": "[sarcastic] Why does the mayo pour look so smooth? Why is it so satisfying? I'm watching this like it's a cooking show."
+ },
+ "157_clone.mp3": {
+  "n": 157,
+  "voice": "clone",
+  "text": "[dramatic narrator] I turned the bots to hard because I'm a confident man. A bot just shoulder-checked me off the table with zero hesitation."
+ },
+ "158_markd.mp3": {
+  "n": 158,
+  "voice": "markd",
+  "text": "[whispers] Tell me you're a sausage without telling me you're a sausage. I'll start: I'm falling off a cucumber."
+ },
+ "159_charlie.mp3": {
+  "n": 159,
+  "voice": "charlie",
+  "text": "[deadpan] Nobody told me a game about hot dogs would give me this much anxiety."
+ },
+ "160_kari.mp3": {
+  "n": 160,
+  "voice": "kari",
+  "text": "[amused] This is what happens when you give eight friends a bun and no rules."
+ },
+ "161_ryan.mp3": {
+  "n": 161,
+  "voice": "ryan",
+  "text": "[excited] If you've never been betrayed by a cucumber, you haven't lived."
+ },
+ "162_sarah.mp3": {
+  "n": 162,
+  "voice": "sarah",
+  "text": "[sarcastic] Day one of playing this game with my friends. Friendship status: terminated."
+ },
+ "163_clone.mp3": {
+  "n": 163,
+  "voice": "clone",
+  "text": "[dramatic narrator] This game is five minutes of fun and two hours of lying to yourself that you'll stop. [sighs]"
+ },
+ "164_markn.mp3": {
+  "n": 164,
+  "voice": "markn",
+  "text": "[whispers] I downloaded this to kill ten minutes. It's been four hours. Send help. And mayo."
+ },
+ "165_matt.mp3": {
+  "n": 165,
+  "voice": "matt",
+  "text": "[deadpan] Things I never thought I'd say: \"I got pushed off a pizza by my best friend and I deserve it.\""
+ },
+ "166_clone.mp3": {
+  "n": 166,
+  "voice": "clone",
+  "text": "[amused] If I'm being honest, I just wanted to see a hot dog get mayo. Now I'm emotionally invested."
+ },
+ "167_liam.mp3": {
+  "n": 167,
+  "voice": "liam",
+  "text": "[excited] Reasons to play this game: one, it's free. Two, you can ruin your friends' day. Three, mayo."
+ },
+ "168_jessica.mp3": {
+  "n": 168,
+  "voice": "jessica",
+  "text": "[sarcastic] It's a game about sausages. It's also a game about betrayal, ambition, and cheese."
+ },
+ "169_harry.mp3": {
+  "n": 169,
+  "voice": "harry",
+  "text": "[dramatic narrator] This is the stupidest game I've ever played and I can't stop. [laughs]"
+ },
+ "170_russell.mp3": {
+  "n": 170,
+  "voice": "russell",
+  "text": "[whispers] You wouldn't think a hot dog racing game would make grown men scream. You'd be wrong."
+ },
+ "171_laura.mp3": {
+  "n": 171,
+  "voice": "laura",
+  "text": "[deadpan] They said \"go outside.\" I said \"I'm a sausage on a mission.\""
+ },
+ "172_clone.mp3": {
+  "n": 172,
+  "voice": "clone",
+  "text": "[amused] I love how the game doesn't take itself seriously. Neither do I. But I'm still going to win."
+ },
+ "173_markd.mp3": {
+  "n": 173,
+  "voice": "markd",
+  "text": "[excited] This game has the most satisfying win animation I've ever seen. And I've seen a lot of win animations."
+ },
+ "174_charlie.mp3": {
+  "n": 174,
+  "voice": "charlie",
+  "text": "[sarcastic] Free game. Eight players. One bun. Zero friendships left."
+ },
+ "175_kari.mp3": {
+  "n": 175,
+  "voice": "kari",
+  "text": "[dramatic narrator] Tired of serious games? Play as a sausage. Seriously."
+ },
+ "176_clone.mp3": {
+  "n": 176,
+  "voice": "clone",
+  "text": "[sarcastic] No friends online? No problem. Bots on easy, medium, or hard. Hard is a bastard."
+ },
+ "177_liam.mp3": {
+  "n": 177,
+  "voice": "liam",
+  "text": "[frustrated] I played against easy bots and still lost. This isn't a game, it's therapy."
+ },
+ "178_jessica.mp3": {
+  "n": 178,
+  "voice": "jessica",
+  "text": "[amused] Medium bots are the sweet spot. They shove you just enough to make you cry."
+ },
+ "179_harry.mp3": {
+  "n": 179,
+  "voice": "harry",
+  "text": "[laughs] Hard bots don't miss. They don't hesitate. They don't care about your feelings."
+ },
+ "180_russell.mp3": {
+  "n": 180,
+  "voice": "russell",
+  "text": "[sarcastic] The bots on hard shove you right when you're about to jump. It's like they can read my mind. My very small mind."
+ },
+ "181_laura.mp3": {
+  "n": 181,
+  "voice": "laura",
+  "text": "[frustrated] Playing solo against bots is how I practice before I embarrass myself in front of friends."
+ },
+ "182_clone.mp3": {
+  "n": 182,
+  "voice": "clone",
+  "text": "[amused] I beat the bots. I beat the hard bots. Then I played real people and lost to a ten-year-old."
+ },
+ "183_markd.mp3": {
+  "n": 183,
+  "voice": "markd",
+  "text": "[laughs] I love how bots also fall off the table. It makes me feel less alone."
+ },
+ "184_charlie.mp3": {
+  "n": 184,
+  "voice": "charlie",
+  "text": "[sarcastic] Training with bots is the only time I feel like a champion. Then reality hits."
+ },
+ "185_kari.mp3": {
+  "n": 185,
+  "voice": "kari",
+  "text": "[frustrated] Even bots celebrate when they win. Rude."
+ },
+ "186_clone.mp3": {
+  "n": 186,
+  "voice": "clone",
+  "text": "[laughs] Create a room, send the code, press Enter. Thirty seconds later you're screaming at your best friend."
+ },
+ "187_liam.mp3": {
+  "n": 187,
+  "voice": "liam",
+  "text": "[amused] The host decides who goes first. No arguments. Nobody argues. Except me."
+ },
+ "188_jessica.mp3": {
+  "n": 188,
+  "voice": "jessica",
+  "text": "[casual] We were supposed to play one round. It's been two hours and my voice is gone."
+ },
+ "189_harry.mp3": {
+  "n": 189,
+  "voice": "harry",
+  "text": "[sarcastic] If your friend group needs a new game, this is it. If your friend group needs to stay friends, don't play it."
+ },
+ "190_russell.mp3": {
+  "n": 190,
+  "voice": "russell",
+  "text": "[laughs] Eight players on one table is a recipe for pure madness. And mayo."
+ },
+ "191_laura.mp3": {
+  "n": 191,
+  "voice": "laura",
+  "text": "[amused] The best part of playing with friends: you know exactly who to blame."
+ },
+ "192_clone.mp3": {
+  "n": 192,
+  "voice": "clone",
+  "text": "[casual] My friends: \"it's just a game.\" Also my friends: \"I'll never forgive you for that shove.\""
+ },
+ "193_markd.mp3": {
+  "n": 193,
+  "voice": "markd",
+  "text": "[sarcastic] Game night rules: no mercy, no teams, no friends."
+ },
+ "194_charlie.mp3": {
+  "n": 194,
+  "voice": "charlie",
+  "text": "[laughs] Sent the code to the group chat. Within a minute, six people joined. Within five minutes, three left angrily."
+ },
+ "195_kari.mp3": {
+  "n": 195,
+  "voice": "kari",
+  "text": "[amused] Playing with friends is great. Playing against friends is better."
+ },
+ "196_clone.mp3": {
+  "n": 196,
+  "voice": "clone",
+  "text": "[shouting] I came, I jumped, I fell, I cried."
+ },
+ "197_liam.mp3": {
+  "n": 197,
+  "voice": "liam",
+  "text": "[deadpan] Skill issue. Mine. Entirely."
+ },
+ "198_jessica.mp3": {
+  "n": 198,
+  "voice": "jessica",
+  "text": "[disgusted] That's not a cucumber, that's a traitor."
+ },
+ "199_harry.mp3": {
+  "n": 199,
+  "voice": "harry",
+  "text": "[laughs] Pizza stick: 1. Me: 0. Again."
+ },
+ "200_russell.mp3": {
+  "n": 200,
+  "voice": "russell",
+  "text": "[shouting, hyped] Mayo's mine, bitches."
+ },
+ "201_laura.mp3": {
+  "n": 201,
+  "voice": "laura",
+  "text": "[excited] Nobody pushes me. Except everyone."
+ },
+ "202_clone.mp3": {
+  "n": 202,
+  "voice": "clone",
+  "text": "[shouting] One bun. Eight idiots. Let's go."
+ },
+ "203_markd.mp3": {
+  "n": 203,
+  "voice": "markd",
+  "text": "[deadpan] I'm not slipping, I'm tactically sliding off the table."
+ },
+ "204_charlie.mp3": {
+  "n": 204,
+  "voice": "charlie",
+  "text": "[smug] Don't trust a sausage who says \"let's be friends\"."
+ },
+ "205_kari.mp3": {
+  "n": 205,
+  "voice": "kari",
+  "text": "[laughs] Born to run. Forced to fall."
+ },
+ "206_ryan.mp3": {
+  "n": 206,
+  "voice": "ryan",
+  "text": "[deadpan] Hot dog? More like hot mess."
+ },
+ "207_sarah.mp3": {
+  "n": 207,
+  "voice": "sarah",
+  "text": "[excited] Bun's life chose me."
+ },
+ "208_clone.mp3": {
+  "n": 208,
+  "voice": "clone",
+  "text": "[shouting] Fuck the cucumbers."
+ },
+ "209_markn.mp3": {
+  "n": 209,
+  "voice": "markn",
+  "text": "[shouting, hyped] Mayo or die."
+ },
+ "210_matt.mp3": {
+  "n": 210,
+  "voice": "matt",
+  "text": "[smug] Another day, another table fall."
+ },
+ "211_clone.mp3": {
+  "n": 211,
+  "voice": "clone",
+  "text": "[laughs] Chat, I'm not even mad. I'm just disappointed. I lost to a cucumber. A sliding cucumber. Clip it. Clip it and send it to my mom."
+ },
+ "212_liam.mp3": {
+  "n": 212,
+  "voice": "liam",
+  "text": "[exasperated] Okay chat, you said I couldn't win with my eyes closed. Watch. Watch this. Oh, I'm dead. Fuck. I'm dead."
+ },
+ "213_jessica.mp3": {
+  "n": 213,
+  "voice": "jessica",
+  "text": "[excited] Chat says I'm washed. I'm a sausage. I was never fresh."
+ },
+ "214_harry.mp3": {
+  "n": 214,
+  "voice": "harry",
+  "text": "[sarcastic] Someone in chat just said \"skill issue\" and honestly? Valid. Completely valid."
+ },
+ "215_russell.mp3": {
+  "n": 215,
+  "voice": "russell",
+  "text": "[shouting] Oh my god, chat, did you see that? Did you SEE that? I got shoved into a different dimension."
+ },
+ "216_laura.mp3": {
+  "n": 216,
+  "voice": "laura",
+  "text": "[deadpan] Chat, how do I get the bun? Stop typing \"git gud\", I'm asking for real help here."
+ },
+ "217_clone.mp3": {
+  "n": 217,
+  "voice": "clone",
+  "text": "[annoyed] Let's go chat, first place! Wait, no. No no no. Who pushed me? Mods, ban him."
+ },
+ "218_markd.mp3": {
+  "n": 218,
+  "voice": "markd",
+  "text": "[laughs] I'm gonna say it. This is the most fun I've had in a game this month. And it's about sausages. What is my life."
+ },
+ "219_charlie.mp3": {
+  "n": 219,
+  "voice": "charlie",
+  "text": "[exasperated] Chat, vote now: do I shove my best friend or let him win? Whatever you pick, I'm shoving him."
+ },
+ "220_kari.mp3": {
+  "n": 220,
+  "voice": "kari",
+  "text": "[excited] Subs get to shove me. Non-subs get to watch me fall. That's the deal."
+ },
+ "221_ryan.mp3": {
+  "n": 221,
+  "voice": "ryan",
+  "text": "[sarcastic] Okay chat, new rule. If I fall off the table, you all type \"F\". Ready? Because it's about to happen."
+ },
+ "222_sarah.mp3": {
+  "n": 222,
+  "voice": "sarah",
+  "text": "[shouting] Chat is spamming \"pizza stick\". Yeah, I know. I KNOW about the pizza stick."
+ },
+ "223_clone.mp3": {
+  "n": 223,
+  "voice": "clone",
+  "text": "[deadpan] I'm not rage quitting, I'm just taking a short walk away from my keyboard. Forever."
+ },
+ "224_markn.mp3": {
+  "n": 224,
+  "voice": "markn",
+  "text": "[annoyed] Chat, I swear to god if someone says \"just don't fall\" one more time."
+ },
+ "225_matt.mp3": {
+  "n": 225,
+  "voice": "matt",
+  "text": "[laughs] Look at this lobby. Eight sausages, zero brain cells. And I'm one of them."
+ },
+ "226_clone.mp3": {
+  "n": 226,
+  "voice": "clone",
+  "text": "[exasperated] Chat, am I cooked? Don't answer. I know I'm cooked."
+ },
+ "227_liam.mp3": {
+  "n": 227,
+  "voice": "liam",
+  "text": "[excited] That was a clean run. Did you all see how clean that was? Don't answer, I don't want to be disappointed."
+ },
+ "228_jessica.mp3": {
+  "n": 228,
+  "voice": "jessica",
+  "text": "[sarcastic] Donate to see me shove someone off a pizza. Five bucks, one shove. Ten bucks, I shove my own mom."
+ },
+ "229_harry.mp3": {
+  "n": 229,
+  "voice": "harry",
+  "text": "[shouting] Chat made me play on hard bots. I'm now crying on stream. Thanks, chat."
+ },
+ "230_russell.mp3": {
+  "n": 230,
+  "voice": "russell",
+  "text": "[deadpan] Okay, one more round and then I'll end the stream. I said that three hours ago."
+ },
+ "231_laura.mp3": {
+  "n": 231,
+  "voice": "laura",
+  "text": "[annoyed] Chat, I've figured out the secret. The secret is: there's no secret. You just fall. A lot."
+ },
+ "232_clone.mp3": {
+  "n": 232,
+  "voice": "clone",
+  "text": "[laughs] If I win this, I'll shave my eyebrows. Okay chat, I'm not winning this. Relax."
+ },
+ "233_markd.mp3": {
+  "n": 233,
+  "voice": "markd",
+  "text": "[exasperated] Oh, we're doing hot potato now? Chat, pray for me. Pray for the sausage."
+ },
+ "234_charlie.mp3": {
+  "n": 234,
+  "voice": "charlie",
+  "text": "[excited] I just realized I've been saying \"sorry\" to a game character the whole time. I need a break."
+ },
+ "235_kari.mp3": {
+  "n": 235,
+  "voice": "kari",
+  "text": "[sarcastic] The vibes in this lobby are immaculate. The shoves are not."
+ },
+ "236_ryan.mp3": {
+  "n": 236,
+  "voice": "ryan",
+  "text": "[shouting] Can we get a moment of silence for my last six attempts. They fell with honor."
+ },
+ "237_sarah.mp3": {
+  "n": 237,
+  "voice": "sarah",
+  "text": "[deadpan] Chat, the bun is RIGHT THERE. Why does my character hate me."
+ },
+ "238_clone.mp3": {
+  "n": 238,
+  "voice": "clone",
+  "text": "[annoyed] I'm gonna win this one. I can feel it. Chat, is it real? Is it real? Ah, shit, it's not real."
+ },
+ "239_markn.mp3": {
+  "n": 239,
+  "voice": "markn",
+  "text": "[laughs] Raid incoming? Don't tell me. I don't want to know who's about to watch me fall."
+ },
+ "240_matt.mp3": {
+  "n": 240,
+  "voice": "matt",
+  "text": "[exasperated] Streamer fact: I've never actually won on the first try. But I've lost in very creative ways."
+ },
+ "241_clone.mp3": {
+  "n": 241,
+  "voice": "clone",
+  "text": "[confident] Tip number one: don't stand still. If you stand still, somebody shoves you. It's science."
+ },
+ "242_liam.mp3": {
+  "n": 242,
+  "voice": "liam",
+  "text": "[casual] Pro tip: press space right when you see someone winding up a shove. You'll dodge it and they'll go flying. It's the best feeling."
+ },
+ "243_sarah.mp3": {
+  "n": 243,
+  "voice": "sarah",
+  "text": "[excited] The pizza stick spins in a loop. Watch one full rotation, then go right after it passes. Don't rush."
+ },
+ "244_ryan.mp3": {
+  "n": 244,
+  "voice": "ryan",
+  "text": "[amused] Tip: jump early on the cucumbers. They move sideways, so aim where it's going, not where it is."
+ },
+ "245_kari.mp3": {
+  "n": 245,
+  "voice": "kari",
+  "text": "[deadpan] Don't run along the edge of the table. I know it's the shortest way. That's why everyone pushes you there."
+ },
+ "246_matt.mp3": {
+  "n": 246,
+  "voice": "matt",
+  "text": "[upbeat] If you get shoved, you get a few seconds of invincibility. Use it to run, not to cry."
+ },
+ "247_clone.mp3": {
+  "n": 247,
+  "voice": "clone",
+  "text": "[confident] The shove has a four second cooldown. Don't waste it on someone who's already falling."
+ },
+ "248_jessica.mp3": {
+  "n": 248,
+  "voice": "jessica",
+  "text": "[casual] If you fall off, you restart from your last foothold. So the safest place to fall is right after a good landing."
+ },
+ "249_markn.mp3": {
+  "n": 249,
+  "voice": "markn",
+  "text": "[excited] Beginner's guide: run, jump, don't die. Advanced guide: shove, dodge, don't die. Expert guide: you will die."
+ },
+ "250_clone.mp3": {
+  "n": 250,
+  "voice": "clone",
+  "text": "[amused] How to win: stay behind the leader, wait for them to get shoved, then pass them. Cheap? Yes. Works? Also yes."
+ },
+ "251_liam.mp3": {
+  "n": 251,
+  "voice": "liam",
+  "text": "[deadpan] Don't chase first place from the start. Stay in the middle of the pack and strike near the finish."
+ },
+ "252_sarah.mp3": {
+  "n": 252,
+  "voice": "sarah",
+  "text": "[upbeat] If you're in last place, stay near the leaders. They're going to shove each other. That's your opening."
+ },
+ "253_ryan.mp3": {
+  "n": 253,
+  "voice": "ryan",
+  "text": "[confident] Learn the butter puddles. Walk around them or jump over them. Don't walk through them unless you like surprises."
+ },
+ "254_kari.mp3": {
+  "n": 254,
+  "voice": "kari",
+  "text": "[casual] Ketchup fountains can launch you forward if you hit them right. Or into a wall. Gamble."
+ },
+ "255_matt.mp3": {
+  "n": 255,
+  "voice": "matt",
+  "text": "[excited] When you're holding the fry, don't panic. Run in circles and pick your target. Panic gets you eliminated."
+ },
+ "256_clone.mp3": {
+  "n": 256,
+  "voice": "clone",
+  "text": "[amused] In hot potato, the player who holds the fry runs faster. Use that speed to catch someone at the edge."
+ },
+ "257_jessica.mp3": {
+  "n": 257,
+  "voice": "jessica",
+  "text": "[deadpan] Remember: you can't pass the fry back right away. So don't pass it to the guy next to you if he's the only one close."
+ },
+ "258_markn.mp3": {
+  "n": 258,
+  "voice": "markn",
+  "text": "[upbeat] Camera control matters. Use the mouse to look ahead, not at your feet."
+ },
+ "259_clone.mp3": {
+  "n": 259,
+  "voice": "clone",
+  "text": "[confident] Quick tip: you can jump from a toast to the next without touching the ground. Smooth, fast, satisfying."
+ },
+ "260_liam.mp3": {
+  "n": 260,
+  "voice": "liam",
+  "text": "[casual] Don't rush the bun jump. A good run-up, one clean leap, mayo. That's it."
+ },
+ "261_sarah.mp3": {
+  "n": 261,
+  "voice": "sarah",
+  "text": "[excited] If everyone else is fighting, ignore them. Run. Win. Smile."
+ },
+ "262_ryan.mp3": {
+  "n": 262,
+  "voice": "ryan",
+  "text": "[amused] The host presses Enter to start. If you're the host, count to three out loud. It makes it feel official."
+ },
+ "263_kari.mp3": {
+  "n": 263,
+  "voice": "kari",
+  "text": "[deadpan] Want to practice? Play against easy bots. Want to be humbled? Play against hard bots."
+ },
+ "264_matt.mp3": {
+  "n": 264,
+  "voice": "matt",
+  "text": "[upbeat] Shoving someone mid-air makes them lose control. It's mean. It's also hilarious."
+ },
+ "265_clone.mp3": {
+  "n": 265,
+  "voice": "clone",
+  "text": "[confident] If you hear footsteps behind you, don't turn around. Just jump. Trust me."
+ },
+ "266_jessica.mp3": {
+  "n": 266,
+  "voice": "jessica",
+  "text": "[casual] Don't forget the camera. If you can't see the pizza stick, you're already dead."
+ },
+ "267_markn.mp3": {
+  "n": 267,
+  "voice": "markn",
+  "text": "[excited] Best way to get better at this game: play with people better than you. Best way to have fun: play with people worse than you."
+ },
+ "268_clone.mp3": {
+  "n": 268,
+  "voice": "clone",
+  "text": "[amused] A clean dodge is better than a clean shove. Trust me on that."
+ },
+ "269_liam.mp3": {
+  "n": 269,
+  "voice": "liam",
+  "text": "[deadpan] Stay low-key. Don't shout in voice chat that you're winning. That's how you get shoved."
+ },
+ "270_sarah.mp3": {
+  "n": 270,
+  "voice": "sarah",
+  "text": "[upbeat] Final tip: if all else fails, push. When in doubt, push."
+ },
+ "271_clone.mp3": {
+  "n": 271,
+  "voice": "clone",
+  "text": "[dramatic narrator] Legend says there was once a sausage who ran so fast, the bun jumped to meet him. Nobody believes it. But I do."
+ },
+ "272_liam.mp3": {
+  "n": 272,
+  "voice": "liam",
+  "text": "[whispers] Every kitchen has a table. Every table has a bun. And every bun has a story. This is the story of the one that got away."
+ },
+ "273_jessica.mp3": {
+  "n": 273,
+  "voice": "jessica",
+  "text": "[serious] They say a sausage's life is short. But on this table, every second matters."
+ },
+ "274_harry.mp3": {
+  "n": 274,
+  "voice": "harry",
+  "text": "[deadpan] Long ago, a sausage fell off the table. And the world laughed. That sausage was me."
+ },
+ "275_russell.mp3": {
+  "n": 275,
+  "voice": "russell",
+  "text": "[mysterious] In the beginning, there was a cutting board. And on that cutting board stood eight sausages. And one bun."
+ },
+ "276_laura.mp3": {
+  "n": 276,
+  "voice": "laura",
+  "text": "[sad] Nobody remembers the second place sausage. History is written by the one with the mayo."
+ },
+ "277_clone.mp3": {
+  "n": 277,
+  "voice": "clone",
+  "text": "[dramatic narrator] The pizza stick has been spinning since the dawn of time. No one knows who started it."
+ },
+ "278_markd.mp3": {
+  "n": 278,
+  "voice": "markd",
+  "text": "[whispers] They told us the bun was a myth. We ran anyway."
+ },
+ "279_charlie.mp3": {
+  "n": 279,
+  "voice": "charlie",
+  "text": "[serious] A sausage has no hands, no feet, and no future. But somehow, it has a shove."
+ },
+ "280_kari.mp3": {
+  "n": 280,
+  "voice": "kari",
+  "text": "[deadpan] I once saw a sausage fall from the cheese stairs. It didn't scream. It just looked at me like it knew."
+ },
+ "281_ryan.mp3": {
+  "n": 281,
+  "voice": "ryan",
+  "text": "[mysterious] The cucumber has watched a thousand sausages fall. It does not care. It does not blink."
+ },
+ "282_sarah.mp3": {
+  "n": 282,
+  "voice": "sarah",
+  "text": "[sad] In the kitchen, the strong survive. In this game, the lucky survive."
+ },
+ "283_clone.mp3": {
+  "n": 283,
+  "voice": "clone",
+  "text": "[dramatic narrator] The butter puddle has no master. It slides all who walk on it."
+ },
+ "284_markn.mp3": {
+  "n": 284,
+  "voice": "markn",
+  "text": "[whispers] Once upon a time, a sausage believed in friendship. Then the race started."
+ },
+ "285_matt.mp3": {
+  "n": 285,
+  "voice": "matt",
+  "text": "[serious] The bun doesn't choose the sausage. The sausage chooses the bun. Then gets pushed off the table."
+ },
+ "286_clone.mp3": {
+  "n": 286,
+  "voice": "clone",
+  "text": "[deadpan] In a land of ketchup and cheese, one sausage dared to dream."
+ },
+ "287_liam.mp3": {
+  "n": 287,
+  "voice": "liam",
+  "text": "[mysterious] They say if you stare into the mayo for too long, the mayo stares back."
+ },
+ "288_jessica.mp3": {
+  "n": 288,
+  "voice": "jessica",
+  "text": "[sad] The oldest sausage in the kitchen once whispered: \"Never trust the toast.\""
+ },
+ "289_harry.mp3": {
+  "n": 289,
+  "voice": "harry",
+  "text": "[dramatic narrator] Every great champion started as a sausage who refused to quit. Also fell a lot."
+ },
+ "290_russell.mp3": {
+  "n": 290,
+  "voice": "russell",
+  "text": "[whispers] A tale of two sausages: one jumped, one shoved. Only one is still on the table."
+ },
+ "291_laura.mp3": {
+  "n": 291,
+  "voice": "laura",
+  "text": "[serious] They say there was a perfect run once. No one saw it. It was a rumor. A beautiful rumor."
+ },
+ "292_clone.mp3": {
+  "n": 292,
+  "voice": "clone",
+  "text": "[deadpan] In the great kitchen war, no sausage was left behind. Except the ones that fell."
+ },
+ "293_markd.mp3": {
+  "n": 293,
+  "voice": "markd",
+  "text": "[mysterious] The wise sausage never fears the pizza stick. The wise sausage jumps at the right time. The rest are in the floor."
+ },
+ "294_charlie.mp3": {
+  "n": 294,
+  "voice": "charlie",
+  "text": "[sad] Somewhere in the kitchen, a bun is waiting. Somewhere, a sausage is running. Somewhere, a friend is about to shove him."
+ },
+ "295_kari.mp3": {
+  "n": 295,
+  "voice": "kari",
+  "text": "[dramatic narrator] Every sausage dreams of mayo. Very few have tasted it."
+ },
+ "296_ryan.mp3": {
+  "n": 296,
+  "voice": "ryan",
+  "text": "[whispers] This is the story of a sausage who learned that the real bun was the friends he shoved along the way. Anyway, he shoved them again."
+ },
+ "297_sarah.mp3": {
+  "n": 297,
+  "voice": "sarah",
+  "text": "[serious] In the end, we all fall off the table. The question is: did you take someone down with you?"
+ },
+ "298_clone.mp3": {
+  "n": 298,
+  "voice": "clone",
+  "text": "[deadpan] The last sausage standing is not the strongest. It's the one who dodged the most."
+ },
+ "299_markn.mp3": {
+  "n": 299,
+  "voice": "markn",
+  "text": "[mysterious] Behind every winner is a long line of sausages on the floor."
+ },
+ "300_matt.mp3": {
+  "n": 300,
+  "voice": "matt",
+  "text": "[sad] And so the legend ends. A lone sausage, a warm bun, and a bottle of mayo. Glorious."
+ },
+ "301_clone.mp3": {
+  "n": 301,
+  "voice": "clone",
+  "text": "[excited] Challenge: win a race without shoving anyone. I lasted four seconds."
+ },
+ "302_liam.mp3": {
+  "n": 302,
+  "voice": "liam",
+  "text": "[laughs] Challenge: win a race using only dodges. Spoiler, I did not win."
+ },
+ "303_jessica.mp3": {
+  "n": 303,
+  "voice": "jessica",
+  "text": "[determined] Challenge: finish last on purpose. Turns out I'm bad at that too."
+ },
+ "304_harry.mp3": {
+  "n": 304,
+  "voice": "harry",
+  "text": "[groans] Challenge: play with my eyes closed. Okay, I just fell off the table in two seconds. New record."
+ },
+ "305_russell.mp3": {
+  "n": 305,
+  "voice": "russell",
+  "text": "[amused] Challenge: win with the worst possible mouse sensitivity. Chaos. Beautiful chaos."
+ },
+ "306_laura.mp3": {
+  "n": 306,
+  "voice": "laura",
+  "text": "[sighs] Challenge: only jump. No running. It's not a real strategy, but it's a lot of fun."
+ },
+ "307_clone.mp3": {
+  "n": 307,
+  "voice": "clone",
+  "text": "[excited] Challenge: shove every single player at least once per race. I'm now banned from three lobbies."
+ },
+ "308_markd.mp3": {
+  "n": 308,
+  "voice": "markd",
+  "text": "[laughs] Challenge: get shoved off the table and still win. I'm trying. Send help."
+ },
+ "309_charlie.mp3": {
+  "n": 309,
+  "voice": "charlie",
+  "text": "[determined] Challenge: win ten races in a row. I got one. One."
+ },
+ "310_kari.mp3": {
+  "n": 310,
+  "voice": "kari",
+  "text": "[groans] Challenge: don't say a word in voice chat. Hard. Very hard. Everyone's screaming."
+ },
+ "311_ryan.mp3": {
+  "n": 311,
+  "voice": "ryan",
+  "text": "[amused] Challenge: win a race while my friend gives me directions. He's saying left. There's no left. There's only death."
+ },
+ "312_sarah.mp3": {
+  "n": 312,
+  "voice": "sarah",
+  "text": "[sighs] Challenge: beat hard bots with no shoves. Watch me suffer."
+ },
+ "313_clone.mp3": {
+  "n": 313,
+  "voice": "clone",
+  "text": "[excited] Challenge: survive the fry for twenty seconds. Spoiler: I did not."
+ },
+ "314_markn.mp3": {
+  "n": 314,
+  "voice": "markn",
+  "text": "[laughs] Challenge: be the last player in hot potato without ever holding the fry. I am a genius. A fast genius."
+ },
+ "315_matt.mp3": {
+  "n": 315,
+  "voice": "matt",
+  "text": "[determined] Challenge: win a race with a controller held backwards. I don't know why I do this to myself."
+ },
+ "316_clone.mp3": {
+  "n": 316,
+  "voice": "clone",
+  "text": "[groans] Challenge: random obstacles, no restart. Let's see how far I get. Not far. I know it."
+ },
+ "317_liam.mp3": {
+  "n": 317,
+  "voice": "liam",
+  "text": "[amused] Challenge: speedrun the track. Twenty-one seconds. Is it good? Don't tell me."
+ },
+ "318_jessica.mp3": {
+  "n": 318,
+  "voice": "jessica",
+  "text": "[sighs] Challenge: each time I fall, I take a sip of water. I'm very hydrated and very bad at this game."
+ },
+ "319_harry.mp3": {
+  "n": 319,
+  "voice": "harry",
+  "text": "[excited] Challenge: each time I fall, I do ten push-ups. I'm now ripped. Thanks, game."
+ },
+ "320_russell.mp3": {
+  "n": 320,
+  "voice": "russell",
+  "text": "[laughs] Challenge: let my little brother pick my strategy. He says \"run into the pizza\". I regret everything."
+ },
+ "321_laura.mp3": {
+  "n": 321,
+  "voice": "laura",
+  "text": "[determined] Challenge: win with the mayo as the only reason. I need that mayo."
+ },
+ "322_clone.mp3": {
+  "n": 322,
+  "voice": "clone",
+  "text": "[groans] Challenge: no jumping at all. This is what stupidity looks like."
+ },
+ "323_markd.mp3": {
+  "n": 323,
+  "voice": "markd",
+  "text": "[amused] Challenge: play in the dark. The screen's off. I'm just pressing buttons. Hopeful."
+ },
+ "324_charlie.mp3": {
+  "n": 324,
+  "voice": "charlie",
+  "text": "[sighs] Challenge: win a full race with my friends chatting about nonsense. I'm distracted. I'm dead."
+ },
+ "325_kari.mp3": {
+  "n": 325,
+  "voice": "kari",
+  "text": "[excited] Challenge: shove a friend off the table without him noticing. Wait, he noticed. He's mad."
+ },
+ "326_ryan.mp3": {
+  "n": 326,
+  "voice": "ryan",
+  "text": "[laughs] Challenge: use only the E key. I'm shoving like a madman."
+ },
+ "327_sarah.mp3": {
+  "n": 327,
+  "voice": "sarah",
+  "text": "[determined] Challenge: win with a friend yelling \"jump\" at random times. I now hate the word jump."
+ },
+ "328_clone.mp3": {
+  "n": 328,
+  "voice": "clone",
+  "text": "[groans] Challenge: beat my friend's high score. He doesn't have one. It's just a feeling."
+ },
+ "329_markn.mp3": {
+  "n": 329,
+  "voice": "markn",
+  "text": "[amused] Challenge: be the nicest sausage ever. I helped everyone. I finished last. I feel great."
+ },
+ "330_matt.mp3": {
+  "n": 330,
+  "voice": "matt",
+  "text": "[sighs] Challenge: be the meanest sausage ever. Shoving everyone. Winning. Zero regrets."
+ },
+ "331_clone.mp3": {
+  "n": 331,
+  "voice": "clone",
+  "text": "[casual] If Mario Kart and a hot dog stand had a baby, this would be it."
+ },
+ "332_liam.mp3": {
+  "n": 332,
+  "voice": "liam",
+  "text": "[amused] It's like Fall Guys, but you're a sausage and everything is food."
+ },
+ "333_sarah.mp3": {
+  "n": 333,
+  "voice": "sarah",
+  "text": "[confident] Think Fall Guys meets a picnic. And everyone's angry."
+ },
+ "334_ryan.mp3": {
+  "n": 334,
+  "voice": "ryan",
+  "text": "[excited] If you like party games, you'll love this. If you like friendships, maybe skip it."
+ },
+ "335_kari.mp3": {
+  "n": 335,
+  "voice": "kari",
+  "text": "[deadpan] It's Mario Party without the minigames and with way more betrayal."
+ },
+ "336_matt.mp3": {
+  "n": 336,
+  "voice": "matt",
+  "text": "[casual] This game is what would happen if a kitchen decided to become an obstacle course."
+ },
+ "337_clone.mp3": {
+  "n": 337,
+  "voice": "clone",
+  "text": "[amused] If Ninja Warrior was designed by a chef with anger issues, you'd get this."
+ },
+ "338_jessica.mp3": {
+  "n": 338,
+  "voice": "jessica",
+  "text": "[confident] It's a battle royale, but the weapon is your own body and the arena is a table."
+ },
+ "339_markn.mp3": {
+  "n": 339,
+  "voice": "markn",
+  "text": "[excited] It's Super Smash Bros, but you can only fall off a kitchen table."
+ },
+ "340_clone.mp3": {
+  "n": 340,
+  "voice": "clone",
+  "text": "[deadpan] Imagine Takeshi's Castle but with sausages. And mayo."
+ },
+ "341_liam.mp3": {
+  "n": 341,
+  "voice": "liam",
+  "text": "[casual] If a cooking show and a wrestling match merged, you'd have this game."
+ },
+ "342_sarah.mp3": {
+  "n": 342,
+  "voice": "sarah",
+  "text": "[amused] It's the only game where losing makes you laugh and winning makes you hungry."
+ },
+ "343_ryan.mp3": {
+  "n": 343,
+  "voice": "ryan",
+  "text": "[confident] Most games are about leveling up. This one is about falling down."
+ },
+ "344_kari.mp3": {
+  "n": 344,
+  "voice": "kari",
+  "text": "[excited] This game is a salad of chaos. Every ingredient is a bad decision."
+ },
+ "345_matt.mp3": {
+  "n": 345,
+  "voice": "matt",
+  "text": "[deadpan] If Wipeout had a food fight, this is what it'd look like."
+ },
+ "346_clone.mp3": {
+  "n": 346,
+  "voice": "clone",
+  "text": "[casual] It's like playing tag on a kitchen counter at two in the morning."
+ },
+ "347_jessica.mp3": {
+  "n": 347,
+  "voice": "jessica",
+  "text": "[amused] This game is the human version of a group chat: loud, messy, someone always gets shoved."
+ },
+ "348_markn.mp3": {
+  "n": 348,
+  "voice": "markn",
+  "text": "[confident] Other games have bosses. This one has cucumbers."
+ },
+ "349_clone.mp3": {
+  "n": 349,
+  "voice": "clone",
+  "text": "[excited] Other games have swords. This one has shoves."
+ },
+ "350_liam.mp3": {
+  "n": 350,
+  "voice": "liam",
+  "text": "[deadpan] Other games ask for hours. This one asks for minutes and gives you hours of memories."
+ },
+ "351_sarah.mp3": {
+  "n": 351,
+  "voice": "sarah",
+  "text": "[casual] Other games give you loot. This one gives you mayo."
+ },
+ "352_ryan.mp3": {
+  "n": 352,
+  "voice": "ryan",
+  "text": "[amused] If chess was played by sausages, it would look exactly like this."
+ },
+ "353_kari.mp3": {
+  "n": 353,
+  "voice": "kari",
+  "text": "[confident] It's the Olympics, but everyone's a sausage and the gold medal is a bun."
+ },
+ "354_matt.mp3": {
+  "n": 354,
+  "voice": "matt",
+  "text": "[excited] It's what a food fight would look like if it had rules. Barely."
+ },
+ "355_clone.mp3": {
+  "n": 355,
+  "voice": "clone",
+  "text": "[deadpan] Think of it as a very small battle for a very large bun."
+ },
+ "356_clone.mp3": {
+  "n": 356,
+  "voice": "clone",
+  "text": "[excited] Ten out of ten. Would get pushed off a pizza again."
+ },
+ "357_liam.mp3": {
+  "n": 357,
+  "voice": "liam",
+  "text": "[amused] Review: I laughed so hard I cried. Then I fell off a cucumber and cried for real."
+ },
+ "358_jessica.mp3": {
+  "n": 358,
+  "voice": "jessica",
+  "text": "[laughs] Five stars. The mayo animation alone is worth it."
+ },
+ "359_harry.mp3": {
+  "n": 359,
+  "voice": "harry",
+  "text": "[sincere] Review: not what I expected. Better. Much better. Hotter. I mean funnier."
+ },
+ "360_russell.mp3": {
+  "n": 360,
+  "voice": "russell",
+  "text": "[deadpan] Zero out of ten. I lost to my little sister. Ten out of ten. I lost to my little sister."
+ },
+ "361_laura.mp3": {
+  "n": 361,
+  "voice": "laura",
+  "text": "[smug] Game of the year. Not even joking. Nothing has ever made me this happy and this angry."
+ },
+ "362_clone.mp3": {
+  "n": 362,
+  "voice": "clone",
+  "text": "[excited] I downloaded it for the memes. I stayed for the mayo."
+ },
+ "363_markd.mp3": {
+  "n": 363,
+  "voice": "markd",
+  "text": "[amused] Honest review: it's free, it's stupid, and it's great."
+ },
+ "364_charlie.mp3": {
+  "n": 364,
+  "voice": "charlie",
+  "text": "[laughs] Would recommend to anyone who wants to ruin a friendship."
+ },
+ "365_kari.mp3": {
+  "n": 365,
+  "voice": "kari",
+  "text": "[sincere] My friends and I have been playing every night. We don't talk about it. We just play."
+ },
+ "366_ryan.mp3": {
+  "n": 366,
+  "voice": "ryan",
+  "text": "[deadpan] A hot dog game shouldn't be this good. And yet."
+ },
+ "367_sarah.mp3": {
+  "n": 367,
+  "voice": "sarah",
+  "text": "[smug] Better than most games I've paid for. And it costs zero dollars."
+ },
+ "368_clone.mp3": {
+  "n": 368,
+  "voice": "clone",
+  "text": "[excited] I'm rating this one a nine. The missing point is for the cucumber."
+ },
+ "369_markn.mp3": {
+  "n": 369,
+  "voice": "markn",
+  "text": "[amused] Review: my mom heard me screaming and thought something was wrong. It was a pizza stick."
+ },
+ "370_matt.mp3": {
+  "n": 370,
+  "voice": "matt",
+  "text": "[laughs] I installed it to test it for five minutes. It's now two a.m."
+ },
+ "371_clone.mp3": {
+  "n": 371,
+  "voice": "clone",
+  "text": "[sincere] Some games are fun. This one is fun and makes you scream. Perfect."
+ },
+ "372_liam.mp3": {
+  "n": 372,
+  "voice": "liam",
+  "text": "[deadpan] Review: a bit too short, a bit too chaotic, and I'm still playing it."
+ },
+ "373_jessica.mp3": {
+  "n": 373,
+  "voice": "jessica",
+  "text": "[smug] Best free game of the year. I'll say it again: best free game. Of the year."
+ },
+ "374_harry.mp3": {
+  "n": 374,
+  "voice": "harry",
+  "text": "[excited] It's silly. It's simple. It's addictive. It's a sausage."
+ },
+ "375_russell.mp3": {
+  "n": 375,
+  "voice": "russell",
+  "text": "[amused] This is the kind of game that makes your friend group stronger. Or destroys it. Either way, it's an experience."
+ },
+ "376_laura.mp3": {
+  "n": 376,
+  "voice": "laura",
+  "text": "[laughs] If you've ever wanted to be a sausage, this is your chance."
+ },
+ "377_clone.mp3": {
+  "n": 377,
+  "voice": "clone",
+  "text": "[sincere] It's easy to learn, hard to master, and impossible to put down."
+ },
+ "378_markd.mp3": {
+  "n": 378,
+  "voice": "markd",
+  "text": "[deadpan] Five stars for the physics. Five stars for the mayo. Zero stars for the cucumber."
+ },
+ "379_charlie.mp3": {
+  "n": 379,
+  "voice": "charlie",
+  "text": "[smug] Loved the art style. Loved the music. Loved the chaos. Hated the pizza stick."
+ },
+ "380_kari.mp3": {
+  "n": 380,
+  "voice": "kari",
+  "text": "[excited] A review in three words: Fun. Chaotic. Delicious."
+ },
+ "381_ryan.mp3": {
+  "n": 381,
+  "voice": "ryan",
+  "text": "[amused] People ask me if this is a serious game. I tell them it's the most serious game of my life."
+ },
+ "382_sarah.mp3": {
+  "n": 382,
+  "voice": "sarah",
+  "text": "[laughs] My therapist said I should find a hobby. This is the hobby."
+ },
+ "383_clone.mp3": {
+  "n": 383,
+  "voice": "clone",
+  "text": "[sincere] This game has no right to be this good. And yet here we are."
+ },
+ "384_markn.mp3": {
+  "n": 384,
+  "voice": "markn",
+  "text": "[deadpan] Quick verdict: download it, invite your friends, and prepare to lose."
+ },
+ "385_matt.mp3": {
+  "n": 385,
+  "voice": "matt",
+  "text": "[smug] Short, sweet, and covered in mayo. What more could you want."
+ },
+ "386_clone.mp3": {
+  "n": 386,
+  "voice": "clone",
+  "text": "[amused] Sausage one: \"We're a team, right?\" Sausage two: \"Of course.\" Sausage one: \"Then why are you pushing me?\" Sausage two: \"Because I'm a team of one.\""
+ },
+ "387_liam.mp3": {
+  "n": 387,
+  "voice": "liam",
+  "text": "[dramatic] Dad voice: \"Son, one day you'll understand that the bun isn't everything.\" Son: \"Dad, I want the bun.\" Dad: \"Yeah, me too.\""
+ },
+ "388_jessica.mp3": {
+  "n": 388,
+  "voice": "jessica",
+  "text": "[sarcastic] Coach voice: \"Listen up, team. We have one goal. The bun. And one rule. Shove everyone.\" Team: \"Coach, that's two rules.\" Coach: \"I know. Shove them.\""
+ },
+ "389_harry.mp3": {
+  "n": 389,
+  "voice": "harry",
+  "text": "[deadpan] Sausage on a date: \"I love your casing. It's so natural.\" Other sausage: \"Thanks. Now don't fall off the table.\""
+ },
+ "390_russell.mp3": {
+  "n": 390,
+  "voice": "russell",
+  "text": "[laughs] Grandma sausage: \"In my day, we didn't have jump buttons. We just fell.\""
+ },
+ "391_laura.mp3": {
+  "n": 391,
+  "voice": "laura",
+  "text": "[shouting] Therapist: \"And how does it make you feel when you fall off the table?\" Sausage: \"Hungry.\""
+ },
+ "392_clone.mp3": {
+  "n": 392,
+  "voice": "clone",
+  "text": "[mischievous] Boss: \"You're late.\" Sausage: \"I fell off a pizza.\" Boss: \"That's the third time.\" Sausage: \"The stick is relentless.\""
+ },
+ "393_markd.mp3": {
+  "n": 393,
+  "voice": "markd",
+  "text": "[amused] Teacher: \"Class, what's the capital of France?\" Sausage: \"The bun.\" Teacher: \"Sit down.\""
+ },
+ "394_charlie.mp3": {
+  "n": 394,
+  "voice": "charlie",
+  "text": "[dramatic] Sausage at a bar: \"I'll have what the bun is having.\" Bartender: \"Mayo?\" Sausage: \"Always.\""
+ },
+ "395_kari.mp3": {
+  "n": 395,
+  "voice": "kari",
+  "text": "[sarcastic] Kid: \"Mom, can I play the sausage game?\" Mom: \"Only if you don't scream.\" Kid: \"I will scream.\" Mom: \"I know.\""
+ },
+ "396_ryan.mp3": {
+  "n": 396,
+  "voice": "ryan",
+  "text": "[deadpan] Narrator: \"He had trained for months. He had prepared for every obstacle. Except the cucumber.\""
+ },
+ "397_sarah.mp3": {
+  "n": 397,
+  "voice": "sarah",
+  "text": "[laughs] Referee voice: \"Foul! That's the fifth shove this round! Penalty: a bun for the other team.\" Players: \"There's no other team.\""
+ },
+ "398_clone.mp3": {
+  "n": 398,
+  "voice": "clone",
+  "text": "[shouting] Sausage lawyer: \"Your Honor, my client did not shove. He merely made contact.\" Judge: \"Off a table?\" Lawyer: \"A mild fall.\""
+ },
+ "399_markn.mp3": {
+  "n": 399,
+  "voice": "markn",
+  "text": "[mischievous] Sausage trying to be calm: \"It's fine. It's just a game. I'm not mad.\" Then screams."
+ },
+ "400_matt.mp3": {
+  "n": 400,
+  "voice": "matt",
+  "text": "[amused] Two sausages in an elevator: \"So, going to the bun?\" \"Yeah.\" \"Me too.\" \"Great.\" \"Great.\" Then a shove."
+ },
+ "401_clone.mp3": {
+  "n": 401,
+  "voice": "clone",
+  "text": "[dramatic] Mom sausage: \"I told you not to run near the edge!\" Kid: \"But Mom, the bun!\" Mom: \"Fine. But take a jacket.\""
+ },
+ "402_liam.mp3": {
+  "n": 402,
+  "voice": "liam",
+  "text": "[sarcastic] Sausage CEO: \"Our goal this quarter is simple. Get the bun. Increase mayo by twenty percent.\""
+ },
+ "403_jessica.mp3": {
+  "n": 403,
+  "voice": "jessica",
+  "text": "[deadpan] Sausage cop: \"Sir, you're under arrest for pushing a pedestrian off a pizza.\" Sausage: \"He was asking for it.\""
+ },
+ "404_harry.mp3": {
+  "n": 404,
+  "voice": "harry",
+  "text": "[laughs] Sausage doctor: \"I'm afraid you have a severe case of falling off tables.\" Patient: \"Is it fatal?\" Doctor: \"Only to your pride.\""
+ },
+ "405_russell.mp3": {
+  "n": 405,
+  "voice": "russell",
+  "text": "[shouting] Mission control voice: \"Houston, we have a sausage. He's approaching the bun. Repeat, he's approaching the bun. And he's been shoved.\""
+ },
+ "406_laura.mp3": {
+  "n": 406,
+  "voice": "laura",
+  "text": "[mischievous] Sausage detective: \"The case of the missing bun. The suspects: seven sausages. The motive: mayo.\""
+ },
+ "407_clone.mp3": {
+  "n": 407,
+  "voice": "clone",
+  "text": "[amused] Sausage chef: \"Today we're making a hot dog. Step one: don't.\""
+ },
+ "408_markd.mp3": {
+  "n": 408,
+  "voice": "markd",
+  "text": "[dramatic] Sausage coach to bun: \"You're the star. They just don't know it yet.\""
+ },
+ "409_charlie.mp3": {
+  "n": 409,
+  "voice": "charlie",
+  "text": "[sarcastic] Fortune teller: \"I see a table. I see a pizza. I see... you falling.\" Sausage: \"Can you see me winning?\" \"No.\""
+ },
+ "410_kari.mp3": {
+  "n": 410,
+  "voice": "kari",
+  "text": "[deadpan] Sausage guru: \"Breathe in. Breathe out. Now shove your enemy. Namaste.\""
+ },
+ "411_ryan.mp3": {
+  "n": 411,
+  "voice": "ryan",
+  "text": "[laughs] Robot voice: \"Warning. Cucumber detected. Evasive action recommended. Evasive action failed.\""
+ },
+ "412_sarah.mp3": {
+  "n": 412,
+  "voice": "sarah",
+  "text": "[shouting] Sausage fortune cookie: \"You will fall off a table soon. Lucky numbers: one, one, one. Just the one.\""
+ },
+ "413_clone.mp3": {
+  "n": 413,
+  "voice": "clone",
+  "text": "[mischievous] Sausage on the phone: \"Sorry, I can't talk, I'm a little busy being shoved.\""
+ },
+ "414_markn.mp3": {
+  "n": 414,
+  "voice": "markn",
+  "text": "[amused] Sausage at a job interview: \"My biggest weakness? Cucumbers.\""
+ },
+ "415_matt.mp3": {
+  "n": 415,
+  "voice": "matt",
+  "text": "[dramatic] Sausage in therapy: \"I just feel like nobody takes my needs seriously. I want the bun.\" Therapist: \"We all do.\""
+ },
+ "416_clone.mp3": {
+  "n": 416,
+  "voice": "clone",
+  "text": "[sarcastic] Game announcer: \"And the sausage takes the lead! He's ahead! He's... on the floor. Oh, that's a shame.\""
+ },
+ "417_liam.mp3": {
+  "n": 417,
+  "voice": "liam",
+  "text": "[deadpan] Sausage proposing: \"Will you share the bun with me?\" The other: \"No. But I'll push you off the table with love.\""
+ },
+ "418_jessica.mp3": {
+  "n": 418,
+  "voice": "jessica",
+  "text": "[laughs] Sausage bodyguard: \"Don't worry, boss, I'll protect you. Wait. Where did you go? Oh no. Cucumber.\""
+ },
+ "419_harry.mp3": {
+  "n": 419,
+  "voice": "harry",
+  "text": "[shouting] Sausage on a cooking show: \"Today's special: the bun. Ingredients: eight sausages and a lot of anger.\""
+ },
+ "420_russell.mp3": {
+  "n": 420,
+  "voice": "russell",
+  "text": "[mischievous] Drill sergeant: \"Drop and give me twenty! Wait, you can't. You're a sausage. Roll!\""
+ },
+ "421_laura.mp3": {
+  "n": 421,
+  "voice": "laura",
+  "text": "[amused] Sausage couple arguing: \"You always shove me.\" \"You always fall.\" \"That's because you shove me!\""
+ },
+ "422_clone.mp3": {
+  "n": 422,
+  "voice": "clone",
+  "text": "[dramatic] Kindergarten teacher: \"Remember, kids, we share the bun.\" Kids: \"No.\" Teacher: \"Okay, then, fight.\""
+ },
+ "423_markd.mp3": {
+  "n": 423,
+  "voice": "markd",
+  "text": "[sarcastic] News reporter voice: \"Breaking news. A sausage has fallen off a table. Authorities say it was preventable. Witnesses say it was hilarious.\""
+ },
+ "424_charlie.mp3": {
+  "n": 424,
+  "voice": "charlie",
+  "text": "[deadpan] Sausage monk: \"Peace comes from within. Also from the bun.\""
+ },
+ "425_kari.mp3": {
+  "n": 425,
+  "voice": "kari",
+  "text": "[laughs] Sausage soldier: \"Sir, permission to shove the enemy?\" General: \"Permission granted. And take the fry.\""
+ },
+ "426_clone.mp3": {
+  "n": 426,
+  "voice": "clone",
+  "text": "[soft] Listen to that. The soft sound of mayo pouring on a warm hot dog. Just let it relax you."
+ },
+ "427_liam.mp3": {
+  "n": 427,
+  "voice": "liam",
+  "text": "[whisper] Just one sausage. Walking calmly towards a bun. No shoves. No stress. Just peace."
+ },
+ "428_jessica.mp3": {
+  "n": 428,
+  "voice": "jessica",
+  "text": "[soft] Take a deep breath. The bun is ready. The mayo is waiting. Everything is fine."
+ },
+ "429_harry.mp3": {
+  "n": 429,
+  "voice": "harry",
+  "text": "[whisper] The sound of a clean jump. The perfect landing. That's all I want in life."
+ },
+ "430_russell.mp3": {
+  "n": 430,
+  "voice": "russell",
+  "text": "[soft] Slow. Steady. One step at a time. You'll get to the bun eventually."
+ },
+ "431_laura.mp3": {
+  "n": 431,
+  "voice": "laura",
+  "text": "[whisper] This is my happy place. A kitchen table, a sleepy cheese staircase, and a bun."
+ },
+ "432_clone.mp3": {
+  "n": 432,
+  "voice": "clone",
+  "text": "[soft] If you're feeling stressed, just watch a sausage jump into a bun. It helps. I promise."
+ },
+ "433_markd.mp3": {
+  "n": 433,
+  "voice": "markd",
+  "text": "[whisper] Shh. Don't wake the pizza stick."
+ },
+ "434_charlie.mp3": {
+  "n": 434,
+  "voice": "charlie",
+  "text": "[soft] Close your eyes. Imagine a warm bun. Imagine a cold bottle of mayo. Now open your eyes and fall off a table."
+ },
+ "435_kari.mp3": {
+  "n": 435,
+  "voice": "kari",
+  "text": "[whisper] Everything is quiet. Everyone fell. Only you remain. Peace at last."
+ },
+ "436_ryan.mp3": {
+  "n": 436,
+  "voice": "ryan",
+  "text": "[soft] The crispy sound of a sausage landing on a toast. So satisfying."
+ },
+ "437_sarah.mp3": {
+  "n": 437,
+  "voice": "sarah",
+  "text": "[whisper] Gentle shoves only. No violence. Only love. And maybe a little violence."
+ },
+ "438_clone.mp3": {
+  "n": 438,
+  "voice": "clone",
+  "text": "[soft] Watch the mayo spiral. Round and round. It's like a little dance."
+ },
+ "439_markn.mp3": {
+  "n": 439,
+  "voice": "markn",
+  "text": "[whisper] The bun opens its arms. The sausage jumps. A beautiful moment."
+ },
+ "440_matt.mp3": {
+  "n": 440,
+  "voice": "matt",
+  "text": "[soft] There's a kind of calm in the chaos. Just a little. Just a tiny bit."
+ },
+ "441_clone.mp3": {
+  "n": 441,
+  "voice": "clone",
+  "text": "[whisper] When the race ends, everything goes quiet. The sausage rests. The mayo glistens."
+ },
+ "442_liam.mp3": {
+  "n": 442,
+  "voice": "liam",
+  "text": "[soft] Winning isn't important. Being a sausage is enough. Okay, winning is a little bit important."
+ },
+ "443_jessica.mp3": {
+  "n": 443,
+  "voice": "jessica",
+  "text": "[whisper] Take your time. There's no rush. The bun isn't going anywhere. Unless someone else gets there first."
+ },
+ "444_harry.mp3": {
+  "n": 444,
+  "voice": "harry",
+  "text": "[soft] The soft light of the kitchen. The sweet smell of mayo. The gentle fall of a friend. Pure bliss."
+ },
+ "445_russell.mp3": {
+  "n": 445,
+  "voice": "russell",
+  "text": "[whisper] You are doing great. You are a good sausage. Now go shove someone."
+ },
+ "446_clone.mp3": {
+  "n": 446,
+  "voice": "clone",
+  "text": "[shouting, excited sports announcer] And they're off! Eight sausages, one bun, and absolutely no manners!"
+ },
+ "447_liam.mp3": {
+  "n": 447,
+  "voice": "liam",
+  "text": "[excited announcer] Number three is in the lead! Number five is right behind! And number seven is already on the floor!"
+ },
+ "448_jessica.mp3": {
+  "n": 448,
+  "voice": "jessica",
+  "text": "[dramatic announcer] What a shove! What a beautiful, terrible shove! The crowd goes wild!"
+ },
+ "449_harry.mp3": {
+  "n": 449,
+  "voice": "harry",
+  "text": "[laughs, announcer] And here comes the pizza stick! Will they make it? They did not make it!"
+ },
+ "450_russell.mp3": {
+  "n": 450,
+  "voice": "russell",
+  "text": "[shouting, excited sports announcer] He's going for the cucumber! It's a bold move! It's a dumb move! He's gone!"
+ },
+ "451_laura.mp3": {
+  "n": 451,
+  "voice": "laura",
+  "text": "[excited announcer] Ladies and gentlemen, we are witnessing history. A sausage has dodged every single obstacle. And he's about to... oh no. Butter."
+ },
+ "452_clone.mp3": {
+  "n": 452,
+  "voice": "clone",
+  "text": "[dramatic announcer] It's down to the final stretch! Two sausages, one bun! Who will take it? Who will take the mayo?"
+ },
+ "453_markd.mp3": {
+  "n": 453,
+  "voice": "markd",
+  "text": "[laughs, announcer] And he jumps! He's in the air! He's... in the bun! Incredible! Absolutely incredible!"
+ },
+ "454_charlie.mp3": {
+  "n": 454,
+  "voice": "charlie",
+  "text": "[shouting, excited sports announcer] That's a foul! That's a clear shove! The referee isn't looking! Play on!"
+ },
+ "455_kari.mp3": {
+  "n": 455,
+  "voice": "kari",
+  "text": "[excited announcer] The crowd is on its feet! The sausages are on the floor! What a race!"
+ },
+ "456_ryan.mp3": {
+  "n": 456,
+  "voice": "ryan",
+  "text": "[dramatic announcer] He's been shoved off the table! And he's back on his last foothold! That's the spirit, champ!"
+ },
+ "457_sarah.mp3": {
+  "n": 457,
+  "voice": "sarah",
+  "text": "[laughs, announcer] The leader looks nervous. And rightly so. He's being chased by four angry sausages."
+ },
+ "458_clone.mp3": {
+  "n": 458,
+  "voice": "clone",
+  "text": "[shouting, excited sports announcer] And down goes the favorite! Oh, that's a shame. Well, not really. It's hilarious."
+ },
+ "459_markn.mp3": {
+  "n": 459,
+  "voice": "markn",
+  "text": "[excited announcer] We're live from the kitchen table, where the action is hotter than ever!"
+ },
+ "460_matt.mp3": {
+  "n": 460,
+  "voice": "matt",
+  "text": "[dramatic announcer] The sausage in lane four has a dream. The sausage in lane six has a shove."
+ },
+ "461_clone.mp3": {
+  "n": 461,
+  "voice": "clone",
+  "text": "[laughs, announcer] And we have a photo finish! The judges are reviewing the footage. The footage shows... a sausage on the floor."
+ },
+ "462_liam.mp3": {
+  "n": 462,
+  "voice": "liam",
+  "text": "[shouting, excited sports announcer] It's a close race! Too close! Someone's going to get shoved! And it's you!"
+ },
+ "463_jessica.mp3": {
+  "n": 463,
+  "voice": "jessica",
+  "text": "[excited announcer] And with that, the winner takes the mayo! The losers take the memories! What a game!"
+ },
+ "464_harry.mp3": {
+  "n": 464,
+  "voice": "harry",
+  "text": "[dramatic announcer] Ladies and gentlemen, that's what we call a comeback. From last place to first. All thanks to a very well-timed shove."
+ },
+ "465_russell.mp3": {
+  "n": 465,
+  "voice": "russell",
+  "text": "[laughs, announcer] The pressure is on! The bun is waiting! And the sausages are sweating!"
+ },
+ "466_laura.mp3": {
+  "n": 466,
+  "voice": "laura",
+  "text": "[shouting, excited sports announcer] That's a perfect dodge! The crowd's going nuts! He just made someone fall off the table!"
+ },
+ "467_clone.mp3": {
+  "n": 467,
+  "voice": "clone",
+  "text": "[excited announcer] We have an upset! The underdog sausage takes the bun! Nobody saw that coming. Not even the sausage."
+ },
+ "468_markd.mp3": {
+  "n": 468,
+  "voice": "markd",
+  "text": "[dramatic announcer] Round after round, the sausages keep falling. And round after round, the crowd keeps laughing."
+ },
+ "469_charlie.mp3": {
+  "n": 469,
+  "voice": "charlie",
+  "text": "[laughs, announcer] And that's the end of the race! A small victory for one. A big loss for seven."
+ },
+ "470_kari.mp3": {
+  "n": 470,
+  "voice": "kari",
+  "text": "[shouting, excited sports announcer] He jumps over the butter! He lands on the toast! He flies over the cucumber! And he gets shoved. Classic."
+ },
+ "471_ryan.mp3": {
+  "n": 471,
+  "voice": "ryan",
+  "text": "[excited announcer] It's raining sausages, folks! And only one will be crowned!"
+ },
+ "472_sarah.mp3": {
+  "n": 472,
+  "voice": "sarah",
+  "text": "[dramatic announcer] And now, a message from our sponsor: mayo. Because winners deserve it."
+ },
+ "473_clone.mp3": {
+  "n": 473,
+  "voice": "clone",
+  "text": "[laughs, announcer] Breaking: a sausage has just broken the record for most falls in a single race. Congratulations to him."
+ },
+ "474_markn.mp3": {
+  "n": 474,
+  "voice": "markn",
+  "text": "[shouting, excited sports announcer] The judges give it a ten for style. A zero for balance."
+ },
+ "475_matt.mp3": {
+  "n": 475,
+  "voice": "matt",
+  "text": "[excited announcer] And that's a wrap, folks. See you at the next race. Bring your own bun."
+ },
+ "476_clone.mp3": {
+  "n": 476,
+  "voice": "clone",
+  "text": "[sighs] Life is like this game. You work hard to get to the top and someone shoves you off."
+ },
+ "477_liam.mp3": {
+  "n": 477,
+  "voice": "liam",
+  "text": "[deadpan] Monday mornings are just the pizza stick with a coffee."
+ },
+ "478_jessica.mp3": {
+  "n": 478,
+  "voice": "jessica",
+  "text": "[relatable, amused] That feeling when you're one second away from the bun and someone shoves you. That's every deadline."
+ },
+ "479_harry.mp3": {
+  "n": 479,
+  "voice": "harry",
+  "text": "[sarcastic] Dating in your twenties is exactly like this game. You jump, you fall, you jump again."
+ },
+ "480_russell.mp3": {
+  "n": 480,
+  "voice": "russell",
+  "text": "[tired] The job market is a table. The bun is a job offer. And everyone is shoving."
+ },
+ "481_laura.mp3": {
+  "n": 481,
+  "voice": "laura",
+  "text": "[laughs] School is just a race to the bun. And the cucumber is the final exam."
+ },
+ "482_clone.mp3": {
+  "n": 482,
+  "voice": "clone",
+  "text": "[sighs] My life is a cheese staircase full of holes. And I keep falling in."
+ },
+ "483_markd.mp3": {
+  "n": 483,
+  "voice": "markd",
+  "text": "[deadpan] Group projects are just hot potato. Someone always ends up with the fry."
+ },
+ "484_charlie.mp3": {
+  "n": 484,
+  "voice": "charlie",
+  "text": "[relatable, amused] Trying to adult is like trying to dodge a pizza stick. You think you're ready, and then it hits you."
+ },
+ "485_kari.mp3": {
+  "n": 485,
+  "voice": "kari",
+  "text": "[sarcastic] My relationship with my savings account is like a butter puddle. It slides away from me."
+ },
+ "486_ryan.mp3": {
+  "n": 486,
+  "voice": "ryan",
+  "text": "[tired] Online shopping is the cucumber. It moves, I jump, I fall, I buy anyway."
+ },
+ "487_sarah.mp3": {
+  "n": 487,
+  "voice": "sarah",
+  "text": "[laughs] Waking up early is the toast section. Every step is a risk."
+ },
+ "488_clone.mp3": {
+  "n": 488,
+  "voice": "clone",
+  "text": "[sighs] Remember: nobody's judging you when you fall. They're too busy falling themselves."
+ },
+ "489_markn.mp3": {
+  "n": 489,
+  "voice": "markn",
+  "text": "[deadpan] We all want the bun. Some of us just want it more."
+ },
+ "490_matt.mp3": {
+  "n": 490,
+  "voice": "matt",
+  "text": "[relatable, amused] If your friend group has a Vasya, you know exactly why this game is hilarious."
+ },
+ "491_clone.mp3": {
+  "n": 491,
+  "voice": "clone",
+  "text": "[sarcastic] Sometimes you win. Sometimes you fall. Sometimes you fall while winning."
+ },
+ "492_liam.mp3": {
+  "n": 492,
+  "voice": "liam",
+  "text": "[tired] My day started well. Then came the pizza stick. Then the cucumber. Then the floor."
+ },
+ "493_jessica.mp3": {
+  "n": 493,
+  "voice": "jessica",
+  "text": "[laughs] Being a sausage in this game is a mood. Being a sausage in real life is also a mood."
+ },
+ "494_harry.mp3": {
+  "n": 494,
+  "voice": "harry",
+  "text": "[sighs] This game teaches you patience, timing, and how to take a loss. And also how to shove."
+ },
+ "495_russell.mp3": {
+  "n": 495,
+  "voice": "russell",
+  "text": "[deadpan] In life, as in this game, the person closest to you is the one most likely to push you."
+ },
+ "496_laura.mp3": {
+  "n": 496,
+  "voice": "laura",
+  "text": "[relatable, amused] Every day we run towards a bun. We just don't know what it is yet."
+ },
+ "497_clone.mp3": {
+  "n": 497,
+  "voice": "clone",
+  "text": "[sarcastic] We're all just sausages on a table, trying not to fall."
+ },
+ "498_markd.mp3": {
+  "n": 498,
+  "voice": "markd",
+  "text": "[tired] You know you're getting old when you feel the cucumber in your knees."
+ },
+ "499_charlie.mp3": {
+  "n": 499,
+  "voice": "charlie",
+  "text": "[laughs] If you can survive a kitchen table, you can survive anything."
+ },
+ "500_kari.mp3": {
+  "n": 500,
+  "voice": "kari",
+  "text": "[sighs] They say time heals everything. They've never fallen off a pizza."
+ },
+ "501_ryan.mp3": {
+  "n": 501,
+  "voice": "ryan",
+  "text": "[deadpan] My ex was like the pizza stick. Spinning, unpredictable, and left me on the floor."
+ },
+ "502_sarah.mp3": {
+  "n": 502,
+  "voice": "sarah",
+  "text": "[relatable, amused] My boss is like a cucumber. Constantly moving, never where I expect."
+ },
+ "503_clone.mp3": {
+  "n": 503,
+  "voice": "clone",
+  "text": "[sarcastic] Procrastination is a butter puddle. It's smooth, and I'm already sliding."
+ },
+ "504_markn.mp3": {
+  "n": 504,
+  "voice": "markn",
+  "text": "[tired] Anxiety is the ticking sound in hot potato mode. It never stops."
+ },
+ "505_matt.mp3": {
+  "n": 505,
+  "voice": "matt",
+  "text": "[laughs] Hope is a bun. Far away, warm, and covered in mayo."
+ },
+ "506_clone.mp3": {
+  "n": 506,
+  "voice": "clone",
+  "text": "[confident] Introducing Hotdogs. A free multiplayer party game for Mac and Windows. Play as a sausage, race to the bun, and shove your friends."
+ },
+ "507_liam.mp3": {
+  "n": 507,
+  "voice": "liam",
+  "text": "[upbeat] Looking for a new game for game night? Hotdogs supports up to eight players with no signup required."
+ },
+ "508_sarah.mp3": {
+  "n": 508,
+  "voice": "sarah",
+  "text": "[casual] Hotdogs is a short, chaotic racing game. Each round takes about a minute. Perfect for quick sessions."
+ },
+ "509_ryan.mp3": {
+  "n": 509,
+  "voice": "ryan",
+  "text": "[excited] Tired of long tutorials? In Hotdogs, you learn by falling. Download it free today."
+ },
+ "510_kari.mp3": {
+  "n": 510,
+  "voice": "kari",
+  "text": "[warm] Hotdogs. Race, jump, shove, win. Available now for Mac and Windows."
+ },
+ "511_matt.mp3": {
+  "n": 511,
+  "voice": "matt",
+  "text": "[amused] Want a game you can play with your friends in under a minute? Hotdogs is free, funny, and fast."
+ },
+ "512_clone.mp3": {
+  "n": 512,
+  "voice": "clone",
+  "text": "[confident] Experience the most chaotic kitchen table race ever made. Hotdogs. Free to play."
+ },
+ "513_jessica.mp3": {
+  "n": 513,
+  "voice": "jessica",
+  "text": "[upbeat] Hotdogs features a random track every race, so no two games are ever the same."
+ },
+ "514_markn.mp3": {
+  "n": 514,
+  "voice": "markn",
+  "text": "[casual] Play with friends using a four-letter room code. No accounts. No downloads for guests. Just play."
+ },
+ "515_clone.mp3": {
+  "n": 515,
+  "voice": "clone",
+  "text": "[excited] Hotdogs includes two modes: Race, and Hot Potato. Pick your chaos."
+ },
+ "516_liam.mp3": {
+  "n": 516,
+  "voice": "liam",
+  "text": "[warm] Hotdogs has bots for solo play. Choose easy, medium, or hard."
+ },
+ "517_sarah.mp3": {
+  "n": 517,
+  "voice": "sarah",
+  "text": "[amused] A game with no microtransactions, no ads, and no sign-up. Just sausages."
+ },
+ "518_ryan.mp3": {
+  "n": 518,
+  "voice": "ryan",
+  "text": "[confident] Download Hotdogs now. It's free. It's fun. It's covered in mayo."
+ },
+ "519_kari.mp3": {
+  "n": 519,
+  "voice": "kari",
+  "text": "[upbeat] Hotdogs: the game that turns best friends into rivals in under sixty seconds."
+ },
+ "520_matt.mp3": {
+  "n": 520,
+  "voice": "matt",
+  "text": "[casual] Perfect for streamers. Perfect for friends. Perfect for anyone who likes a good fall."
+ },
+ "521_clone.mp3": {
+  "n": 521,
+  "voice": "clone",
+  "text": "[excited] Looking for a party game that's easy to pick up? Hotdogs has five controls and zero complications."
+ },
+ "522_jessica.mp3": {
+  "n": 522,
+  "voice": "jessica",
+  "text": "[warm] Hotdogs is built with Godot and runs on Mac and Windows. And it's free."
+ },
+ "523_markn.mp3": {
+  "n": 523,
+  "voice": "markn",
+  "text": "[amused] Introducing the game that proves anything can be a racer. Even a sausage."
+ },
+ "524_clone.mp3": {
+  "n": 524,
+  "voice": "clone",
+  "text": "[confident] Hotdogs lets up to eight players compete on the same track. Coordination is not required. Chaos is."
+ },
+ "525_liam.mp3": {
+  "n": 525,
+  "voice": "liam",
+  "text": "[upbeat] One bun. Eight sausages. Zero rules. Hotdogs is out now."
+ },
+ "526_sarah.mp3": {
+  "n": 526,
+  "voice": "sarah",
+  "text": "[casual] Looking to relax after a long day? Hotdogs will make you laugh, and then yell."
+ },
+ "527_ryan.mp3": {
+  "n": 527,
+  "voice": "ryan",
+  "text": "[excited] Hotdogs is a short-session game for people with short attention spans. And big dreams of mayo."
+ },
+ "528_kari.mp3": {
+  "n": 528,
+  "voice": "kari",
+  "text": "[warm] Hotdogs. Because every kitchen table deserves a little drama."
+ },
+ "529_matt.mp3": {
+  "n": 529,
+  "voice": "matt",
+  "text": "[amused] Don't take your friendships for granted. Test them with Hotdogs."
+ },
+ "530_clone.mp3": {
+  "n": 530,
+  "voice": "clone",
+  "text": "[confident] Hotdogs combines physics-based fun with simple controls and lots of food. It's the perfect party game."
+ },
+ "531_jessica.mp3": {
+  "n": 531,
+  "voice": "jessica",
+  "text": "[upbeat] Whether you're a casual gamer or a pro, Hotdogs is for you. It's easy, free, and silly."
+ },
+ "532_markn.mp3": {
+  "n": 532,
+  "voice": "markn",
+  "text": "[casual] Hotdogs: now with more cheese, more butter, and more falling."
+ },
+ "533_clone.mp3": {
+  "n": 533,
+  "voice": "clone",
+  "text": "[excited] A game about sausages. Seriously. Download it. You won't regret it. Maybe a little."
+ },
+ "534_liam.mp3": {
+  "n": 534,
+  "voice": "liam",
+  "text": "[warm] Why settle for a boring game night when you could have a sausage race? Hotdogs, free download."
+ },
+ "535_sarah.mp3": {
+  "n": 535,
+  "voice": "sarah",
+  "text": "[amused] Hotdogs. Pick a nickname. Join a room. Race for the bun. It's that simple."
+ },
+ "536_clone.mp3": {
+  "n": 536,
+  "voice": "clone",
+  "text": "[excited] Five things every sausage player knows. One: the stick is never your friend. Two: the cucumber is always lying. Three: Vasya will push you. Four: the bun is worth it. Five: you'll play one more round."
+ },
+ "537_liam.mp3": {
+  "n": 537,
+  "voice": "liam",
+  "text": "[deadpan] Three types of players. The runner, the shover, and the one on the floor. I'm the third."
+ },
+ "538_jessica.mp3": {
+  "n": 538,
+  "voice": "jessica",
+  "text": "[amused] Four stages of every race. Confidence. Hope. Panic. Floor."
+ },
+ "539_harry.mp3": {
+  "n": 539,
+  "voice": "harry",
+  "text": "[sarcastic] Top three ways to lose. One: fall off the table. Two: get shoved. Three: lose to a bot. I've done all three."
+ },
+ "540_russell.mp3": {
+  "n": 540,
+  "voice": "russell",
+  "text": "[laughs] Things I learned from this game: patience, timing, and how to scream in a very high pitch."
+ },
+ "541_laura.mp3": {
+  "n": 541,
+  "voice": "laura",
+  "text": "[confident] Top five obstacles ranked by how much I hate them. Five: toast. Four: butter. Three: ketchup. Two: pizza stick. One: cucumber. Obviously."
+ },
+ "542_clone.mp3": {
+  "n": 542,
+  "voice": "clone",
+  "text": "[excited] Three rules of the table. Never trust a friend. Never trust a cucumber. Never trust yourself."
+ },
+ "543_markd.mp3": {
+  "n": 543,
+  "voice": "markd",
+  "text": "[deadpan] Seven signs you're addicted to Hotdogs. You talk about mayo too much. You jump at the dinner table. You shove your cat. That's all I got."
+ },
+ "544_charlie.mp3": {
+  "n": 544,
+  "voice": "charlie",
+  "text": "[amused] Things you hear in a Hotdogs lobby. \"Wait for me.\" \"I won't push.\" \"I pushed.\" \"Rematch.\""
+ },
+ "545_kari.mp3": {
+  "n": 545,
+  "voice": "kari",
+  "text": "[sarcastic] Types of sausages in every lobby. The nice one. The one who pretends to be nice. And the one who's already won."
+ },
+ "546_ryan.mp3": {
+  "n": 546,
+  "voice": "ryan",
+  "text": "[laughs] Three phases of a friendship. Meeting. Bonding. Racing for the bun."
+ },
+ "547_sarah.mp3": {
+  "n": 547,
+  "voice": "sarah",
+  "text": "[confident] Four signs your friend is about to shove you. He's quiet. He's near. He's smiling. It's too late."
+ },
+ "548_clone.mp3": {
+  "n": 548,
+  "voice": "clone",
+  "text": "[excited] Top three sounds in the game. The jump. The shove. The mayo."
+ },
+ "549_markn.mp3": {
+  "n": 549,
+  "voice": "markn",
+  "text": "[deadpan] Five reasons to play Hotdogs. It's free. It's fast. It's funny. It's chaotic. It has mayo."
+ },
+ "550_matt.mp3": {
+  "n": 550,
+  "voice": "matt",
+  "text": "[amused] Things nobody tells you about being a sausage. It's lonely. It's slippery. And everyone wants to eat you."
+ },
+ "551_clone.mp3": {
+  "n": 551,
+  "voice": "clone",
+  "text": "[sarcastic] Three levels of skill. Beginner: you fall. Intermediate: you dodge. Advanced: you shove someone else into the fall."
+ },
+ "552_liam.mp3": {
+  "n": 552,
+  "voice": "liam",
+  "text": "[laughs] Top two things in life. Mayo. And making your friends fall."
+ },
+ "553_jessica.mp3": {
+  "n": 553,
+  "voice": "jessica",
+  "text": "[confident] Six ways to annoy your friends. Number one: win. The rest don't matter."
+ },
+ "554_harry.mp3": {
+  "n": 554,
+  "voice": "harry",
+  "text": "[excited] Things I say when I fall. \"Wait.\" \"No.\" \"What.\" \"Oh come on.\""
+ },
+ "555_russell.mp3": {
+  "n": 555,
+  "voice": "russell",
+  "text": "[deadpan] Three kinds of luck in this game. Good luck, bad luck, and cucumber luck."
+ },
+ "556_laura.mp3": {
+  "n": 556,
+  "voice": "laura",
+  "text": "[amused] Four people you'll meet in a lobby. The pro, the newbie, the troll, and the one who's already crying."
+ },
+ "557_clone.mp3": {
+  "n": 557,
+  "voice": "clone",
+  "text": "[sarcastic] Things you should never say in Hotdogs. \"I've got this.\" \"I'm sure it's safe.\" \"Nobody's behind me.\""
+ },
+ "558_markd.mp3": {
+  "n": 558,
+  "voice": "markd",
+  "text": "[laughs] Rules of the kitchen. One: don't touch the pizza. Two: don't touch the cucumber. Three: you will."
+ },
+ "559_charlie.mp3": {
+  "n": 559,
+  "voice": "charlie",
+  "text": "[confident] Two types of players. Those who say they never rage, and liars."
+ },
+ "560_kari.mp3": {
+  "n": 560,
+  "voice": "kari",
+  "text": "[excited] Five reasons I love this game. The mayo. The mayo. The mayo. The friends. The mayo."
+ },
+ "561_ryan.mp3": {
+  "n": 561,
+  "voice": "ryan",
+  "text": "[deadpan] Things that hurt more than falling off a table. Nothing. Nothing hurts more."
+ },
+ "562_sarah.mp3": {
+  "n": 562,
+  "voice": "sarah",
+  "text": "[amused] Three songs that describe my gameplay. \"Fall\", \"Fall again\", \"Why am I like this\"."
+ },
+ "563_clone.mp3": {
+  "n": 563,
+  "voice": "clone",
+  "text": "[sarcastic] Things I'm good at. Falling. Things I'm bad at. Everything else."
+ },
+ "564_markn.mp3": {
+  "n": 564,
+  "voice": "markn",
+  "text": "[laughs] The four seasons of Hotdogs. Spring: hope. Summer: rage. Fall: literally. Winter: mayo."
+ },
+ "565_matt.mp3": {
+  "n": 565,
+  "voice": "matt",
+  "text": "[confident] Things I want in life. A bun. A friend. A table. And a little bit of mayo."
+ },
+ "566_clone.mp3": {
+  "n": 566,
+  "voice": "clone",
+  "text": "[sad, philosophical] Sometimes I stand at the edge of the table and wonder: what's the point? Then I remember the mayo."
+ },
+ "567_liam.mp3": {
+  "n": 567,
+  "voice": "liam",
+  "text": "[whispers] We all fall eventually. The brave ones get back up."
+ },
+ "568_jessica.mp3": {
+  "n": 568,
+  "voice": "jessica",
+  "text": "[deadpan] Why do we run? Why do we jump? Why do we push? Because there's a bun at the end."
+ },
+ "569_harry.mp3": {
+  "n": 569,
+  "voice": "harry",
+  "text": "[sincere] I think the bun is a metaphor. I think. I'm a sausage. I'm not that smart."
+ },
+ "570_russell.mp3": {
+  "n": 570,
+  "voice": "russell",
+  "text": "[laughs] What if the real bun was the friends we made? Nah. It's the bun."
+ },
+ "571_laura.mp3": {
+  "n": 571,
+  "voice": "laura",
+  "text": "[thoughtful] A sausage has no choice. It runs, it jumps, it falls. That's destiny."
+ },
+ "572_clone.mp3": {
+  "n": 572,
+  "voice": "clone",
+  "text": "[sad, philosophical] They say the journey is more important than the destination. Whoever said that never had a bun."
+ },
+ "573_markd.mp3": {
+  "n": 573,
+  "voice": "markd",
+  "text": "[whispers] Falling is not failing. Falling is just a different way of landing."
+ },
+ "574_charlie.mp3": {
+  "n": 574,
+  "voice": "charlie",
+  "text": "[deadpan] In the end, we're all just sausages looking for a bun."
+ },
+ "575_kari.mp3": {
+  "n": 575,
+  "voice": "kari",
+  "text": "[sincere] I used to think winning was everything. Then I got mayo. Now I know it is."
+ },
+ "576_ryan.mp3": {
+  "n": 576,
+  "voice": "ryan",
+  "text": "[laughs] There's beauty in the fall. There's beauty in the shove. There's beauty in the bun."
+ },
+ "577_sarah.mp3": {
+  "n": 577,
+  "voice": "sarah",
+  "text": "[thoughtful] If a sausage falls in a kitchen and nobody hears it, did it really fall? Yes. I heard it. It was me."
+ },
+ "578_clone.mp3": {
+  "n": 578,
+  "voice": "clone",
+  "text": "[sad, philosophical] Be the sausage you want to see in the world. Or the sausage who pushes others. Both work."
+ },
+ "579_markn.mp3": {
+  "n": 579,
+  "voice": "markn",
+  "text": "[whispers] Don't let a cucumber define you."
+ },
+ "580_matt.mp3": {
+  "n": 580,
+  "voice": "matt",
+  "text": "[deadpan] Every sausage has a story. Mine ends on a floor."
+ },
+ "581_clone.mp3": {
+  "n": 581,
+  "voice": "clone",
+  "text": "[sincere] A sausage is a sausage. But a sausage with a dream is a threat."
+ },
+ "582_liam.mp3": {
+  "n": 582,
+  "voice": "liam",
+  "text": "[laughs] Nothing lasts forever. Not the table. Not the race. Not the mayo."
+ },
+ "583_jessica.mp3": {
+  "n": 583,
+  "voice": "jessica",
+  "text": "[thoughtful] When one table ends, another begins. There's always another round."
+ },
+ "584_harry.mp3": {
+  "n": 584,
+  "voice": "harry",
+  "text": "[sad, philosophical] I used to be afraid of heights. Now I'm a sausage on a table. Therapy works."
+ },
+ "585_russell.mp3": {
+  "n": 585,
+  "voice": "russell",
+  "text": "[whispers] It's okay to be last. Someone has to be."
+ },
+ "586_laura.mp3": {
+  "n": 586,
+  "voice": "laura",
+  "text": "[deadpan] Be kind to the sausage next to you. He might be about to push you."
+ },
+ "587_clone.mp3": {
+  "n": 587,
+  "voice": "clone",
+  "text": "[sincere] I don't need a friend. I need a bun."
+ },
+ "588_markd.mp3": {
+  "n": 588,
+  "voice": "markd",
+  "text": "[laughs] They told me to follow my dreams. I followed the bun. I fell."
+ },
+ "589_charlie.mp3": {
+  "n": 589,
+  "voice": "charlie",
+  "text": "[thoughtful] No sausage is an island. But every sausage is a table."
+ },
+ "590_kari.mp3": {
+  "n": 590,
+  "voice": "kari",
+  "text": "[sad, philosophical] The bun is not the end. It's just the beginning of the next race."
+ },
+ "591_clone.mp3": {
+  "n": 591,
+  "voice": "clone",
+  "text": "[excited] Download Hotdogs. It's free. It's fun. And it's the best thing you'll do today."
+ },
+ "592_liam.mp3": {
+  "n": 592,
+  "voice": "liam",
+  "text": "[casual] Send this to the friend you want to push off a table."
+ },
+ "593_jessica.mp3": {
+  "n": 593,
+  "voice": "jessica",
+  "text": "[upbeat] Tag your favorite sausage in the comments. Then shove him in the game."
+ },
+ "594_harry.mp3": {
+  "n": 594,
+  "voice": "harry",
+  "text": "[confident] Link in bio. Free download for Mac and Windows. Don't think. Just play."
+ },
+ "595_russell.mp3": {
+  "n": 595,
+  "voice": "russell",
+  "text": "[smug] Comment \"bun\" if you want to play with me. I'll send you the room code."
+ },
+ "596_laura.mp3": {
+  "n": 596,
+  "voice": "laura",
+  "text": "[laughs] If you want more videos like this, follow. If you don't, follow anyway."
+ },
+ "597_clone.mp3": {
+  "n": 597,
+  "voice": "clone",
+  "text": "[excited] Drop a mayo emoji if you've ever fallen off a cucumber."
+ },
+ "598_markd.mp3": {
+  "n": 598,
+  "voice": "markd",
+  "text": "[casual] Download it. Invite your friends. Ruin your friendships. Repeat."
+ },
+ "599_charlie.mp3": {
+  "n": 599,
+  "voice": "charlie",
+  "text": "[upbeat] Think you can beat me? Join my room. The code's in the comments."
+ },
+ "600_kari.mp3": {
+  "n": 600,
+  "voice": "kari",
+  "text": "[confident] Share this video with someone who needs a good laugh and a good shove."
+ },
+ "601_ryan.mp3": {
+  "n": 601,
+  "voice": "ryan",
+  "text": "[smug] Want to see more chaos? Hit follow. I'll bring the sausages."
+ },
+ "602_sarah.mp3": {
+  "n": 602,
+  "voice": "sarah",
+  "text": "[laughs] Download Hotdogs now. The bun is waiting. Seriously, hurry."
+ },
+ "603_clone.mp3": {
+  "n": 603,
+  "voice": "clone",
+  "text": "[excited] Which obstacle do you hate the most? Tell me in the comments. I'll tell you I hate it more."
+ },
+ "604_markn.mp3": {
+  "n": 604,
+  "voice": "markn",
+  "text": "[casual] Challenge your friends. Send them the link. Losers buy the mayo."
+ },
+ "605_matt.mp3": {
+  "n": 605,
+  "voice": "matt",
+  "text": "[upbeat] If you made it this far, you already love this game. Just download it."
+ },
+ "606_clone.mp3": {
+  "n": 606,
+  "voice": "clone",
+  "text": "[confident] Follow for more sausage nonsense. It's the only thing I'm good at."
+ },
+ "607_liam.mp3": {
+  "n": 607,
+  "voice": "liam",
+  "text": "[smug] Comment your best time. I'll tell you why it's worse than mine."
+ },
+ "608_jessica.mp3": {
+  "n": 608,
+  "voice": "jessica",
+  "text": "[laughs] Show this to a friend who says they're good at games. Watch them fall."
+ },
+ "609_harry.mp3": {
+  "n": 609,
+  "voice": "harry",
+  "text": "[excited] Save this video. When you're ready for a laugh, come back. The bun is still here."
+ },
+ "610_russell.mp3": {
+  "n": 610,
+  "voice": "russell",
+  "text": "[casual] One bun. One free game. Zero excuses. Go."
+ },
+ "611_clone.mp3": {
+  "n": 611,
+  "voice": "clone",
+  "text": "[deadpan] Okay my friend sent me a clip of himself winning and I need to say, that was a lobby full of bots. I checked. Dude."
+ },
+ "612_liam.mp3": {
+  "n": 612,
+  "voice": "liam",
+  "text": "[laughs nervously] Wait wait wait. [shouting] Is that me? Why am I screaming in this clip? I sound like a dying kettle."
+ },
+ "613_jessica.mp3": {
+  "n": 613,
+  "voice": "jessica",
+  "text": "[muttering] My roommate posted his win and said \"easy.\" Easy? [groans] You got pushed twice and landed on the bun by accident."
+ },
+ "614_harry.mp3": {
+  "n": 614,
+  "voice": "harry",
+  "text": "[muttering] Bro. BRO. [shouting] You just posted the clip where I fall in the ketchup? Delete it. Delete it right now."
+ },
+ "615_russell.mp3": {
+  "n": 615,
+  "voice": "russell",
+  "text": "[laughs nervously] Reacting to my friend's \"pro tips\" video. [under his breath] Tip one, don't jump. Okay. That's, that's literally the only way to move."
+ },
+ "616_laura.mp3": {
+  "n": 616,
+  "voice": "laura",
+  "text": "[sarcastic] Not the fourth clip of you getting yeeted off the toast."
+ },
+ "617_clone.mp3": {
+  "n": 617,
+  "voice": "clone",
+  "text": "[sarcastic] Dude's got a comeback arc. [inhales] Last week, zero wins. This week, three in a row. Who gave him the sauce."
+ },
+ "618_markd.mp3": {
+  "n": 618,
+  "voice": "markd",
+  "text": "[laughs] Okay I watched it five times and I still don't know how he dodged the pizza stick. [sighs] Is he cheating? He's cheating."
+ },
+ "619_charlie.mp3": {
+  "n": 619,
+  "voice": "charlie",
+  "text": "[sarcastic] My friend sent this at three a.m. with no caption. Just me, face down in butter. I love him. I hate him."
+ },
+ "620_kari.mp3": {
+  "n": 620,
+  "voice": "kari",
+  "text": "[muttering] Hold on. [laughs] Pause. Look at the bottom left of the screen. Is that a sausage mid-air, upside down? Why is that so funny?"
+ },
+ "621_ryan.mp3": {
+  "n": 621,
+  "voice": "ryan",
+  "text": "[out of breath] Watching my sister's gameplay and she is just, quietly, evil. [deadpan] She waits. She waits and then, boom, shove."
+ },
+ "622_sarah.mp3": {
+  "n": 622,
+  "voice": "sarah",
+  "text": "[sarcastic] This clip has two million views and I'm the guy who falls. [laughs nervously] I'm the guy. That's my whole career now."
+ },
+ "623_clone.mp3": {
+  "n": 623,
+  "voice": "clone",
+  "text": "[shouting] He said it was a fair fight. [laughs nervously] It was not a fair fight. There were four of us and one of him. Watch."
+ },
+ "624_markn.mp3": {
+  "n": 624,
+  "voice": "markn",
+  "text": "[deadpan] Okay okay okay, rate my friend's slide. [sighs] Ten out of ten. No notes. He slid like he had a plan. He did not have a plan."
+ },
+ "625_matt.mp3": {
+  "n": 625,
+  "voice": "matt",
+  "text": "[exasperated] Bruh."
+ },
+ "626_clone.mp3": {
+  "n": 626,
+  "voice": "clone",
+  "text": "[annoyed] My friend's reaction after he loses is better than any win I've ever had."
+ },
+ "627_liam.mp3": {
+  "n": 627,
+  "voice": "liam",
+  "text": "[laughs nervously] He edited the clip with sad music. [whispers] Sad music. I lost one round, man, it's not a funeral."
+ },
+ "628_jessica.mp3": {
+  "n": 628,
+  "voice": "jessica",
+  "text": "[shouting] If you send me one more clip of me crying in the lobby I'm blocking you. [laughs nervously] Okay send it. Send it."
+ },
+ "629_harry.mp3": {
+  "n": 629,
+  "voice": "harry",
+  "text": "[whispers] This is the greatest push in the history of this game. I am not exaggerating. Watch it again. Again."
+ },
+ "630_russell.mp3": {
+  "n": 630,
+  "voice": "russell",
+  "text": "[groans] Nope."
+ },
+ "631_laura.mp3": {
+  "n": 631,
+  "voice": "laura",
+  "text": "[groans] Replying to at big_mustard_mike, who said bots are cheating. Dude, bots don't cheat. You're just slow."
+ },
+ "632_clone.mp3": {
+  "n": 632,
+  "voice": "clone",
+  "text": "[groans] Replying to a comment that says this game is rigged. Yeah, it is. Rigged toward whoever shoves first."
+ },
+ "633_markd.mp3": {
+  "n": 633,
+  "voice": "markd",
+  "text": "[excited] Someone asked if there's a mac version. Yes. Mac and Windows, free, go."
+ },
+ "634_charlie.mp3": {
+  "n": 634,
+  "voice": "charlie",
+  "text": "[laughs nervously] You asked how I beat the pizza stick. Okay so, uh, you don't. You jump and you pray. That's the whole technique."
+ },
+ "635_kari.mp3": {
+  "n": 635,
+  "voice": "kari",
+  "text": "[sighs] Replying to at buttergoblin, you said I'm bad. [inhales] Correct. Thank you for noticing."
+ },
+ "636_ryan.mp3": {
+  "n": 636,
+  "voice": "ryan",
+  "text": "[sighs] Okay, so, somebody commented \"this looks fake.\" I swear to God this is real gameplay. Nobody could script this level of stupid."
+ },
+ "637_sarah.mp3": {
+  "n": 637,
+  "voice": "sarah",
+  "text": "[out of breath] Replying to a guy who says the fry mode is unfair. Of course it's unfair. That's why it's fun."
+ },
+ "638_clone.mp3": {
+  "n": 638,
+  "voice": "clone",
+  "text": "[muttering] Okay, I got a question. [groans] Can you play with your grandma? Yes. Mine did. She won. She's ruthless."
+ },
+ "639_markn.mp3": {
+  "n": 639,
+  "voice": "markn",
+  "text": "[deadpan] Replying to at sad_toast_99. [groans] Man, I'm sorry about the cucumber. We've all been there."
+ },
+ "640_matt.mp3": {
+  "n": 640,
+  "voice": "matt",
+  "text": "[laughs nervously] People keep asking how many players. [shouting] Eight. Eight sausages. One bun. Pure chaos."
+ },
+ "641_clone.mp3": {
+  "n": 641,
+  "voice": "clone",
+  "text": "[annoyed] Replying to \"first.\" Congrats. You were not first in the game though."
+ },
+ "642_liam.mp3": {
+  "n": 642,
+  "voice": "liam",
+  "text": "[out of breath] Somebody said \"this is just a Fall Guys clone.\" Bro. [deadpan] It's sausages. Look at it. It's sausages."
+ },
+ "643_jessica.mp3": {
+  "n": 643,
+  "voice": "jessica",
+  "text": "[sarcastic] Okay for the hundredth time, yes, you can push the other sausages. That's the whole point. Press E."
+ },
+ "644_harry.mp3": {
+  "n": 644,
+  "voice": "harry",
+  "text": "[deadpan] Replying to a hater. [groans] Hi. You watched the whole video. Thank you for the views."
+ },
+ "645_russell.mp3": {
+  "n": 645,
+  "voice": "russell",
+  "text": "[groans] You guys want a part two? Fine. But I'm warning you, I'm still bad."
+ },
+ "646_laura.mp3": {
+  "n": 646,
+  "voice": "laura",
+  "text": "[annoyed] To the person who typed \"who asked.\" Your mom. [whispers] In the lobby. Right after she shoved me."
+ },
+ "647_clone.mp3": {
+  "n": 647,
+  "voice": "clone",
+  "text": "[shouting] Replying to someone asking about the mayo. [deadpan] Yes, the winner gets mayo. No, I will not explain further."
+ },
+ "648_markd.mp3": {
+  "n": 648,
+  "voice": "markd",
+  "text": "[laughs] Wait, somebody said the butter is the worst obstacle. [sighs] No. No no no. The ketchup fountains. Ketchup fountains are worse. Fight me."
+ },
+ "649_charlie.mp3": {
+  "n": 649,
+  "voice": "charlie",
+  "text": "[excited] Replying to a comment from my own brother. [shouting] Don't, dude. Do not do this on my page."
+ },
+ "650_kari.mp3": {
+  "n": 650,
+  "voice": "kari",
+  "text": "[sighs] Is it multiplayer? Yes. Do you need friends? Also yes. Do you need good friends? Absolutely not."
+ },
+ "651_ryan.mp3": {
+  "n": 651,
+  "voice": "ryan",
+  "text": "[shouting] Someone asked if the bots are hard. [whispers] The hard ones will humble you in four seconds. I timed it."
+ },
+ "652_sarah.mp3": {
+  "n": 652,
+  "voice": "sarah",
+  "text": "[amused] Replying to you, yes you, who said this is the dumbest game ever. Link in bio. Prove it."
+ },
+ "653_clone.mp3": {
+  "n": 653,
+  "voice": "clone",
+  "text": "[whispers] Okay okay, the comments said I should try the fry mode with my eyes closed. Here goes nothing. Nope. Nope, done."
+ },
+ "654_markn.mp3": {
+  "n": 654,
+  "voice": "markn",
+  "text": "[groans] Replying to at kevin who said I lied about my win streak. Kevin. Kevin, I was there. You were there. You lost."
+ },
+ "655_matt.mp3": {
+  "n": 655,
+  "voice": "matt",
+  "text": "[exasperated] Thanks for the love, guys. Seriously. Also, still bad."
+ },
+ "656_clone.mp3": {
+  "n": 656,
+  "voice": "clone",
+  "text": "[muttering] Myth, you can't win without shoving. [laughs] Truth, you can, if the other seven sausages are busy shoving each other. Chaos is your friend."
+ },
+ "657_liam.mp3": {
+  "n": 657,
+  "voice": "liam",
+  "text": "[amused] Myth, the bots are dumb. Hard bots will clap you. They'll clap you and then they'll wave."
+ },
+ "658_jessica.mp3": {
+  "n": 658,
+  "voice": "jessica",
+  "text": "[out of breath] Myth, jumping is always safe. [shouting] Wrong. Jumping into a toast is just a slow fall."
+ },
+ "659_harry.mp3": {
+  "n": 659,
+  "voice": "harry",
+  "text": "[laughs] Truth, the best strategy is standing still and pretending you're not there. Sometimes."
+ },
+ "660_russell.mp3": {
+  "n": 660,
+  "voice": "russell",
+  "text": "[annoyed] Myth, only gamers can play this. [sighs] My dad played, and he is the least gamer person alive. He won."
+ },
+ "661_laura.mp3": {
+  "n": 661,
+  "voice": "laura",
+  "text": "[annoyed] Truth, the fry changes everything. The second you hold it, you're fast, and everybody wants you dead."
+ },
+ "662_clone.mp3": {
+  "n": 662,
+  "voice": "clone",
+  "text": "[groans] Myth, the mayo is just decoration. [laughs nervously] No. The mayo is the point. The mayo is the reason."
+ },
+ "663_markd.mp3": {
+  "n": 663,
+  "voice": "markd",
+  "text": "[annoyed] Truth, cheese stairs lie to you. They look easy. They are not easy."
+ },
+ "664_charlie.mp3": {
+  "n": 664,
+  "voice": "charlie",
+  "text": "[exasperated] Myth, you need good internet to play. [inhales] You just need a code with four letters and a friend with a pulse."
+ },
+ "665_kari.mp3": {
+  "n": 665,
+  "voice": "kari",
+  "text": "[shouting] Truth, you will cry at least once. That's normal."
+ },
+ "666_ryan.mp3": {
+  "n": 666,
+  "voice": "ryan",
+  "text": "[out of breath] Myth, pushing is rude. Pushing is the whole language of this game."
+ },
+ "667_sarah.mp3": {
+  "n": 667,
+  "voice": "sarah",
+  "text": "[laughs] Okay, myth, the pizza stick is random. It's not random. It's just mean."
+ },
+ "668_clone.mp3": {
+  "n": 668,
+  "voice": "clone",
+  "text": "[exasperated] Truth, nobody's ever won on their first try. And if you did, you're lying."
+ },
+ "669_markn.mp3": {
+  "n": 669,
+  "voice": "markn",
+  "text": "[shouting] Myth, big sausages win. [laughs] Size doesn't matter. Timing matters. Don't make this weird."
+ },
+ "670_matt.mp3": {
+  "n": 670,
+  "voice": "matt",
+  "text": "[laughs] Truth, the game is free. Which means you've got no excuse."
+ },
+ "671_clone.mp3": {
+  "n": 671,
+  "voice": "clone",
+  "text": "[exasperated] A random sausage in my lobby just typed \"sorry\" and then pushed me into the ketchup. [shouting] Sorry my ass."
+ },
+ "672_liam.mp3": {
+  "n": 672,
+  "voice": "liam",
+  "text": "[whispers] There's always one guy in the lobby who just stands there. [inhales] Doesn't move. Doesn't push. Just vibes. And he wins. Every time."
+ },
+ "673_jessica.mp3": {
+  "n": 673,
+  "voice": "jessica",
+  "text": "[groans] I met a sausage named Gary tonight. Gary shoved me. Gary then shoved his own friend. Gary has no loyalty."
+ },
+ "674_harry.mp3": {
+  "n": 674,
+  "voice": "harry",
+  "text": "[laughs] Okay, so I'm in a room with seven strangers, and somehow we're all screaming in the chat like we've known each other for years."
+ },
+ "675_russell.mp3": {
+  "n": 675,
+  "voice": "russell",
+  "text": "[sarcastic] Stranger from Brazil taught me how to dodge the pizza. [shouting] I don't speak Portuguese. He just kept saying \"pula.\" Pula. Okay."
+ },
+ "676_laura.mp3": {
+  "n": 676,
+  "voice": "laura",
+  "text": "[sarcastic] Whoever you are, kid in lobby four, you are a menace and I respect you."
+ },
+ "677_clone.mp3": {
+  "n": 677,
+  "voice": "clone",
+  "text": "[groans] A stranger gave me the code and said, don't tell anyone. And now there are eight of us. So much for secrets."
+ },
+ "678_markd.mp3": {
+  "n": 678,
+  "voice": "markd",
+  "text": "[out of breath] One minute I was alone. Next minute, seven people, one bun, and betrayal."
+ },
+ "679_charlie.mp3": {
+  "n": 679,
+  "voice": "charlie",
+  "text": "[deadpan] A girl in my lobby went on a seven round win streak. We all just stopped playing and watched."
+ },
+ "680_kari.mp3": {
+  "n": 680,
+  "voice": "kari",
+  "text": "[amused] The stranger who pushes you and then waits to see you fall. That guy has a plan. That guy needs therapy."
+ },
+ "681_ryan.mp3": {
+  "n": 681,
+  "voice": "ryan",
+  "text": "[groans] Strangers in the lobby are the best part of this. Nobody knows anyone and everybody's a liar."
+ },
+ "682_sarah.mp3": {
+  "n": 682,
+  "voice": "sarah",
+  "text": "[whispers] I was winning. I was literally one jump away. And this random guy goes, \"sorry bro.\" Don't say sorry. Don't."
+ },
+ "683_clone.mp3": {
+  "n": 683,
+  "voice": "clone",
+  "text": "[sarcastic] Somebody joined, said nothing, and just kept falling into the same ketchup fountain. [inhales] Eleven times. I think about him a lot."
+ },
+ "684_markn.mp3": {
+  "n": 684,
+  "voice": "markn",
+  "text": "[groans] A stranger said good game. After he pushed me off the toast. After. Good game."
+ },
+ "685_matt.mp3": {
+  "n": 685,
+  "voice": "matt",
+  "text": "[groans] Okay, no way, the guy I just beat is also from my city. [deadpan] Small world. Small, buttery world."
+ },
+ "686_clone.mp3": {
+  "n": 686,
+  "voice": "clone",
+  "text": "[laughs] You know it's a good lobby when everybody's laughing and nobody's winning."
+ },
+ "687_liam.mp3": {
+  "n": 687,
+  "voice": "liam",
+  "text": "[deadpan] New player in the lobby. Great. He's already screaming."
+ },
+ "688_jessica.mp3": {
+  "n": 688,
+  "voice": "jessica",
+  "text": "[deadpan] I let a stranger win, because he was clearly having a bad day. I don't regret it. A little."
+ },
+ "689_harry.mp3": {
+  "n": 689,
+  "voice": "harry",
+  "text": "[amused] Stranger danger, but it's a sausage and it's holding a fry."
+ },
+ "690_russell.mp3": {
+  "n": 690,
+  "voice": "russell",
+  "text": "[sighs] Anyone else queue up just to talk to strangers? No? Just me? Okay."
+ },
+ "691_laura.mp3": {
+  "n": 691,
+  "voice": "laura",
+  "text": "[exasperated] It's three in the morning and I'm in a lobby with strangers, and honestly, this is the best conversation I've had all week."
+ },
+ "692_clone.mp3": {
+  "n": 692,
+  "voice": "clone",
+  "text": "[excited] One more round. One more. I swear I said that two hours ago."
+ },
+ "693_markd.mp3": {
+  "n": 693,
+  "voice": "markd",
+  "text": "[amused] Midnight round. Everybody's tired. Everybody's loopy. Everybody's pushing everybody for no reason."
+ },
+ "694_charlie.mp3": {
+  "n": 694,
+  "voice": "charlie",
+  "text": "[sarcastic] Why do I get better at this game at two a.m.? [laughs] Is it the sleep deprivation? Is it the sausage energy? Don't answer."
+ },
+ "695_kari.mp3": {
+  "n": 695,
+  "voice": "kari",
+  "text": "[laughs] I told myself I'd sleep. I did not sleep. The bun was calling."
+ },
+ "696_ryan.mp3": {
+  "n": 696,
+  "voice": "ryan",
+  "text": "[deadpan] Okay, it's four a.m. [laughs nervously] I just lost to a tutorial bot. I'm done. I'm going to bed."
+ },
+ "697_sarah.mp3": {
+  "n": 697,
+  "voice": "sarah",
+  "text": "[muttering] Late night lobbies hit different. [laughs nervously] Everyone's quiet, then someone screams, then everyone screams."
+ },
+ "698_clone.mp3": {
+  "n": 698,
+  "voice": "clone",
+  "text": "[annoyed] The sun came up. [under his breath] We're still in the same lobby. Nobody has won twice. Nobody will."
+ },
+ "699_markn.mp3": {
+  "n": 699,
+  "voice": "markn",
+  "text": "[whispers] Whispering while gaming because my roommate's asleep. [sighs] Whisper shouting. This is the worst. I love it."
+ },
+ "700_matt.mp3": {
+  "n": 700,
+  "voice": "matt",
+  "text": "[exasperated] Nothing's funnier than a tired sausage."
+ },
+ "701_clone.mp3": {
+  "n": 701,
+  "voice": "clone",
+  "text": "[whispers] I've been playing since dinner. [groans] It's now breakfast. My back hurts. My fingers hurt. I'm winning."
+ },
+ "702_liam.mp3": {
+  "n": 702,
+  "voice": "liam",
+  "text": "[sarcastic] Three a.m. brain says, one more round. Eight a.m. brain says, who are you."
+ },
+ "703_jessica.mp3": {
+  "n": 703,
+  "voice": "jessica",
+  "text": "[shouting] Okay, last one. Last one. I mean it. I always mean it."
+ },
+ "704_harry.mp3": {
+  "n": 704,
+  "voice": "harry",
+  "text": "[sarcastic] Late night, low light, high stakes. And by high stakes I mean mayonnaise."
+ },
+ "705_russell.mp3": {
+  "n": 705,
+  "voice": "russell",
+  "text": "[excited] Still awake. Still falling off cheese."
+ },
+ "706_laura.mp3": {
+  "n": 706,
+  "voice": "laura",
+  "text": "[laughs] My dad just pushed me off a pizza and laughed for a full minute. [shouting] I'm thirty years old. I'm not okay."
+ },
+ "707_clone.mp3": {
+  "n": 707,
+  "voice": "clone",
+  "text": "[annoyed] Playing with my mom for the first time. [laughs] She picked the biggest sausage. She doesn't know it doesn't matter. Look at her go."
+ },
+ "708_markd.mp3": {
+  "n": 708,
+  "voice": "markd",
+  "text": "[laughs nervously] My six year old nephew beat me. [inhales] He's six. He doesn't even know what a bun is, he just knows to run."
+ },
+ "709_charlie.mp3": {
+  "n": 709,
+  "voice": "charlie",
+  "text": "[excited] Mom, don't, you're the one who taught me to be nice. [under his breath] Why are you shoving? Mom."
+ },
+ "710_kari.mp3": {
+  "n": 710,
+  "voice": "kari",
+  "text": "[shouting] My dad thinks E stands for \"excellent.\" So he just presses it all the time. It's a war crime."
+ },
+ "711_ryan.mp3": {
+  "n": 711,
+  "voice": "ryan",
+  "text": "[deadpan] Teaching my grandma how to jump. [laughs] She jumped once, fell off the cheese, and said \"oh, fun.\" She's a legend."
+ },
+ "712_sarah.mp3": {
+  "n": 712,
+  "voice": "sarah",
+  "text": "[excited] Kid in the lobby said \"get good\" and I said \"you get good.\" And then he beat me. [laughs nervously] I deserve this."
+ },
+ "713_clone.mp3": {
+  "n": 713,
+  "voice": "clone",
+  "text": "[excited] Mom just asked if the sausages feel pain. Mom, no. Mom. Please stop apologizing to them."
+ },
+ "714_markn.mp3": {
+  "n": 714,
+  "voice": "markn",
+  "text": "[whispers] My little brother is eight and he trash talks like he's thirty. [deadpan] Where did he learn this. Oh. From me."
+ },
+ "715_matt.mp3": {
+  "n": 715,
+  "voice": "matt",
+  "text": "[excited] Dad, you can't just stand on the bun. You have to, like, win. Dad. Dad."
+ },
+ "716_clone.mp3": {
+  "n": 716,
+  "voice": "clone",
+  "text": "[sighs] Playing with my kids tonight. They're ruthless. I'm so proud. And so scared."
+ },
+ "717_liam.mp3": {
+  "n": 717,
+  "voice": "liam",
+  "text": "[excited] My mom won her first round and cried. [under his breath] Happy tears. I've never been so jealous."
+ },
+ "718_jessica.mp3": {
+  "n": 718,
+  "voice": "jessica",
+  "text": "[amused] Dad says he's too old for games and then plays six hours straight. Sure."
+ },
+ "719_harry.mp3": {
+  "n": 719,
+  "voice": "harry",
+  "text": "[out of breath] Parents learning the controls, part one. [groans] Mom goes, \"which one is the jump button?\" It's the space bar, Mom."
+ },
+ "720_russell.mp3": {
+  "n": 720,
+  "voice": "russell",
+  "text": "[amused] Little cousin walked in and just went full chaos. No hesitation. Zero fear. I want to be her."
+ },
+ "721_laura.mp3": {
+  "n": 721,
+  "voice": "laura",
+  "text": "[exasperated] My dad pressed push on me and then apologized. In the middle of a fry round. He apologized to a sausage."
+ },
+ "722_clone.mp3": {
+  "n": 722,
+  "voice": "clone",
+  "text": "[exasperated] Okay, family game night is officially banned after what happened with the butter."
+ },
+ "723_markd.mp3": {
+  "n": 723,
+  "voice": "markd",
+  "text": "[laughs nervously] Mom, you cannot ground me for pushing you. It's in the game."
+ },
+ "724_charlie.mp3": {
+  "n": 724,
+  "voice": "charlie",
+  "text": "[laughs nervously] My nephew just taught me a trick and I'm too proud to admit it worked."
+ },
+ "725_kari.mp3": {
+  "n": 725,
+  "voice": "kari",
+  "text": "[amused] Parents, if you're ever scared of your kids' games, just play one round. [under his breath] You'll cry laughing."
+ },
+ "726_ryan.mp3": {
+  "n": 726,
+  "voice": "ryan",
+  "text": "[muttering] I lost because, uh, my chair was weird. [sighs] And the room was too bright. And, okay, fine, the cucumber got me."
+ },
+ "727_sarah.mp3": {
+  "n": 727,
+  "voice": "sarah",
+  "text": "[amused] It was lag. It was definitely lag. It was not me, it's never me."
+ },
+ "728_clone.mp3": {
+  "n": 728,
+  "voice": "clone",
+  "text": "[out of breath] My keyboard is broken. It's not broken. I'm just bad."
+ },
+ "729_markn.mp3": {
+  "n": 729,
+  "voice": "markn",
+  "text": "[laughs nervously] I would have won if the toast hadn't been there. Toast is the problem."
+ },
+ "730_matt.mp3": {
+  "n": 730,
+  "voice": "matt",
+  "text": "[deadpan] I was distracted. My cat did something. I don't know what. But I lost."
+ },
+ "731_clone.mp3": {
+  "n": 731,
+  "voice": "clone",
+  "text": "[amused] Okay, in my defense, I was holding a sandwich."
+ },
+ "732_liam.mp3": {
+  "n": 732,
+  "voice": "liam",
+  "text": "[groans] The sun was in my eyes. I'm indoors. It was the monitor sun."
+ },
+ "733_jessica.mp3": {
+  "n": 733,
+  "voice": "jessica",
+  "text": "[shouting] I let him win. I swear. It was a strategy. A strategy to lose, apparently."
+ },
+ "734_harry.mp3": {
+  "n": 734,
+  "voice": "harry",
+  "text": "[laughs] I wasn't even trying. [under his breath] I was testing the physics. Of the cheese. Fall number nine, still testing."
+ },
+ "735_russell.mp3": {
+  "n": 735,
+  "voice": "russell",
+  "text": "[annoyed] It's the mouse. The mouse is trash. Don't look at my hands."
+ },
+ "736_laura.mp3": {
+  "n": 736,
+  "voice": "laura",
+  "text": "[sarcastic] Okay, so technically he pushed me before the round started. Technically."
+ },
+ "737_clone.mp3": {
+  "n": 737,
+  "voice": "clone",
+  "text": "[groans] The game cheated. [shouting] I'm calling it. I want a refund. It's free. I still want a refund."
+ },
+ "738_markd.mp3": {
+  "n": 738,
+  "voice": "markd",
+  "text": "[muttering] It's not me, it's my sausage. He has no discipline."
+ },
+ "739_charlie.mp3": {
+  "n": 739,
+  "voice": "charlie",
+  "text": "[annoyed] I was tired. [under his breath] I was hungry. I was sad. And I was holding the controller wrong."
+ },
+ "740_kari.mp3": {
+  "n": 740,
+  "voice": "kari",
+  "text": "[whispers] Whatever. I'd win if the bots weren't so good at pushing."
+ },
+ "741_ryan.mp3": {
+  "n": 741,
+  "voice": "ryan",
+  "text": "[annoyed] I'd have made it, but my roommate walked in. He made eye contact. I got spooked."
+ },
+ "742_sarah.mp3": {
+  "n": 742,
+  "voice": "sarah",
+  "text": "[groans] Not my fault, not my fault. It's not my fault. Okay it's my fault."
+ },
+ "743_clone.mp3": {
+  "n": 743,
+  "voice": "clone",
+  "text": "[deadpan] I lost on purpose to see what happens. Nothing happened. I just lost."
+ },
+ "744_markn.mp3": {
+  "n": 744,
+  "voice": "markn",
+  "text": "[sighs] My excuse is that the game is hard. And that's the whole excuse."
+ },
+ "745_matt.mp3": {
+  "n": 745,
+  "voice": "matt",
+  "text": "[whispers] Bro, I swear I had it. It was in my hands. The bun was right there."
+ },
+ "746_clone.mp3": {
+  "n": 746,
+  "voice": "clone",
+  "text": "[laughs nervously] Okay so this sausage just flew. [whispers] Like, actually flew. Over the whole map. Is this a feature? Is it a feature?"
+ },
+ "747_liam.mp3": {
+  "n": 747,
+  "voice": "liam",
+  "text": "[amused] I got launched by a toast. A toast! Why does toast have this much power."
+ },
+ "748_jessica.mp3": {
+  "n": 748,
+  "voice": "jessica",
+  "text": "[annoyed] There's a bug where if you jump near the butter at the right angle you just, uh, spin. [whispers] Forever. Look at him go."
+ },
+ "749_harry.mp3": {
+  "n": 749,
+  "voice": "harry",
+  "text": "[shouting] My sausage clipped through the cheese and now I'm under the map. Hi. Help."
+ },
+ "750_russell.mp3": {
+  "n": 750,
+  "voice": "russell",
+  "text": "[amused] Wait. Did you see that? [inhales] The bun just moved. The bun is not supposed to move."
+ },
+ "751_laura.mp3": {
+  "n": 751,
+  "voice": "laura",
+  "text": "[shouting] Physics, in this game, is more like a suggestion."
+ },
+ "752_clone.mp3": {
+  "n": 752,
+  "voice": "clone",
+  "text": "[muttering] He pushed me one inch and I flew across the screen. [inhales] One inch. That's science?"
+ },
+ "753_markd.mp3": {
+  "n": 753,
+  "voice": "markd",
+  "text": "[sighs] Two sausages collided mid-air and just stuck together. A sausage hug. Beautiful."
+ },
+ "754_charlie.mp3": {
+  "n": 754,
+  "voice": "charlie",
+  "text": "[excited] I fell off the map and landed back on the map. Back on the map. What."
+ },
+ "755_kari.mp3": {
+  "n": 755,
+  "voice": "kari",
+  "text": "[laughs] Glitch of the day, a pickle that bounces forever. Go see it. Please."
+ },
+ "756_ryan.mp3": {
+  "n": 756,
+  "voice": "ryan",
+  "text": "[deadpan] The ketchup fountain just launched me like a rocket, and I won because of it. I will not be apologizing."
+ },
+ "757_sarah.mp3": {
+  "n": 757,
+  "voice": "sarah",
+  "text": "[annoyed] Fun fact, you can sometimes slide through a toast. Nobody knows why. Don't ask the dev."
+ },
+ "758_clone.mp3": {
+  "n": 758,
+  "voice": "clone",
+  "text": "[sighs] My sausage stood perfectly still on the pizza stick and didn't fall. Why. How."
+ },
+ "759_markn.mp3": {
+  "n": 759,
+  "voice": "markn",
+  "text": "[sarcastic] There's a spot near the end where you spin, and I'm pretty sure it's cursed."
+ },
+ "760_matt.mp3": {
+  "n": 760,
+  "voice": "matt",
+  "text": "[out of breath] I got stuck on a cheese stair and just vibrated for ten seconds."
+ },
+ "761_clone.mp3": {
+  "n": 761,
+  "voice": "clone",
+  "text": "[deadpan] Okay, sausage ragdoll physics, appreciation post. You're welcome."
+ },
+ "762_liam.mp3": {
+  "n": 762,
+  "voice": "liam",
+  "text": "[annoyed] Why is this the funniest bug I've ever seen? [deadpan] He's sliding backwards. With confidence."
+ },
+ "763_jessica.mp3": {
+  "n": 763,
+  "voice": "jessica",
+  "text": "[sighs] A bot ran into a wall for the entire round. And it still came second."
+ },
+ "764_harry.mp3": {
+  "n": 764,
+  "voice": "harry",
+  "text": "[muttering] Bug or feature? I don't care. I won."
+ },
+ "765_russell.mp3": {
+  "n": 765,
+  "voice": "russell",
+  "text": "[laughs nervously] The push has a hitbox that's honestly just emotional."
+ },
+ "766_laura.mp3": {
+  "n": 766,
+  "voice": "laura",
+  "text": "[laughs] Theory, the bun is a cult leader, and we're all just sausages who wandered into it."
+ },
+ "767_clone.mp3": {
+  "n": 767,
+  "voice": "clone",
+  "text": "[shouting] Theory, the mayo is the reward because every sausage secretly wants to be a sandwich. [deadpan] Think about it."
+ },
+ "768_markd.mp3": {
+  "n": 768,
+  "voice": "markd",
+  "text": "[annoyed] Okay, hear me out. Cheese stairs are a metaphor for corporate ladders."
+ },
+ "769_charlie.mp3": {
+  "n": 769,
+  "voice": "charlie",
+  "text": "[annoyed] What if the fry isn't a power? What if it's a curse? Everyone who holds it gets chased. Think about that."
+ },
+ "770_kari.mp3": {
+  "n": 770,
+  "voice": "kari",
+  "text": "[groans] Theory, the bots are just dead players. [groans] They keep running. They never stop. They know too much."
+ },
+ "771_ryan.mp3": {
+  "n": 771,
+  "voice": "ryan",
+  "text": "[annoyed] If the toast is a wall and the butter is a floor, then what are we? Dinner."
+ },
+ "772_sarah.mp3": {
+  "n": 772,
+  "voice": "sarah",
+  "text": "[sighs] Theory, the ketchup fountains are blood. [inhales] Okay, no. It's ketchup. I'm just saying."
+ },
+ "773_clone.mp3": {
+  "n": 773,
+  "voice": "clone",
+  "text": "[laughs] What if every round, a new sausage dies, and we just don't talk about it?"
+ },
+ "774_markn.mp3": {
+  "n": 774,
+  "voice": "markn",
+  "text": "[laughs] Theory, the pizza stick is God. It spins. It decides. It does not care."
+ },
+ "775_matt.mp3": {
+  "n": 775,
+  "voice": "matt",
+  "text": "[laughs] I don't have a theory. I just think the pickle is up to something."
+ },
+ "776_clone.mp3": {
+  "n": 776,
+  "voice": "clone",
+  "text": "[groans] Day in the life of a sausage. Wake up. Get pushed. Fall. Climb. Get pushed again. Dinner."
+ },
+ "777_liam.mp3": {
+  "n": 777,
+  "voice": "liam",
+  "text": "[exasperated] Seven a.m., sizzling. Eight a.m., stairs. Nine a.m., betrayal. Ten a.m., more stairs."
+ },
+ "778_jessica.mp3": {
+  "n": 778,
+  "voice": "jessica",
+  "text": "[groans] Being a sausage means one thing. [under his breath] Somebody wants you. Somebody always wants you."
+ },
+ "779_harry.mp3": {
+  "n": 779,
+  "voice": "harry",
+  "text": "[whispers] Morning routine of a sausage. Stretch, roll, slip, scream."
+ },
+ "780_russell.mp3": {
+  "n": 780,
+  "voice": "russell",
+  "text": "[out of breath] Every sausage dreams of the bun. Most of them never get there. Respect to the ones who tried."
+ },
+ "781_laura.mp3": {
+  "n": 781,
+  "voice": "laura",
+  "text": "[whispers] A day in the life of a sausage, but make it emotional. [inhales] I wake up, I'm hungry, I look at the bun, and I know I'll lose."
+ },
+ "782_clone.mp3": {
+  "n": 782,
+  "voice": "clone",
+  "text": "[whispers] Lunch break for a sausage is just another round."
+ },
+ "783_markd.mp3": {
+  "n": 783,
+  "voice": "markd",
+  "text": "[shouting] The sausage's biggest fear isn't the pizza. It's other sausages."
+ },
+ "784_charlie.mp3": {
+  "n": 784,
+  "voice": "charlie",
+  "text": "[out of breath] If I were a sausage, I'd win once and retire."
+ },
+ "785_kari.mp3": {
+  "n": 785,
+  "voice": "kari",
+  "text": "[sighs] Imagine waking up every day and the only goal is to get into a bread. That's basically my commute."
+ },
+ "786_ryan.mp3": {
+  "n": 786,
+  "voice": "ryan",
+  "text": "[excited] Tuesday, sausage version. Fall, climb, shove, fall, climb, shove."
+ },
+ "787_sarah.mp3": {
+  "n": 787,
+  "voice": "sarah",
+  "text": "[laughs nervously] Sausage retirement plan. One win and a lifetime supply of mayo."
+ },
+ "788_clone.mp3": {
+  "n": 788,
+  "voice": "clone",
+  "text": "[laughs] Being a sausage is stressful. Nobody tells you that."
+ },
+ "789_markn.mp3": {
+  "n": 789,
+  "voice": "markn",
+  "text": "[deadpan] Sausage mindfulness. Breathe in. Breathe out. Don't get pushed."
+ },
+ "790_matt.mp3": {
+  "n": 790,
+  "voice": "matt",
+  "text": "[excited] End of the day. Another loss. Another cup of ketchup. Tomorrow I rise."
+ },
+ "791_clone.mp3": {
+  "n": 791,
+  "voice": "clone",
+  "text": "[deadpan] This game is basically the Olympics. Just with more condiments and way less dignity."
+ },
+ "792_liam.mp3": {
+  "n": 792,
+  "voice": "liam",
+  "text": "[exasperated] If track and field and a bar fight had a baby, it would be this."
+ },
+ "793_jessica.mp3": {
+  "n": 793,
+  "voice": "jessica",
+  "text": "[deadpan] It's like rugby, except everyone's a sausage and nobody's wearing shoes."
+ },
+ "794_harry.mp3": {
+  "n": 794,
+  "voice": "harry",
+  "text": "[whispers] Soccer has penalties. [shouting] This game has penalties too. They're called other players."
+ },
+ "795_russell.mp3": {
+  "n": 795,
+  "voice": "russell",
+  "text": "[sarcastic] Hurdles, but the hurdles are food. [sighs] And the other runners are trying to kill you."
+ },
+ "796_laura.mp3": {
+  "n": 796,
+  "voice": "laura",
+  "text": "[out of breath] Basketball players practice for years. [deadpan] I practice for a week and I still can't jump over a cucumber."
+ },
+ "797_clone.mp3": {
+  "n": 797,
+  "voice": "clone",
+  "text": "[out of breath] Marathon, but you're a sausage, and you're being chased by a pizza."
+ },
+ "798_markd.mp3": {
+  "n": 798,
+  "voice": "markd",
+  "text": "[annoyed] If sumo wrestlers had a mayonnaise obsession, this would be their game."
+ },
+ "799_charlie.mp3": {
+  "n": 799,
+  "voice": "charlie",
+  "text": "[groans] It's wrestling. It's racing. It's chaos. It's lunch."
+ },
+ "800_kari.mp3": {
+  "n": 800,
+  "voice": "kari",
+  "text": "[amused] A relay race would be easier. At least in a relay, people trust each other."
+ },
+ "801_ryan.mp3": {
+  "n": 801,
+  "voice": "ryan",
+  "text": "[amused] Gymnasts would hate this. Zero form, zero grace, maximum falling."
+ },
+ "802_sarah.mp3": {
+  "n": 802,
+  "voice": "sarah",
+  "text": "[sighs] Boxing has rounds. This has rounds. The punches are just, uh, shoves."
+ },
+ "803_clone.mp3": {
+  "n": 803,
+  "voice": "clone",
+  "text": "[deadpan] Football fans scream at the screen. Sausage fans scream at the bun."
+ },
+ "804_markn.mp3": {
+  "n": 804,
+  "voice": "markn",
+  "text": "[laughs nervously] Skiing, but on cheese. Downhill? Nope. Uphill."
+ },
+ "805_matt.mp3": {
+  "n": 805,
+  "voice": "matt",
+  "text": "[annoyed] If this were an Olympic event, I'd get a participation trophy and a mayo stain."
+ },
+ "806_clone.mp3": {
+  "n": 806,
+  "voice": "clone",
+  "text": "[exasperated] Remember when we used to play flash games till two a.m.? [under his breath] This is that feeling. This is exactly that feeling."
+ },
+ "807_liam.mp3": {
+  "n": 807,
+  "voice": "liam",
+  "text": "[groans] This game gives me the same vibe as school computer labs. Pure chaos, zero teachers."
+ },
+ "808_jessica.mp3": {
+  "n": 808,
+  "voice": "jessica",
+  "text": "[shouting] Takes me back to my cousin's basement, six controllers, nobody winning."
+ },
+ "809_harry.mp3": {
+  "n": 809,
+  "voice": "harry",
+  "text": "[shouting] You ever just miss yelling with your friends over a stupid game? [under his breath] I do. That's why I'm here."
+ },
+ "810_russell.mp3": {
+  "n": 810,
+  "voice": "russell",
+  "text": "[exasperated] Childhood me would have lost his mind over this. [shouting] Adult me is also losing his mind. Just quieter."
+ },
+ "811_laura.mp3": {
+  "n": 811,
+  "voice": "laura",
+  "text": "[whispers] Remember couch co-op? [laughs nervously] Remember punching your brother? This is that, but online and with sausages."
+ },
+ "812_clone.mp3": {
+  "n": 812,
+  "voice": "clone",
+  "text": "[sarcastic] Summer vacation energy. Pizza, friends, and a game that doesn't make sense."
+ },
+ "813_markd.mp3": {
+  "n": 813,
+  "voice": "markd",
+  "text": "[sighs] This is the game I'd have begged my parents to download. Free, dumb, perfect."
+ },
+ "814_charlie.mp3": {
+  "n": 814,
+  "voice": "charlie",
+  "text": "[annoyed] Missing the days when games were just fun. Then I found this."
+ },
+ "815_kari.mp3": {
+  "n": 815,
+  "voice": "kari",
+  "text": "[groans] The good old days weren't that good. But this is."
+ },
+ "816a_liam.mp3": {
+  "n": "816a",
+  "voice": "liam",
+  "text": "[exasperated] Okay okay okay, ready? Three, two, one, go!"
+ },
+ "816b_jessica.mp3": {
+  "n": "816b",
+  "voice": "jessica",
+  "text": "[shouting] You pushed me! You pushed me before the countdown ended!"
+ },
+ "817a_harry.mp3": {
+  "n": "817a",
+  "voice": "harry",
+  "text": "[laughs] Dude, I'm literally on the bun right now. Look. Look at my sausage."
+ },
+ "817b_laura.mp3": {
+  "n": "817b",
+  "voice": "laura",
+  "text": "[muttering] Yeah, and I'm about to shove you off it. Bye."
+ },
+ "818a_charlie.mp3": {
+  "n": "818a",
+  "voice": "charlie",
+  "text": "[sarcastic] Mom, can I show you a game?"
+ },
+ "818b_kari.mp3": {
+  "n": "818b",
+  "voice": "kari",
+  "text": "[annoyed] Sure, honey. Wait, why is it a sausage? Why is it screaming?"
+ },
+ "819a_ryan.mp3": {
+  "n": "819a",
+  "voice": "ryan",
+  "text": "[out of breath] I'm sorry. I'm so sorry. I didn't mean to push you off."
+ },
+ "819b_sarah.mp3": {
+  "n": "819b",
+  "voice": "sarah",
+  "text": "[sarcastic] You pressed the button four times. Four!"
+ },
+ "820a_markd.mp3": {
+  "n": "820a",
+  "voice": "markd",
+  "text": "[laughs] Do you think the bun likes us?"
+ },
+ "820b_jessica.mp3": {
+  "n": "820b",
+  "voice": "jessica",
+  "text": "[laughs nervously] It's bread. It doesn't think. Don't push me."
+ },
+ "821a_russell.mp3": {
+  "n": "821a",
+  "voice": "russell",
+  "text": "[shouting] Be honest. Am I bad?"
+ },
+ "821b_kari.mp3": {
+  "n": "821b",
+  "voice": "kari",
+  "text": "[exasperated] Dude. You fell off the first stair. Twice. In the tutorial."
+ },
+ "822a_liam.mp3": {
+  "n": "822a",
+  "voice": "liam",
+  "text": "[groans] Who said I couldn't win?"
+ },
+ "822b_jessica.mp3": {
+  "n": "822b",
+  "voice": "jessica",
+  "text": "[annoyed] Everyone. Literally everyone. Even the bots."
+ },
+ "823a_harry.mp3": {
+  "n": "823a",
+  "voice": "harry",
+  "text": "[amused] You owe me an apology."
+ },
+ "823b_laura.mp3": {
+  "n": "823b",
+  "voice": "laura",
+  "text": "[out of breath] For what? You fell. I just watched."
+ },
+ "824a_charlie.mp3": {
+  "n": "824a",
+  "voice": "charlie",
+  "text": "[whispers] Rematch. Right now."
+ },
+ "824b_kari.mp3": {
+  "n": "824b",
+  "voice": "kari",
+  "text": "[annoyed] Dude, it's two a.m. We have work."
+ },
+ "825a_ryan.mp3": {
+  "n": "825a",
+  "voice": "ryan",
+  "text": "[exasperated] I let you win."
+ },
+ "825b_sarah.mp3": {
+  "n": "825b",
+  "voice": "sarah",
+  "text": "[deadpan] You pushed me into ketchup. Twice."
+ },
+ "826a_markd.mp3": {
+  "n": "826a",
+  "voice": "markd",
+  "text": "[annoyed] Chat, am I washed?"
+ },
+ "826b_jessica.mp3": {
+  "n": "826b",
+  "voice": "jessica",
+  "text": "[laughs] Chat says yes. Chat says very much yes."
+ },
+ "827a_russell.mp3": {
+  "n": "827a",
+  "voice": "russell",
+  "text": "[sarcastic] Wait, there's a code? Is it four letters?"
+ },
+ "827b_kari.mp3": {
+  "n": "827b",
+  "voice": "kari",
+  "text": "[sighs] Yes. And no, you can't tell your ex."
+ },
+ "828a_liam.mp3": {
+  "n": "828a",
+  "voice": "liam",
+  "text": "[laughs nervously] Honey, why are you yelling at a sausage?"
+ },
+ "828b_jessica.mp3": {
+  "n": "828b",
+  "voice": "jessica",
+  "text": "[excited] He pushed me! I swear, he pushed me!"
+ },
+ "829a_harry.mp3": {
+  "n": "829a",
+  "voice": "harry",
+  "text": "[whispers] Teach me how to jump."
+ },
+ "829b_laura.mp3": {
+  "n": "829b",
+  "voice": "laura",
+  "text": "[laughs] Okay. You press the space bar. That's it. That's the whole lesson."
+ },
+ "830a_charlie.mp3": {
+  "n": "830a",
+  "voice": "charlie",
+  "text": "[deadpan] Is it okay if I just stand here?"
+ },
+ "830b_kari.mp3": {
+  "n": "830b",
+  "voice": "kari",
+  "text": "[shouting] No. Move. They're coming. Run!"
+ },
+ "831_ryan.mp3": {
+  "n": 831,
+  "voice": "ryan",
+  "text": "[annoyed] You've seen the hot dog trend. [whispers] Now play the hot dog game. Just, uh, with way more falling."
+ },
+ "832_sarah.mp3": {
+  "n": 832,
+  "voice": "sarah",
+  "text": "[annoyed] Everyone's posting hot dogs. [groans] I'm posting a sausage fighting for its life. Which is more relatable?"
+ },
+ "833_clone.mp3": {
+  "n": 833,
+  "voice": "clone",
+  "text": "[laughs] Mayo trend? Cool. Here's the game where mayo is the grand prize."
+ },
+ "834_markn.mp3": {
+  "n": 834,
+  "voice": "markn",
+  "text": "[annoyed] If you're doing the hot dog challenge, upgrade. Play the game. Win the bun."
+ },
+ "835_matt.mp3": {
+  "n": 835,
+  "voice": "matt",
+  "text": "[excited] They said \"put mayo on everything.\" I put mayo on my victory screen."
+ },
+ "836_clone.mp3": {
+  "n": 836,
+  "voice": "clone",
+  "text": "[sarcastic] Hot dog or sandwich? Neither. It's a racer."
+ },
+ "837_liam.mp3": {
+  "n": 837,
+  "voice": "liam",
+  "text": "[sarcastic] This is not the hot dog trend you were looking for. It's better."
+ },
+ "838_jessica.mp3": {
+  "n": 838,
+  "voice": "jessica",
+  "text": "[muttering] Everyone knows the hot dog sound. Now hear the hot dog scream."
+ },
+ "839_harry.mp3": {
+  "n": 839,
+  "voice": "harry",
+  "text": "[exasperated] A hot dog, a bun, a bottle of mayo, and nine ways to lose. Welcome."
+ },
+ "840_russell.mp3": {
+  "n": 840,
+  "voice": "russell",
+  "text": "[sighs] Duet this with your own hot dog fail. I dare you."
+ },
+ "841_laura.mp3": {
+  "n": 841,
+  "voice": "laura",
+  "text": "[groans] The mayo dance? Nope. It's the mayo celebration. Only winners get it."
+ },
+ "842_clone.mp3": {
+  "n": 842,
+  "voice": "clone",
+  "text": "[exasperated] Jealous of people who just eat hot dogs. I'm over here, losing to one."
+ },
+ "843_markd.mp3": {
+  "n": 843,
+  "voice": "markd",
+  "text": "[groans] Who needs a trend when you can have a sausage with a dream?"
+ },
+ "844_charlie.mp3": {
+  "n": 844,
+  "voice": "charlie",
+  "text": "[annoyed] Stitch this with your worst fall. Seriously."
+ },
+ "845_kari.mp3": {
+  "n": 845,
+  "voice": "kari",
+  "text": "[shouting] Put your hot dog emoji in the comments if you've ever lost to a cucumber."
+ },
+ "846_ryan.mp3": {
+  "n": 846,
+  "voice": "ryan",
+  "text": "[sighs] That awkward moment when everybody pushes you at the same time and nobody says anything."
+ },
+ "847_sarah.mp3": {
+  "n": 847,
+  "voice": "sarah",
+  "text": "[deadpan] Silence in the lobby. [groans] Nobody's pressing E. Somebody's about to break. There he goes."
+ },
+ "848_clone.mp3": {
+  "n": 848,
+  "voice": "clone",
+  "text": "[sighs] Awkward. I just won and nobody's cheering. Okay. Cool. Cool cool cool."
+ },
+ "849_markn.mp3": {
+  "n": 849,
+  "voice": "markn",
+  "text": "[out of breath] When you push a stranger and he waves at you. Why is that scarier than if he'd pushed back?"
+ },
+ "850_matt.mp3": {
+  "n": 850,
+  "voice": "matt",
+  "text": "[whispers] One on one. First to the bun. No pushing. Okay, I lied. Pushing."
+ },
+ "851_clone.mp3": {
+  "n": 851,
+  "voice": "clone",
+  "text": "[amused] Duel at dawn. Two sausages, one bun, zero rules."
+ },
+ "852_liam.mp3": {
+  "n": 852,
+  "voice": "liam",
+  "text": "[amused] Okay, I challenge you. Best of five. Loser has to eat a hot dog on camera."
+ },
+ "853_jessica.mp3": {
+  "n": 853,
+  "voice": "jessica",
+  "text": "[sarcastic] My friends made a tournament bracket and I got eliminated in round one. By my cousin. By the child."
+ },
+ "854_harry.mp3": {
+  "n": 854,
+  "voice": "harry",
+  "text": "[annoyed] Tournament rules, no crying. Everybody cried."
+ },
+ "855_russell.mp3": {
+  "n": 855,
+  "voice": "russell",
+  "text": "[sighs] Final round. Eight players. Five minutes. Three of them are bots. One of them is my ex. Wish me luck."
+ },
+ "856_laura.mp3": {
+  "n": 856,
+  "voice": "laura",
+  "text": "[muttering] Rematch. Please. I'll give you my mayo."
+ },
+ "857_clone.mp3": {
+  "n": 857,
+  "voice": "clone",
+  "text": "[shouting] Okay, I admit it. I lost. I want a rematch. And I want you to say sorry."
+ },
+ "858_markd.mp3": {
+  "n": 858,
+  "voice": "markd",
+  "text": "[laughs] I'm sorry I pushed you. I'm sorry I laughed. I'm not sorry I won."
+ },
+ "859_charlie.mp3": {
+  "n": 859,
+  "voice": "charlie",
+  "text": "[whispers] Okay, we're even now. Until the next round."
+ },
+ "860_kari.mp3": {
+  "n": 860,
+  "voice": "kari",
+  "text": "[groans] Sorry, bro. It was the bun. The bun made me do it."
+ },
+ "861_ryan.mp3": {
+  "n": 861,
+  "voice": "ryan",
+  "text": "[out of breath] Rematch! Rematch! Rematch!"
+ },
+ "862_sarah.mp3": {
+  "n": 862,
+  "voice": "sarah",
+  "text": "[sighs] Apology accepted. Next round, I'm shoving you again."
+ },
+ "863_clone.mp3": {
+  "n": 863,
+  "voice": "clone",
+  "text": "[exasperated] I'd like to formally apologize to every sausage I've ever pushed. [deadpan] Except for Gary."
+ },
+ "864_markn.mp3": {
+  "n": 864,
+  "voice": "markn",
+  "text": "[sarcastic] Dude, I take it back. You are not bad. You are the worst."
+ },
+ "865_matt.mp3": {
+  "n": 865,
+  "voice": "matt",
+  "text": "[exasperated] One more duel. Loser buys the mayo."
+ },
+ "866_clone.mp3": {
+  "n": 866,
+  "voice": "clone",
+  "text": "[sarcastic] The final duel. Two sausages. One bun. One of us leaves a stain."
+ },
+ "867_liam.mp3": {
+  "n": 867,
+  "voice": "liam",
+  "text": "[laughs] Peace treaty. No pushing for one round. Okay. Go. Wait. Who pushed me."
+ },
+ "868_jessica.mp3": {
+  "n": 868,
+  "voice": "jessica",
+  "text": "[muttering] Bring your friends, your bots, your grandma, bring everybody. [sighs] The bun is waiting. Come play."
+ },
+ "869_harry.mp3": {
+  "n": 869,
+  "voice": "harry",
+  "text": "[out of breath] Go win some mayo. Or at least lose in a funny way. Both are valid."
+ },
+ "870_russell.mp3": {
+  "n": 870,
+  "voice": "russell",
+  "text": "[deadpan] Okay. Okay. Okay, here we go."
+ },
+ "871_laura.mp3": {
+  "n": 871,
+  "voice": "laura",
+  "text": "[amused] Okay so my girlfriend said she doesn't play games. Then she shoved me off the cheese and screamed \"mine.\" Mine. She said mine."
+ },
+ "872_clone.mp3": {
+  "n": 872,
+  "voice": "clone",
+  "text": "[annoyed] Honestly, if you can't laugh at a sausage falling into ketchup, I don't know what to tell you. [deadpan] Go outside."
+ },
+ "873_markd.mp3": {
+  "n": 873,
+  "voice": "markd",
+  "text": "[out of breath] I just watched my own sausage do a backflip into the butter, and I've never been prouder. [inhales] Never."
+ },
+ "874_charlie.mp3": {
+  "n": 874,
+  "voice": "charlie",
+  "text": "[sighs] Rule number one of this game, never trust the guy standing next to you. [laughs nervously] Rule number two, see rule one."
+ },
+ "875_kari.mp3": {
+  "n": 875,
+  "voice": "kari",
+  "text": "[sarcastic] Seven rounds in a row, second place. [laughs nervously] Second. I'm the king of almost. Put it on my grave."
+ },
+ "876_ryan.mp3": {
+  "n": 876,
+  "voice": "ryan",
+  "text": "[groans] Okay, who taught the bots to wave? Because that's psychological warfare."
+ },
+ "877_sarah.mp3": {
+  "n": 877,
+  "voice": "sarah",
+  "text": "[excited] I tried the fry mode for the first time and I held it for, like, one second. [laughs] One second. And then everybody just, wow."
+ },
+ "878_clone.mp3": {
+  "n": 878,
+  "voice": "clone",
+  "text": "[shouting] Look at this slide. [laughs] Look at it. That's not skill, that's pure luck, and I'm taking all the credit."
+ },
+ "879_markn.mp3": {
+  "n": 879,
+  "voice": "markn",
+  "text": "[laughs] Do you ever press the push button and just know, deep in your soul, that it was a mistake?"
+ },
+ "880_matt.mp3": {
+  "n": 880,
+  "voice": "matt",
+  "text": "[excited] We played for six hours and the only thing I learned is that I am not a good person."
+ },
+ "881_clone.mp3": {
+  "n": 881,
+  "voice": "clone",
+  "text": "[laughs] Stop. Stop everything. [whispers] He's two inches from the bun. Wait. Wait for it. Oh no. Oh no no no."
+ },
+ "882_liam.mp3": {
+  "n": 882,
+  "voice": "liam",
+  "text": "[amused] If you shove a sausage and nobody sees, did it even happen? [shouting] Yes. Yes it did. And I'm not sorry."
+ },
+ "883_jessica.mp3": {
+  "n": 883,
+  "voice": "jessica",
+  "text": "[amused] The mayo is just, uh, so satisfying. [groans] Like I know it's a game. I know. But the mayo."
+ },
+ "884_harry.mp3": {
+  "n": 884,
+  "voice": "harry",
+  "text": "[deadpan] Somebody needs to tell the cucumber that it's not funny anymore."
+ },
+ "885_russell.mp3": {
+  "n": 885,
+  "voice": "russell",
+  "text": "[whispers] Dude, I swear to God, one day I will beat the pizza stick. [shouting] One day. And I'll frame the screenshot."
+ },
+ "886_laura.mp3": {
+  "n": 886,
+  "voice": "laura",
+  "text": "[annoyed] Okay, new strategy. [sighs] I'm not going to push anyone. I'm just going to be nice. And then, uh, push at the end."
+ },
+ "887_clone.mp3": {
+  "n": 887,
+  "voice": "clone",
+  "text": "[whispers] They told me video games were a waste of time. And then I won three rounds in a row. Who's laughing now? Me. Me, with my mayo."
+ },
+ "888_markd.mp3": {
+  "n": 888,
+  "voice": "markd",
+  "text": "[amused] My friend jumped so late the bun was already gone. [laughs nervously] Gone. He jumped at nothing. I'm in tears."
+ },
+ "889_charlie.mp3": {
+  "n": 889,
+  "voice": "charlie",
+  "text": "[sarcastic] Imagine being so good at this game that the bots start to feel bad. That's not me. That's never been me."
+ },
+ "890_kari.mp3": {
+  "n": 890,
+  "voice": "kari",
+  "text": "[deadpan] Fall, scream, laugh, repeat."
+ },
+ "891_ryan.mp3": {
+  "n": 891,
+  "voice": "ryan",
+  "text": "[sighs] Hands up if you also yelled at a sausage today."
+ },
+ "892_sarah.mp3": {
+  "n": 892,
+  "voice": "sarah",
+  "text": "[sarcastic] I'm gonna say something controversial. The toast level is the best level."
+ },
+ "893_clone.mp3": {
+  "n": 893,
+  "voice": "clone",
+  "text": "[exasperated] This game made me realize I have anger issues. [shouting] Also a sense of humor. Mostly the first one."
+ },
+ "894_markn.mp3": {
+  "n": 894,
+  "voice": "markn",
+  "text": "[laughs] First round, I shoved. [whispers] Second round, I shoved. Third round, I got shoved. Karma is real and it has a small hitbox."
+ },
+ "895_matt.mp3": {
+  "n": 895,
+  "voice": "matt",
+  "text": "[deadpan] Did I just lose to myself? Like, my own sausage? How do you push yourself?"
+ },
+ "896_clone.mp3": {
+  "n": 896,
+  "voice": "clone",
+  "text": "[shouting] Whoever designed the ketchup fountain, I would like to have a word. [laughs nervously] Also a hug. Mostly a word."
+ },
+ "897_liam.mp3": {
+  "n": 897,
+  "voice": "liam",
+  "text": "[laughs nervously] Alright, group chat, everybody download it, we're doing a tournament Friday. [laughs] And yes, Gary, you're banned."
+ },
+ "898_jessica.mp3": {
+  "n": 898,
+  "voice": "jessica",
+  "text": "[whispers] When you finally win after twenty losses, it hits different. [laughs] It really, really does."
+ },
+ "899_harry.mp3": {
+  "n": 899,
+  "voice": "harry",
+  "text": "[laughs] Look, I'm not saying the game is perfect. I'm saying I've played it for nine hours straight and I regret nothing."
+ },
+ "900_russell.mp3": {
+  "n": 900,
+  "voice": "russell",
+  "text": "[amused] He did it. He actually did it. He got the bun. Somebody tell his mother."
+ },
+ "901_laura.mp3": {
+  "n": 901,
+  "voice": "laura",
+  "text": "[sighs] A sausage walks into a bun. Okay, that's the whole joke. That's the game."
+ },
+ "902_clone.mp3": {
+  "n": 902,
+  "voice": "clone",
+  "text": "[laughs nervously] Honestly the best part is the sound when somebody gets pushed. Just, uh, boing."
+ },
+ "903_markd.mp3": {
+  "n": 903,
+  "voice": "markd",
+  "text": "[whispers] Quiet little reminder, it's free. Free! Go!"
+ },
+ "904_charlie.mp3": {
+  "n": 904,
+  "voice": "charlie",
+  "text": "[shouting] The bun doesn't judge. The bun just waits."
+ },
+ "905_kari.mp3": {
+  "n": 905,
+  "voice": "kari",
+  "text": "[muttering] If you're reading this, you're one jump away from mayo."
+ },
+ "906_ryan.mp3": {
+  "n": 906,
+  "voice": "ryan",
+  "text": "[muttering] Jump now."
+ },
+ "907_sarah.mp3": {
+  "n": 907,
+  "voice": "sarah",
+  "text": "[excited] Do it."
+ },
+ "908_clone.mp3": {
+  "n": 908,
+  "voice": "clone",
+  "text": "[laughs nervously] No regrets."
+ },
+ "909_markn.mp3": {
+  "n": 909,
+  "voice": "markn",
+  "text": "[excited] Okay okay okay, go."
+ },
+ "910_matt.mp3": {
+  "n": 910,
+  "voice": "matt",
+  "text": "[excited] Bye. Don't fall."
+ },
+ "911_clone.mp3": {
+  "n": 911,
+  "voice": "clone",
+  "text": "[laughs nervously] Hey, you. Yes, you. Play."
+ },
+ "912_liam.mp3": {
+  "n": 912,
+  "voice": "liam",
+  "text": "[laughs] Last one, I swear."
+ },
+ "913_jessica.mp3": {
+  "n": 913,
+  "voice": "jessica",
+  "text": "[out of breath] Send this to your worst friend."
+ },
+ "914_harry.mp3": {
+  "n": 914,
+  "voice": "harry",
+  "text": "[whispers] See you in the lobby."
+ },
+ "915_russell.mp3": {
+  "n": 915,
+  "voice": "russell",
+  "text": "[shouting] Shove responsibly."
+ },
+ "916_laura.mp3": {
+  "n": 916,
+  "voice": "laura",
+  "text": "[amused] Mayo or nothing."
+ },
+ "917_clone.mp3": {
+  "n": 917,
+  "voice": "clone",
+  "text": "[amused] Gary, I know it was you."
+ },
+ "918_markd.mp3": {
+  "n": 918,
+  "voice": "markd",
+  "text": "[exasperated] Wait. What?"
+ },
+ "919_charlie.mp3": {
+  "n": 919,
+  "voice": "charlie",
+  "text": "[groans] Nope. Absolutely not."
+ },
+ "920_kari.mp3": {
+  "n": 920,
+  "voice": "kari",
+  "text": "[sighs] Good game. Rematch."
+ },
+ "921_ryan.mp3": {
+  "n": 921,
+  "voice": "ryan",
+  "text": "[whispers] Okay, real talk, I've never laughed this hard at a game where I lost this much. [whispers] Eleven losses. Eleven. And I'm smiling like an idiot."
+ },
+ "922_sarah.mp3": {
+  "n": 922,
+  "voice": "sarah",
+  "text": "[amused] My cat watched me play for ten minutes, then walked away. [under his breath] Even the cat is embarrassed."
+ },
+ "923_clone.mp3": {
+  "n": 923,
+  "voice": "clone",
+  "text": "[laughs] I just pushed my boyfriend off the bun and now he's not talking to me. [shouting] Worth it. Mostly worth it."
+ },
+ "924_markn.mp3": {
+  "n": 924,
+  "voice": "markn",
+  "text": "[excited] Somebody explain to me how a sausage can look this smug while falling in a fountain of ketchup."
+ },
+ "925_matt.mp3": {
+  "n": 925,
+  "voice": "matt",
+  "text": "[laughs nervously] It starts with one little push. [sighs] Then, uh, suddenly you're ruining friendships over a piece of bread."
+ },
+ "926_clone.mp3": {
+  "n": 926,
+  "voice": "clone",
+  "text": "[deadpan] I'm not saying I'm the best, but I did beat a hard bot once. [deadpan] Okay, he tripped. But still."
+ },
+ "927_liam.mp3": {
+  "n": 927,
+  "voice": "liam",
+  "text": "[shouting] Okay everybody calm down, I have a plan. [sighs] I walk, I jump, I pray. Wait, that's the same plan as always."
+ },
+ "928_jessica.mp3": {
+  "n": 928,
+  "voice": "jessica",
+  "text": "[annoyed] So I'm in the lobby, everybody's yelling, the pizza's spinning, and I'm just standing there, like, wow, this is my life."
+ },
+ "929_harry.mp3": {
+  "n": 929,
+  "voice": "harry",
+  "text": "[out of breath] I told my coworkers about this game and now we have a lunch tournament. I'm undefeated. By lunch I mean I'm undefeated at losing."
+ },
+ "930_russell.mp3": {
+  "n": 930,
+  "voice": "russell",
+  "text": "[laughs nervously] If you ever feel like nothing matters, watch a sausage slip on butter and win a bun anyway."
+ },
+ "931_laura.mp3": {
+  "n": 931,
+  "voice": "laura",
+  "text": "[muttering] This lobby is so loud right now. Somebody's laughing, somebody's crying, somebody just said \"mama.\""
+ },
+ "932_clone.mp3": {
+  "n": 932,
+  "voice": "clone",
+  "text": "[sarcastic] You know that feeling when you're one second from winning and you just know it's gonna go wrong? [under his breath] Yeah. It went wrong."
+ },
+ "933_markd.mp3": {
+  "n": 933,
+  "voice": "markd",
+  "text": "[deadpan] Real ones remember the first time they fell off the cheese stairs and felt true betrayal."
+ },
+ "934_charlie.mp3": {
+  "n": 934,
+  "voice": "charlie",
+  "text": "[shouting] Okay, I'll be honest, I've been avoiding the fry mode because I'm scared. [deadpan] It's a lot. Everybody just stares at you."
+ },
+ "935_kari.mp3": {
+  "n": 935,
+  "voice": "kari",
+  "text": "[laughs] My roommate and I made a rule, no pushing in the last ten seconds. [inhales] We broke it in two seconds."
+ },
+ "936_ryan.mp3": {
+  "n": 936,
+  "voice": "ryan",
+  "text": "[amused] The best feeling in the world is shoving a friend who just said \"I'm gonna win this one.\""
+ },
+ "937_sarah.mp3": {
+  "n": 937,
+  "voice": "sarah",
+  "text": "[sighs] Why is the ketchup so loud? [inhales] Why is everything so loud? Why am I so tired? Why am I still playing?"
+ },
+ "938_clone.mp3": {
+  "n": 938,
+  "voice": "clone",
+  "text": "[shouting] Okay, tutorial bot, you win. I'll never talk badly about you again. Please stop waving."
+ },
+ "939_markn.mp3": {
+  "n": 939,
+  "voice": "markn",
+  "text": "[laughs nervously] Today I learned that pressing space twice makes you jump twice. [shouting] Twenty hours in. Twenty hours."
+ },
+ "940_matt.mp3": {
+  "n": 940,
+  "voice": "matt",
+  "text": "[sarcastic] A winner is just a loser who pushed at the right time."
+ },
+ "941_clone.mp3": {
+  "n": 941,
+  "voice": "clone",
+  "text": "[annoyed] Uh, so I accidentally won, and now everybody thinks I'm good. Don't tell them."
+ },
+ "942_liam.mp3": {
+  "n": 942,
+  "voice": "liam",
+  "text": "[exasperated] What's your most embarrassing loss? [under his breath] Mine was to a toaster. An actual toaster. It had a plug."
+ },
+ "943_jessica.mp3": {
+  "n": 943,
+  "voice": "jessica",
+  "text": "[deadpan] Honestly, just play it. You'll thank me. Or you'll curse me. Either way, you'll be laughing."
+ },
+ "944_harry.mp3": {
+  "n": 944,
+  "voice": "harry",
+  "text": "[excited] Hot take, losing is more fun than winning. Winning ends the round. Losing is, uh, entertainment."
+ },
+ "945_russell.mp3": {
+  "n": 945,
+  "voice": "russell",
+  "text": "[deadpan] Spent the whole day at work thinking about the bun. My boss asked what's wrong. I said, nothing, sir. Just sausages."
+ },
+ "946_laura.mp3": {
+  "n": 946,
+  "voice": "laura",
+  "text": "[sarcastic] One of these days, I'm going to win without being pushed. [deadpan] One of these days. Not today."
+ },
+ "947_clone.mp3": {
+  "n": 947,
+  "voice": "clone",
+  "text": "[sighs] Okay, I'm gonna clap for the ketchup. It earned it."
+ },
+ "948_markd.mp3": {
+  "n": 948,
+  "voice": "markd",
+  "text": "[laughs nervously] My friends call me the pusher. Which is kind of an honor. Kind of a warning."
+ },
+ "949_charlie.mp3": {
+  "n": 949,
+  "voice": "charlie",
+  "text": "[sighs] If I win this round, I'm buying a real hot dog. If I lose, I'm buying two."
+ },
+ "950_kari.mp3": {
+  "n": 950,
+  "voice": "kari",
+  "text": "[sarcastic] People say money can't buy happiness. [deadpan] They've never played this game for free."
+ },
+ "951_ryan.mp3": {
+  "n": 951,
+  "voice": "ryan",
+  "text": "[laughs] Alright, who's ready to lose gracefully? Nobody? Okay. Same."
+ },
+ "952_sarah.mp3": {
+  "n": 952,
+  "voice": "sarah",
+  "text": "[deadpan] Whoever's in this lobby, I love you all. Except you. You know what you did."
+ },
+ "953_clone.mp3": {
+  "n": 953,
+  "voice": "clone",
+  "text": "[out of breath] No, no, no. Not the cucumber. Anything but the cucumber."
+ },
+ "954_markn.mp3": {
+  "n": 954,
+  "voice": "markn",
+  "text": "[laughs] Let's go, sausage, you got this. You got this. Oh, you don't got this."
+ },
+ "955_matt.mp3": {
+  "n": 955,
+  "voice": "matt",
+  "text": "[deadpan] Dude, you're in first place. Don't look back. Don't look. You looked."
+ },
+ "956_clone.mp3": {
+  "n": 956,
+  "voice": "clone",
+  "text": "[shouting] I just want one win. One. Is that so hard?"
+ },
+ "957_liam.mp3": {
+  "n": 957,
+  "voice": "liam",
+  "text": "[shouting] Chaos, but delicious."
+ },
+ "958_jessica.mp3": {
+  "n": 958,
+  "voice": "jessica",
+  "text": "[groans] Okay, bun, I'm coming."
+ },
+ "959_harry.mp3": {
+  "n": 959,
+  "voice": "harry",
+  "text": "[laughs] We ride at dawn. With mayo."
+ },
+ "960_russell.mp3": {
+  "n": 960,
+  "voice": "russell",
+  "text": "[shouting] Plot twist, I won."
+ },
+ "961_laura.mp3": {
+  "n": 961,
+  "voice": "laura",
+  "text": "[excited] Okay, I'm done. No wait, one more."
+ },
+ "962_clone.mp3": {
+  "n": 962,
+  "voice": "clone",
+  "text": "[laughs] That cucumber is personally attacking me."
+ },
+ "963_markd.mp3": {
+  "n": 963,
+  "voice": "markd",
+  "text": "[shouting] Mom, I won! Mom? Mom, look!"
+ },
+ "964_charlie.mp3": {
+  "n": 964,
+  "voice": "charlie",
+  "text": "[annoyed] Why is it always the butter?"
+ },
+ "965_kari.mp3": {
+  "n": 965,
+  "voice": "kari",
+  "text": "[sighs] Bro, he's literally sleeping on the bun."
+ },
+ "966_ryan.mp3": {
+  "n": 966,
+  "voice": "ryan",
+  "text": "[shouting] Somebody help me, I'm falling again."
+ },
+ "967_sarah.mp3": {
+  "n": 967,
+  "voice": "sarah",
+  "text": "[amused] I swear that pizza has a grudge."
+ },
+ "968_clone.mp3": {
+  "n": 968,
+  "voice": "clone",
+  "text": "[laughs nervously] Okay, who ate my mayo?"
+ },
+ "969_markn.mp3": {
+  "n": 969,
+  "voice": "markn",
+  "text": "[whispers] Eight players, zero friends left."
+ },
+ "970_matt.mp3": {
+  "n": 970,
+  "voice": "matt",
+  "text": "[sighs] Dude, just let me have this one."
+ },
+ "971_clone.mp3": {
+  "n": 971,
+  "voice": "clone",
+  "text": "[annoyed] Wait, is this thing on?"
+ },
+ "972_liam.mp3": {
+  "n": 972,
+  "voice": "liam",
+  "text": "[sighs] I will never recover from this loss."
+ },
+ "973_jessica.mp3": {
+  "n": 973,
+  "voice": "jessica",
+  "text": "[groans] Pure, delicious chaos."
+ },
+ "974_harry.mp3": {
+  "n": 974,
+  "voice": "harry",
+  "text": "[laughs] Sausage down, sausage down!"
+ },
+ "975_russell.mp3": {
+  "n": 975,
+  "voice": "russell",
+  "text": "[deadpan] Tell my bun I loved it."
+ },
+ "976_laura.mp3": {
+  "n": 976,
+  "voice": "laura",
+  "text": "[muttering] And that's the whole video."
+ },
+ "977_clone.mp3": {
+  "n": 977,
+  "voice": "clone",
+  "text": "[out of breath] Oh, come on, who put toast there?"
+ },
+ "978_markd.mp3": {
+  "n": 978,
+  "voice": "markd",
+  "text": "[laughs] Okay, I'm not crying, you're crying."
+ },
+ "979_charlie.mp3": {
+  "n": 979,
+  "voice": "charlie",
+  "text": "[muttering] I was so close. So, so close."
+ },
+ "980_kari.mp3": {
+  "n": 980,
+  "voice": "kari",
+  "text": "[sighs] Gary, I will find you."
+ },
+ "981_ryan.mp3": {
+  "n": 981,
+  "voice": "ryan",
+  "text": "[groans] Why am I still alive? Oh. I'm a sausage."
+ },
+ "982_sarah.mp3": {
+  "n": 982,
+  "voice": "sarah",
+  "text": "[laughs nervously] This is fine. Everything is fine."
+ },
+ "983_clone.mp3": {
+  "n": 983,
+  "voice": "clone",
+  "text": "[whispers] Yeah, yeah, I pushed him. So what?"
+ },
+ "984_markn.mp3": {
+  "n": 984,
+  "voice": "markn",
+  "text": "[muttering] One more round, then bed. Lie."
+ },
+ "985_matt.mp3": {
+  "n": 985,
+  "voice": "matt",
+  "text": "[groans] Hello? Anyone? Okay, bye."
+ },
+ "986_clone.mp3": {
+  "n": 986,
+  "voice": "clone",
+  "text": "[groans] Bun, I'm back."
+ },
+ "987_liam.mp3": {
+  "n": 987,
+  "voice": "liam",
+  "text": "[exasperated] Wow. Okay. Rude."
+ },
+ "988_jessica.mp3": {
+  "n": 988,
+  "voice": "jessica",
+  "text": "[laughs nervously] Mayo, mayo, mayo."
+ },
+ "989_harry.mp3": {
+  "n": 989,
+  "voice": "harry",
+  "text": "[annoyed] Oh no. Oh no no no."
+ },
+ "990_russell.mp3": {
+  "n": 990,
+  "voice": "russell",
+  "text": "[muttering] Told you. I told you."
+ },
+ "991_laura.mp3": {
+  "n": 991,
+  "voice": "laura",
+  "text": "[annoyed] Bun, you beautiful bastard."
+ },
+ "992_clone.mp3": {
+  "n": 992,
+  "voice": "clone",
+  "text": "[laughs] Okay, that's it. Bye."
+ }
+}

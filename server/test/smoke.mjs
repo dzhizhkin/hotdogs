@@ -25,8 +25,8 @@ function connect(room, name, ticket) {
 	return {
 		send: (packet) => ws.send(JSON.stringify(packet)),
 		close: () => ws.close(),
-		async next(type, predicate = () => true) {
-			const timeout = Date.now() + 5000;
+		async next(type, predicate = () => true, waitMs = 5000) {
+			const timeout = Date.now() + waitMs;
 			while (Date.now() < timeout) {
 				const index = messages.findIndex((message) => message.t === type && predicate(message));
 				if (index !== -1) return messages.splice(index, 1)[0];
@@ -125,8 +125,121 @@ try {
 	await delay(45);
 	target.send({ t: "state", state: state(fry.seed, 2, -3, targetNow()) });
 	assert.equal((await guest.next("fry")).fry.alive.length, 1);
+	const fourth = connect(room, "Fourth");
+	await fourth.next("welcome");
+	guest.send({ t: "restart" });
+	const restarted = await guest.next("start");
+	const { fry: blast } = await guest.next("fry", ({ fry }) => !!fry.breakUntil, 25_000);
+	assert.equal(blast.eliminated, restarted.fry.holder);
+	assert.equal(blast.holder, 0);
+	assert.equal(blast.deadline, 0);
+	assert.equal(blast.alive.length, 2);
+	assert.ok(blast.breakUntil >= restarted.fry.deadline + 1350);
+
+	const spectator = connect(room, "Spectator");
+	const { fry: snapshot } = await spectator.next("welcome");
+	assert.equal(snapshot.breakUntil, blast.breakUntil);
+	const { fry: next } = await guest.next("fry", ({ fry }) => !fry.breakUntil);
+	assert.equal(next.round, blast.round);
+	assert.deepEqual(next.alive, blast.alive);
+	assert.ok(next.alive.includes(next.holder));
+	assert.ok(next.deadline >= blast.breakUntil + 20_000);
+
 	guest.send({ t: "end" });
 	await third.next("end");
+	const handsRoom = await newRoom();
+	const chefHost = connect(handsRoom, "Runner", handsRoom.ticket);
+	const runner = await chefHost.next("welcome");
+	const chefGuest = connect(handsRoom, "Dodger");
+	const dodger = await chefGuest.next("welcome");
+	const [runnerNow, dodgerNow] = await Promise.all([synchronizedClock(chefHost), synchronizedClock(chefGuest)]);
+	chefHost.send({ t: "start", mode: 2 });
+	const handsStart = await chefHost.next("start");
+	assert.equal(handsStart.mode, 2);
+	assert.equal((await chefGuest.next("start")).seed, handsStart.seed);
+	assert.deepEqual(handsStart.hands.participants, [runner.id, dodger.id, -1, -2, -3]);
+	assert.deepEqual(handsStart.hands.alive, handsStart.hands.participants);
+	assert.equal(handsStart.hands.endsAt, undefined);
+	const botFrames = await chefHost.next("states", ({ states }) => states.some(([id]) => id < 0));
+	assert.ok(botFrames.states.some(([id, pose]) => id < 0 && pose[5] === handsStart.seed));
+	const grid = [-10, 0, 10].flatMap((x) => [-10, 0, 10].map((z) => [-85 + x, z]));
+	const [, botPose] = botFrames.states.find(([id]) => id === -1);
+	let runnerFeet = [botPose[0][0] + 1.6, botPose[0][2]];
+	let dodgerFeet = [-85, 0];
+	const handsState = ([x, z], clock) => [[x, 0, z], 0, 0, true, true, handsStart.seed, clock()];
+	const handsMotion = setInterval(() => {
+		chefHost.send({ t: "state", state: handsState(runnerFeet, runnerNow) });
+		chefGuest.send({ t: "state", state: handsState(dodgerFeet, dodgerNow) });
+	}, 45);
+	try {
+		await delay(75);
+		chefHost.send({ t: "shove", seed: handsStart.seed });
+		const { target: botTarget } = await chefGuest.next("windup", ({ id }) => id === runner.id);
+		assert.equal(botTarget, -1);
+		await chefGuest.next("hit", ({ id, target }) => id === runner.id && target === botTarget);
+		await chefGuest.next("states", ({ states }) =>
+			states.some(([id, pose]) => id === botTarget && pose[0][1] > 0));
+		for (const waveNumber of [1, 2, 3, 4]) {
+			const { hands: warning } = await chefHost.next("hands", ({ hands }) => hands.round === waveNumber && !hands.wave?.resolved);
+			const grabs = warning.wave.grabs;
+			assert.equal(grabs.length, Math.min(3, waveNumber));
+			assert.equal(new Set(grabs.map(({ x, z }) => [Math.sign(x + 85), Math.sign(z)].join(","))).size, grabs.length);
+			assert.ok(grabs.every(({ x, z }) => Math.abs(x + 85) <= 10.80001 && Math.abs(z) <= 10.80001));
+			dodgerFeet = grid.find(([x, z]) => grabs.every((grab) => Math.hypot(x - grab.x, z - grab.z) > grab.radius));
+			assert.ok(dodgerFeet);
+			runnerFeet = waveNumber === 4 ? [grabs[0].x, grabs[0].z] : dodgerFeet;
+			const { hands: capture } = await chefHost.next("hands", ({ hands }) => hands.round === waveNumber && hands.wave?.resolved);
+			assert.ok(capture.alive.includes(dodger.id));
+			if (waveNumber === 4) {
+				assert.equal(capture.wave.grabs[0].caught?.id, runner.id);
+				assert.ok(!capture.alive.includes(runner.id));
+			} else {
+				assert.ok(capture.alive.includes(runner.id));
+				assert.equal(capture.winner, undefined);
+			}
+		}
+	} finally {
+		clearInterval(handsMotion);
+	}
+	const watcher = connect(handsRoom, "Watcher");
+	const welcome = await watcher.next("welcome");
+	assert.ok(!welcome.hands.participants.includes(welcome.id));
+	chefGuest.send({ t: "state", state: state(handsStart.seed, -85, -4, dodgerNow()) });
+	const { hands: afterFall } = await chefHost.next("hands", ({ hands }) => !hands.alive.includes(dodger.id));
+	assert.ok(afterFall.alive.every((id) => id < 0));
+
+	const extraPlayers = [];
+	for (let index = 0; index < 5; index++) {
+		const client = connect(handsRoom, "Extra " + index);
+		const { id } = await client.next("welcome");
+		extraPlayers.push({ client, id });
+	}
+	chefHost.send({ t: "restart" });
+	const restart = await chefHost.next("start");
+	assert.equal(restart.mode, 2);
+	assert.notEqual(restart.seed, handsStart.seed);
+	assert.deepEqual(restart.hands.alive, [runner.id, dodger.id, welcome.id, ...extraPlayers.map(({ id }) => id)]);
+	const shoveMotion = setInterval(() => {
+		chefHost.send({ t: "state", state: state(restart.seed, -85, 0, runnerNow()) });
+		chefGuest.send({ t: "state", state: state(restart.seed, -83, 0, dodgerNow()) });
+	}, 45);
+	try {
+		await chefHost.next("states", ({ states }) => states.some(([id, pose]) => id === dodger.id && pose[5] === restart.seed));
+		chefHost.send({ t: "shove", seed: restart.seed });
+		await chefGuest.next("windup", ({ id, target }) => id === runner.id && target === dodger.id);
+		await chefGuest.next("hit", ({ id, target }) => id === runner.id && target === dodger.id);
+	} finally {
+		clearInterval(shoveMotion);
+	}
+	for (const client of [chefGuest, watcher, ...extraPlayers.map(({ client }) => client)]) {
+		await client.next("start", ({ seed }) => seed === restart.seed);
+		client.send({ t: "state", state: state(restart.seed, -85, -4, runnerNow()) });
+	}
+	const { hands: finished } = await chefHost.next("hands", ({ hands }) => hands.winner !== undefined);
+	assert.equal(finished.winner, runner.id);
+	assert.deepEqual(finished.alive, [runner.id]);
+	chefHost.send({ t: "end" });
+	await watcher.next("end");
 	console.log("Cloudflare co-op smoke passed");
 } finally {
 	for (const socket of sockets) socket.close();

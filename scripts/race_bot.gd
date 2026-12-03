@@ -37,6 +37,9 @@ var _shove_target := 0
 var _shove_reaction_left := 0.0
 var _fry_probe := PhysicsRayQueryParameters3D.new()
 var _fry_retreating := false
+var _hands_goal := Vector3.INF
+var _hands_retarget_ms := 0
+var _hands_reaction_ms := 0
 
 
 func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
@@ -47,6 +50,7 @@ func configure(track: RaceTrack, difficulty: Difficulty, slot: int) -> void:
 	_lane = LANES[slot]
 	_wait = START_DELAYS[difficulty] + slot * (0.08 if difficulty == Difficulty.HARD else 0.13)
 	_heading = track.spawn_heading
+	_hands_reaction_ms = [0, 890, 760, 630][difficulty] - slot * 80
 	racer_name = NAMES[slot]
 	racer_color = COLORS[slot]
 	position = track.spawn_point + Vector3(0.0, 0.0, _lane)
@@ -84,6 +88,26 @@ func advance_fry(delta: float, holder: RaceRunner, rival: RaceRunner) -> void:
 	else:
 		_navigate_fry(delta, holder, rival, speed, radial.length_squared() < FRY_JUMP_RADIUS * FRY_JUMP_RADIUS)
 	_update_pose_and_respawn()
+
+
+func advance_hands(delta: float, now: int, wave: Dictionary) -> void:
+	_wait -= delta
+	if now >= _hands_retarget_ms:
+		var limit := 13.2 if randf() < 0.07 else 10.4
+		_hands_goal = _track.spawn_point + Vector3(randf_range(-limit, limit), 0.0, randf_range(-limit, limit))
+		_hands_retarget_ms = now + randi_range(1400, 3500)
+	var target := _hands_goal
+	if not wave.is_empty() and not wave.resolved and now >= int(wave.warnAt) + _hands_reaction_ms:
+		var away := Vector3.ZERO
+		for grab: Dictionary in wave.grabs:
+			var offset := global_position - Vector3(grab.x, global_position.y, grab.z)
+			if offset.length() < float(grab.radius) + 0.65:
+				away += offset
+		if not away.is_zero_approx():
+			var escape := global_position + away * 5.0 - _track.spawn_point
+			target = _track.spawn_point + Vector3(clampf(escape.x, -11.0, 11.0), 0.0, clampf(escape.z, -11.0, 11.0))
+	step(delta, _toward(target, _speed), false, _track)
+	_update_pose_and_shadow()
 
 
 func _navigate_fry(delta: float, holder: RaceRunner, rival: RaceRunner, speed: float, can_jump: bool) -> void:
@@ -144,6 +168,10 @@ func _update_pose_and_respawn() -> void:
 		teleport(_checkpoint)
 		_landing = Vector3.INF
 		_wait = RESPAWN_DELAYS[_difficulty]
+	_update_pose_and_shadow()
+
+
+func _update_pose_and_shadow() -> void:
 	_pose(is_on_floor())
 	var ground_y := ground_below()
 	shadow.visible = not is_nan(ground_y)

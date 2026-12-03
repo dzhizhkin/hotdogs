@@ -4,7 +4,7 @@ extends Node3D
 ## Трасса собирается по общему зерну генерации. У каждого участка свои координаты и направление.
 
 enum Obstacle { STAIRS, STAGGERED, SPINNER, DISCS }
-enum Layout { RACE, ROOM, FRY_ARENA }
+enum Layout { RACE, ROOM, FRY_ARENA, HANDS_ARENA }
 
 class JumpRun:
 	var edges := PackedVector2Array()
@@ -116,6 +116,8 @@ func _init(seed_value: int, elapsed: float, track_layout := Layout.RACE) -> void
 			_build_room()
 		Layout.FRY_ARENA:
 			_build_fry_arena()
+		Layout.HANDS_ARENA:
+			_build_hands_arena()
 		Layout.RACE:
 			_build()
 	_move_parts()
@@ -123,7 +125,7 @@ func _init(seed_value: int, elapsed: float, track_layout := Layout.RACE) -> void
 
 func _ready() -> void:
 	add_child(_footsteps)
-	var offset := Vector3.ZERO if layout == Layout.FRY_ARENA else Vector3.RIGHT * SPAWN_X
+	var offset := Vector3.ZERO if layout in [Layout.FRY_ARENA, Layout.HANDS_ARENA] else Vector3.RIGHT * SPAWN_X
 	spawn_point = legs[0].frame.to_global(offset)
 
 
@@ -162,6 +164,9 @@ func side_at(feet: Vector3) -> Vector3:
 
 # Horizontal clearance from the complete route, including turn centers and endpoints.
 func distance_to_route(point: Vector3) -> float:
+	if layout == Layout.HANDS_ARENA:
+		var offset := point - global_position
+		return maxf(0.0, maxf(absf(offset.x), absf(offset.z)) - HandsRound.HALF_SIZE)
 	if layout == Layout.FRY_ARENA:
 		var offset := point - global_position
 		return maxf(0.0, Vector2(offset.x, offset.z).length() - FRY_RADIUS)
@@ -382,6 +387,29 @@ func _build_room() -> void:
 		edges.set_instance_transform(index, _edge_strips[index])
 	_edge_strips.clear()
 	position = Vector3(TABLE_EDGE - leg.length, 0.0, 0.0)
+
+
+func _build_hands_arena() -> void:
+	position = HandsRound.CENTER
+	var leg := Leg.new()
+	legs.append(leg)
+	add_child(leg.frame)
+	var wood := _ingredient(Color("#dda264"), Color("#a86842"), 0)
+	var brass := _toon(Color("#e8bb70"), false)
+	var size := HandsRound.HALF_SIZE * 2.0
+	var floor := StaticBody3D.new()
+	floor.position.y = -0.52
+	floor.set_meta(&"step_surface", FootstepEffects.Surface.WOOD)
+	leg.frame.add_child(floor)
+	_box(floor, Vector3(size, 1.04, size), wood)
+
+	var inlay := BoxMesh.new()
+	inlay.size = Vector3(size - 1.7, 0.012, 0.065)
+	for index in 4:
+		var side := Node3D.new()
+		side.rotation.y = index * PI / 2.0
+		leg.frame.add_child(side)
+		_mesh(side, inlay, brass, Vector3(0.0, 0.013, HandsRound.HALF_SIZE - 0.85))
 
 
 func _build_fry_arena() -> void:

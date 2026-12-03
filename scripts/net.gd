@@ -24,6 +24,7 @@ var race_running := false
 var race_seed := 0
 var mode := GameMode.Kind.RACE
 var fry := FryMatch.new()
+var hands: Dictionary = {}
 var error := ""
 
 var _peer: WebSocketPeer
@@ -116,6 +117,10 @@ func is_fry_match() -> bool:
 	return race_running and mode == GameMode.Kind.HOT_POTATO
 
 
+func is_hands_match() -> bool:
+	return race_running and mode == GameMode.Kind.GIANT_HANDS
+
+
 func fry_finished() -> bool:
 	return is_fry_match() and fry.finished()
 
@@ -158,6 +163,8 @@ func send_state(state: Array) -> void:
 
 
 func nick_of(peer_id: int) -> String:
+	if peer_id < 0 and peer_id >= -RaceBot.NAMES.size():
+		return RaceBot.NAMES[-peer_id - 1]
 	return nicks.get(peer_id, "Сосиска")
 
 
@@ -212,6 +219,7 @@ func _receive(message: Dictionary) -> void:
 		"end":
 			race_running = false
 			fry = FryMatch.new()
+			hands = {}
 			race_ended.emit()
 		"winner":
 			race_running = false
@@ -227,6 +235,9 @@ func _receive(message: Dictionary) -> void:
 				player_state.emit(int(entry[0]), state)
 		"fry":
 			_apply_fry(message.fry)
+		"hands":
+			if is_hands_match() and int(message.seed) == race_seed:
+				_apply_hands(message.hands)
 		"windup":
 			shoulder_windup.emit(int(message.id), int(message.target), _vector(message.direction))
 		"hit":
@@ -265,15 +276,24 @@ func _apply_match(message: Dictionary) -> void:
 	_race_started_msec = int(message.started)
 	race_running = _race_started_msec > 0
 	mode = int(message.mode) as GameMode.Kind
+	_apply_hands(message.get("hands", {}))
 	fry = FryMatch.new()
 	if message.has("fry"):
 		_apply_fry(message.fry)
+
+
+func _apply_hands(state: Dictionary) -> void:
+	hands = state
+	if hands.has("alive"):
+		hands.alive = hands.alive.map(func(id): return int(id))
+		hands.participants = hands.participants.map(func(id): return int(id))
 
 
 func _apply_fry(state: Dictionary) -> void:
 	fry.round_number = int(state.round)
 	fry.holder = int(state.holder)
 	fry.deadline = _round_time(int(state.deadline))
+	fry.break_until = _round_time(int(state.get("breakUntil", 0)))
 	fry.last_eliminated = int(state.eliminated)
 	fry.return_target = int(state.returnTarget)
 	fry.return_unlock_at = _round_time(int(state.returnUntil))
@@ -312,6 +332,7 @@ func _close() -> void:
 	race_running = false
 	race_seed = 0
 	mode = GameMode.Kind.RACE
+	hands = {}
 	fry = FryMatch.new()
 	_probe_msec = -1
 	_clock_offset = 0

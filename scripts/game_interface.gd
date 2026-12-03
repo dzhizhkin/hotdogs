@@ -38,6 +38,9 @@ var _place: Label
 var _fry_card: Control
 var _fry_round: Label
 var _fry_holder: Label
+var _hands_card: Control
+var _hands_round: Label
+var _hands_hint: Label
 var _room_card: Control
 var _room_code: Label
 var _room_players: Label
@@ -60,6 +63,7 @@ var _result_room: Button
 var _countdown: Label
 var _hint: Control
 var _hint_left := 0.0
+var _spectator_hint: Label
 var _shoulder_hint: Label
 var _shoulder_tutorial_left := 0.0
 var _shoulder_warning_left := 0.0
@@ -120,6 +124,7 @@ func show_room() -> void:
 	_time_card.hide()
 	_place_card.hide()
 	_fry_card.hide()
+	_hands_card.hide()
 	clear_shoulder_hint()
 	_countdown.hide()
 
@@ -175,16 +180,42 @@ func show_fry_round(round_info: String, holder: String, carrying: bool) -> void:
 	_fry_holder.modulate = GOLD if carrying else CREAM
 
 
+func show_hands_status(wave: int, survivors: int, instruction: String, watching: bool) -> void:
+	_hint_left = 0.0
+	_hint.hide()
+	_time_card.hide()
+	_room_card.hide()
+	_hands_card.show()
+	_hands_round.text = "Волна %d  ·  На арене: %d" % [maxi(1, wave), survivors]
+	_hands_hint.text = instruction
+	_hands_hint.modulate = GOLD if watching else CREAM
+
+
+func show_spectator(target: String, can_switch: bool) -> void:
+	_hint_left = 0.0
+	_hint.hide()
+	_spectator_hint.text = "Камера: %s" % target
+	if can_switch:
+		_spectator_hint.text += "\n← / → — сменить игрока"
+	_spectator_hint.visible = not target.is_empty()
+
+
+func hide_spectator() -> void:
+	_spectator_hint.hide()
+
+
 func show_fry_countdown(number: int) -> void:
 	if number > 0:
 		_countdown.text = str(number)
 	_countdown.visible = number > 0
 
 
-func show_fry_result(title: String, message: String, host: bool) -> void:
+func show_arena_result(title: String, message: String, host: bool) -> void:
 	close_pause()
 	_fry_card.hide()
+	_hands_card.hide()
 	_room_card.hide()
+	hide_spectator()
 	_hint_left = 0.0
 	_hint.hide()
 	clear_shoulder_hint()
@@ -198,11 +229,11 @@ func show_fry_result(title: String, message: String, host: bool) -> void:
 	_result_room.grab_focus()
 
 
-func set_fry_restart_available(available: bool) -> void:
+func set_arena_restart_available(available: bool) -> void:
 	_result_again.visible = available
 
 
-func hide_fry_result() -> void:
+func hide_arena_result() -> void:
 	result.modulate.a = 0.0
 	_result_actions.hide()
 	_result_again.show()
@@ -475,11 +506,18 @@ func _build_hud() -> void:
 	_place_card.hide()
 
 	_fry_round = _label("", 22, CREAM)
-	_fry_card = _stat_card("Картошка фри", _fry_round)
+	_fry_card = _stat_card("Горячая бомба", _fry_round)
 	stats.add_child(_fry_card)
 	_fry_holder = _label("", 16, Color.WHITE)
 	_fry_round.get_parent().add_child(_fry_holder)
 	_fry_card.hide()
+
+	_hands_round = _label("", 22, CREAM)
+	_hands_card = _stat_card("Руки сверху", _hands_round)
+	stats.add_child(_hands_card)
+	_hands_hint = _label("", 16, CREAM)
+	_hands_round.get_parent().add_child(_hands_hint)
+	_hands_card.hide()
 
 	_room_code = _label("", 30, GOLD)
 	_room_code.add_theme_font_override("font", _heading_font)
@@ -529,8 +567,12 @@ func _build_hud() -> void:
 			keys.add_child(_label("   ", 15, CREAM))
 		keys.add_child(_keycap(CONTROLS[index][0]))
 		keys.add_child(_label(CONTROLS[index][1], 16, CREAM))
-	_hint = hint_row
+	_hint = hint
 	_hint.hide()
+	_spectator_hint = _badge("", 17, GOLD)
+	_spectator_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_row.add_child(_spectator_hint)
+	_spectator_hint.hide()
 
 	var shoulder_prompt := CenterContainer.new()
 	shoulder_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -687,15 +729,13 @@ func _build_modes() -> void:
 	cards.add_theme_constant_override("separation", 12)
 	rows.add_child(cards)
 	for kind: GameMode.Kind in GameMode.INFO:
-		var mode := _mode_card(GameMode.INFO[kind][0], GameMode.INFO[kind][1], true)
+		var mode := _mode_card(GameMode.INFO[kind][0], GameMode.INFO[kind][1])
 		mode.pressed.connect(mode_requested.emit.bind(kind))
 		cards.add_child(mode)
 		if kind == GameMode.Kind.HOT_POTATO:
 			_fry_mode = mode
 		if _mode_first == null:
 			_mode_first = mode
-	for i in GameMode.PLACEHOLDERS:
-		cards.add_child(_mode_card("Скоро", "Новый режим уже в духовке", false))
 
 	rows.add_child(_spacer(2.0))
 	var back := _button("Назад")
@@ -712,23 +752,20 @@ func _build_modes() -> void:
 	shortcut.add_child(_label("Вернуться в комнату", 14, MUTED))
 
 
-## Заглушка выглядит как выключенная карточка, чтобы было видно, что режимы ещё появятся.
-func _mode_card(title: String, about: String, ready: bool) -> Button:
-	var button := _button("", ready)
-	button.custom_minimum_size = Vector2(210.0, 150.0)
-	button.disabled = not ready
+func _mode_card(title: String, about: String) -> Button:
+	var button := _button("", true)
+	button.custom_minimum_size = Vector2(244.0, 150.0)
 	var rows := VBoxContainer.new()
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override("separation", 6)
 	button.add_child(rows)
 	rows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	var color := CREAM if ready else MUTED
-	var name_label := _label(title, 26, color)
+	var name_label := _label(title, 26, CREAM)
 	name_label.add_theme_font_override("font", _heading_font)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(name_label)
-	var about_label := _label(about, 14, Color(color, 0.85))
+	var about_label := _label(about, 14, Color(CREAM, 0.85))
 	about_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(about_label)
