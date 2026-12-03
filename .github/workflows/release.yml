@@ -62,7 +62,7 @@ jobs:
           endpoint=$(awk -F'"' '/^const DEFAULT_URL := / {print $2}' ../scripts/net.gd)
           test -n "$endpoint"
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 2 "$endpoint/health" |
-            jq -e '.service == "hotdogs-race" and .protocol == 1'
+            jq -e '.service == "hotdogs-race" and .protocol == 2'
 
   build:
     # Один раннер macOS собирает оба архива и проверяет подпись приложения.
