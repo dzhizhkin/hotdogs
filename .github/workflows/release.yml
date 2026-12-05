@@ -165,7 +165,12 @@ jobs:
             --notes "Коммит ${GITHUB_SHA::7}: $(git log -1 --format=%s)"
           gh release list --limit 100 --json tagName,createdAt \
             --jq "sort_by(.createdAt) | reverse | .[${KEEP_RELEASES}:] | .[].tagName" |
-            xargs -r -n1 gh release delete --yes --cleanup-tag
+            while read -r old_tag; do
+              # Релиз без тега не должен ронять публикацию сайта
+              gh release delete "$old_tag" --yes --cleanup-tag ||
+                gh release delete "$old_tag" --yes ||
+                echo "::warning::Не удалось удалить релиз $old_tag"
+            done
 
       - name: Данные о сборке для сайта
         run: |

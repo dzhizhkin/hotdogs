@@ -1,6 +1,8 @@
 class_name HandAttack
 extends Node3D
 
+const OUTLINE := preload("res://scripts/toon_outline.tres")
+
 const SHADOW_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
@@ -54,9 +56,9 @@ var _victim: Node3D
 var _caps: Array[MeshInstance3D] = []
 var _slices: Array[Node3D] = []
 var _crumbs: Array[MeshInstance3D] = []
-var _skin := _material(Color("#e5a17d"))
-var _nails := _material(Color("#efb7a7"))
-var _folds := _material(Color("#ca876b"))
+var _skin := _material(Color("#eeb08e"))
+var _nails := _material(Color("#f5c5b1"))
+var _folds := _material(Color("#d89579"))
 var _trim := _material(Color("#e0b992"))
 var _coat := _material(Color("#77374a"))
 
@@ -90,7 +92,9 @@ func _build_hand() -> void:
 		Vector4(0.85, 0.06, 0.05, 0.0),
 	]
 	_skin.vertex_color_use_as_albedo = true
-	_nails.roughness = 0.31
+	_skin.next_pass = OUTLINE
+	_coat.next_pass = OUTLINE
+	_trim.next_pass = OUTLINE
 	_skin_profile(_hand, sections)
 
 	var wrist := Vector3(0.0, 0.87, -2.49)
@@ -110,8 +114,8 @@ func _build_hand() -> void:
 		piping.outer_radius = 0.90
 		_mesh(band, piping, _coat, Vector3.UP * side * 0.15)
 	_oval(band, Vector3(0.0, 0.0, 0.85), Vector3(0.12, 0.12, 0.045), _material(Color("#c68c48"), 0.48))
-	var lengths := [1.03, 1.20, 1.13, 0.86]
-	var widths := [0.305, 0.316, 0.29, 0.248]
+	var lengths := [1.03, 1.20, 1.10, 0.82]
+	var widths := [0.31, 0.32, 0.30, 0.25]
 	for index in 4:
 		var finger := Node3D.new()
 		_hand.add_child(finger)
@@ -140,7 +144,7 @@ func _build_hand() -> void:
 			Vector4(tip_length + 0.11, width * 0.55, width * 0.46, -0.04),
 			Vector4(tip_length + 0.18, 0.012, 0.012, -0.04),
 		])
-		_oval(tip, Vector3(0.0, width * 0.60 - 0.02, tip_length * 0.82), Vector3(width * 0.66, 0.056, tip_length * 0.48), _nails)
+		_oval(tip, Vector3(0.0, width * 0.60 - 0.02, tip_length * 0.82), Vector3(width * 0.55, 0.025, tip_length * 0.34), _nails)
 		_oval(finger, Vector3(0.0, width * 0.79, length * 0.81), Vector3(width * 0.52, 0.020, 0.038), _folds)
 		_fingers.append(finger)
 		_tips.append(tip)
@@ -158,7 +162,7 @@ func _build_hand() -> void:
 		Vector4(1.39, 0.23, 0.18, -0.33),
 		Vector4(1.49, 0.012, 0.012, -0.34),
 	], [0.12, 0.0, -0.23, -0.46, -0.50, -0.51, -0.50, -0.49, -0.48])
-	var nail := _oval(_thumb, Vector3(-0.50, 0.024, 1.16), Vector3(0.21, 0.054, 0.22), _nails)
+	var nail := _oval(_thumb, Vector3(-0.50, 0.024, 1.16), Vector3(0.18, 0.025, 0.16), _nails)
 	nail.rotation.x = 0.48
 
 
@@ -175,6 +179,7 @@ func _skin_profile(parent: Node3D, sections: Array, lateral: Array = []) -> void
 				var angle := TAU * ((side + corner.y) % 24) / 24.0
 				surface.set_color(Color.WHITE.lerp(Color("#df9b8c"), 0.36 * (1.0 - cos(angle))))
 				surface.add_vertex(Vector3(x + sin(angle) * section.y, section.w + cos(angle) * section.z, section.x))
+	surface.index()
 	surface.generate_normals()
 	_mesh(parent, surface.commit(), _skin, Vector3.ZERO)
 
@@ -379,6 +384,8 @@ func _mesh(parent: Node3D, mesh: Mesh, material: Material, at: Vector3) -> MeshI
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	material.roughness = 0.56
 	material.metallic = metallic
 	return material
