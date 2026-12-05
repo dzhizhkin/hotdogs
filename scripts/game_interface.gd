@@ -84,6 +84,7 @@ var _shoulder_warning_text := ""
 var _shoulder_ready := false
 var _status: Label
 var _quality: OptionButton
+var _violence: HSlider
 var _actions: Array[Button] = []
 var _heading_font := SystemFont.new()
 
@@ -114,6 +115,7 @@ func set_menu_busy(busy: bool, message: String) -> void:
 	nickname.editable = not busy
 	room_code.editable = not busy
 	_quality.disabled = busy
+	_violence.editable = not busy
 
 
 func show_race(show_timer: bool, show_place: bool, show_room: bool) -> void:
@@ -498,6 +500,7 @@ func _build_menu() -> void:
 		_quality.add_item(GameSettings.QUALITY_NAMES[GameSettings.QUALITY_MODES[index]])
 	_quality.select(GameSettings.QUALITY_MODES.find(GameSettings.mode))
 	_quality.item_selected.connect(_select_quality)
+	_build_violence_slider(form)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 8)
@@ -519,6 +522,44 @@ func _build_menu() -> void:
 func _select_quality(index: int) -> void:
 	var error := GameSettings.set_quality(GameSettings.QUALITY_MODES[index])
 	set_menu_busy(false, "" if error == OK else "Не удалось сохранить качество графики")
+
+
+func _build_violence_slider(parent: Control) -> void:
+	var setting := VBoxContainer.new()
+	setting.add_theme_constant_override("separation", 6)
+	parent.add_child(setting)
+	var row := HBoxContainer.new()
+	setting.add_child(row)
+	var caption := _label("Жестокость", 18, INK)
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(caption)
+	var level := _label(GameSettings.VIOLENCE_NAMES[GameSettings.violence], 16, MUTED)
+	row.add_child(level)
+
+	_violence = HSlider.new()
+	_violence.name = "Violence"
+	_violence.max_value = GameSettings.VIOLENCE_NAMES.size() - 1
+	_violence.step = 1.0
+	_violence.tick_count = GameSettings.VIOLENCE_NAMES.size()
+	_violence.ticks_on_borders = true
+	_violence.scrollable = false
+	_violence.custom_minimum_size.y = 26.0
+	_violence.accessibility_name = caption.text
+	_violence.tooltip_text = "На реалистичном уровне кровь появляется при взрыве и разрезании"
+	_violence.add_theme_stylebox_override("slider", _box(BORDER, 4, BORDER, 0, 3))
+	_violence.add_theme_stylebox_override("grabber_area", _box(RED, 4, RED, 0, 3))
+	_violence.add_theme_stylebox_override("grabber_area_highlight", _box(RED.lightened(0.15), 4, RED, 0, 3))
+	var tick := Image.create_empty(2, 6, false, Image.FORMAT_RGBA8)
+	tick.fill(MUTED)
+	_violence.add_theme_icon_override("tick", ImageTexture.create_from_image(tick))
+	_violence.set_value_no_signal(GameSettings.violence)
+	setting.add_child(_violence)
+	_violence.value_changed.connect(func(value: float) -> void:
+		var error := GameSettings.set_violence(int(value) as GameSettings.Violence)
+		if error != OK:
+			_violence.set_value_no_signal(GameSettings.violence)
+		level.text = GameSettings.VIOLENCE_NAMES[GameSettings.violence]
+		set_menu_busy(false, "" if error == OK else "Не удалось сохранить уровень жестокости"))
 
 
 func _build_hud() -> void:

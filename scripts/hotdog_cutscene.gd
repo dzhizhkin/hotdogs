@@ -18,6 +18,7 @@ signal finished
 const RUN_END := 2.6
 const SLIDE_START := 3.19
 const SLIDE_END := 4.22
+const BUN_CONTACT := SLIDE_START + 0.04
 const TOP_CUT := 4.6
 const BOTTLE_IN_END := 5.3
 const POUR_END := 8.4
@@ -70,8 +71,15 @@ const SHOULDER_STATE_TIMEOUT_MS := 300
 const SFX := {
 	"step": -14.0, "jump": -8.0, "land": -9.0, "bonk": -4.0, "fall": -8.0, "pop": -8.0,
 	"mayo": -13.0, "giggle": -6.0, "fanfare": -6.0, "whistle": -8.0, "click": -10.0,
-	"countdown": -8.0, "fry_blast": -5.0,
+	"countdown": -8.0,
+	"blast_cartoon": -7.0, "blast_medium": -5.0, "blast_realistic": -4.0,
+	"bun_cartoon": -9.0, "bun_medium": -8.0, "bun_realistic": -7.0,
 }
+const BLAST_SOUNDS := ["blast_cartoon", "blast_medium", "blast_realistic"]
+const BLAST_VOICE := preload("res://assets/audio/sfx/voice_blast.wav")
+const BLAST_YELP := preload("res://assets/audio/sfx/voice_startled.wav")
+const BLAST_VOICE_VOLUME := [-16.0, -12.0, -8.0]
+const BUN_SOUNDS := ["bun_cartoon", "bun_medium", "bun_realistic"]
 # Глубже этой высоты сосиска точно летит в пропасть — свистим
 const FALL_WHISTLE_Y := -2.0
 
@@ -156,7 +164,6 @@ var _hand_attacks: Array[HandAttack] = []
 var _fall_attacks: Dictionary[int, HandAttack] = {}
 var _hands_wave := -1
 var _hands_result_host := -1
-var _hands_chops_played := 0
 var _hands_slam_played := false
 var _own_hand_attack: HandAttack
 var _spectator_id := 0
@@ -566,10 +573,11 @@ func _update_play(delta: float) -> void:
 			_shoulder_cooldown_left = maxf(0.0, _shoulder_cooldown_left - delta)
 			if _solo_fry != null:
 				_shoulder_checks.advance(delta, {}, _track)
-			if watching:
-				_update_spectator_camera(delta, match_state.alive, 0, _fry_blast_center - Vector3.UP)
-			elif _fry_blast_center.is_finite():
+			if _fry_blast_center.is_finite():
+				_ui.hide_spectator()
 				_follow_camera(delta, false, _fry_blast_center - Vector3.UP)
+			elif watching:
+				_update_spectator_camera(delta, match_state.alive)
 			return
 		if watching:
 			_play_time += delta
@@ -1359,51 +1367,92 @@ func _update_fry_roster(match_state: FryMatch, playing: bool) -> void:
 
 
 func _fry_explode(center: Vector3) -> void:
-	_play_sfx("fry_blast")
+	var level := GameSettings.violence
+	var cartoon := level == GameSettings.Violence.CARTOON
+	var realistic := level == GameSettings.Violence.REALISTIC
+	_play_sfx(BLAST_SOUNDS[level])
 	var blast := Node3D.new()
 	blast.name = "BombBlast"
 	_track.add_child(blast)
 	blast.global_position = center
+	var voice := AudioStreamPlayer3D.new()
+	voice.name = "BlastVoice"
+	voice.stream = BLAST_YELP if cartoon else BLAST_VOICE
+	voice.volume_db = BLAST_VOICE_VOLUME[level]
+	voice.unit_size = 9.0
+	voice.position.y = -1.65
+	blast.add_child(voice)
+	voice.play()
 	var motion := blast.create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_fry_blast_motion = motion
 	var puffs := _sphere(1.0, 16, 8)
-	var flash := _mesh(blast, puffs, _flat(Color("#fff5b3")))
+	var flash := _mesh(blast, puffs, _flat(Color("#fff5b3") if not realistic else Color("#ffdfb5")))
 	flash.scale = Vector3.ONE * 0.30
-	motion.tween_property(flash, "scale", Vector3.ONE * 1.55, 0.10).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	motion.tween_property(flash, "scale", Vector3.ZERO, 0.12).set_delay(0.10)
+	var flash_rise := 0.045 if realistic else 0.10
+	motion.tween_property(flash, "scale", Vector3.ONE * (2.1 if realistic else 1.55), flash_rise) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	motion.tween_property(flash, "scale", Vector3.ZERO, 0.10).set_delay(flash_rise)
 
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.86
-	ring.outer_radius = 1.0
-	ring.rings = 32
-	ring.ring_segments = 8
-	var pulse := _mesh(blast, ring, _flat(Color("#ffcd54")))
-	pulse.scale = Vector3(0.55, 0.8, 0.55)
-	motion.tween_property(pulse, "scale", Vector3(4.3, 0.02, 4.3), 0.33).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	motion.tween_callback(pulse.hide).set_delay(0.33)
+	if not realistic:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.86
+		ring.outer_radius = 1.0
+		ring.rings = 32
+		ring.ring_segments = 8
+		var pulse := _mesh(blast, ring, _flat(Color("#fff39c") if cartoon else Color("#ffcd54")))
+		pulse.scale = Vector3(0.55, 0.8, 0.55)
+		var pulse_scale := Vector3(3.2, 0.4, 3.2) if cartoon else Vector3(4.3, 0.02, 4.3)
+		motion.tween_property(pulse, "scale", pulse_scale, 0.33).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		motion.tween_property(pulse, "scale", Vector3.ZERO, 0.12).set_delay(0.33)
 
-	var smoke := _toon(Color("#f47730"), false)
-	motion.tween_property(smoke, "albedo_color", Color("#514659"), 0.35).set_delay(0.12)
-	for index in 8:
-		var angle := TAU * index / 8.0
+	var smoke := _toon(Color("#ffe2a1") if cartoon else Color("#f47730"), false)
+	var smoke_color := Color("#fbe4d8") if cartoon else Color("#514659")
+	if realistic:
+		smoke_color = Color("#332e2d")
+	motion.tween_property(smoke, "albedo_color", smoke_color, 0.28 if realistic else 0.35).set_delay(0.12)
+	var puff_count := 12 if realistic else 8
+	var spread_time := 1.07 if realistic else 0.71
+	for index in puff_count:
+		var angle := TAU * index / puff_count
 		var direction := Vector3(cos(angle), randf_range(-0.28, 0.75), sin(angle))
 		var puff := _mesh(blast, puffs, smoke, direction * 0.35)
 		puff.scale = Vector3.ONE * 0.12
-		motion.tween_property(puff, "position", direction * 1.3 + Vector3.UP * 0.55, 0.71).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		var destination := direction * (1.65 if realistic else 1.3) + Vector3.UP * (1.5 if realistic else 0.55)
+		motion.tween_property(puff, "position", destination, spread_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		motion.tween_property(puff, "scale", Vector3.ONE * randf_range(0.52, 0.84), 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		motion.tween_property(puff, "scale", Vector3.ZERO, 0.34).set_delay(0.38)
+		motion.tween_property(puff, "scale", Vector3.ZERO, 0.34).set_delay(spread_time - 0.34)
 
 	var spark := _sphere(1.0, 6, 3)
 	var gold := _flat(Color("#ffdf73"))
-	var orange := _flat(Color("#ff8738"))
+	var accent := _flat(Color("#96d9db") if cartoon else Color("#ff8738"))
 	for index in 16:
 		var angle := TAU * index / 16.0
 		var direction := Vector3(cos(angle), randf_range(-0.35, 0.85), sin(angle)).normalized()
-		var fragment := _mesh(blast, spark, gold if index % 3 == 0 else orange, direction * 0.65)
+		var fragment := _mesh(blast, spark, gold if index % 3 == 0 else accent, direction * 0.65)
 		fragment.quaternion = Quaternion(Vector3.UP, direction)
-		fragment.scale = Vector3(0.10, randf_range(0.26, 0.53), 0.10)
+		fragment.scale = Vector3(0.16, 0.18, 0.12) if cartoon else Vector3(0.10, randf_range(0.26, 0.53), 0.10)
+		if cartoon:
+			motion.tween_property(fragment, "rotation", fragment.rotation + Vector3(3.0, 4.0, 5.0), 0.52)
 		motion.tween_property(fragment, "position", direction * randf_range(2.5, 4.4), 0.52).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		motion.tween_property(fragment, "scale", Vector3.ZERO, 0.29).set_delay(0.22)
+	if realistic:
+		var blood := _toon(Color("#8e1425"), false)
+		blood.roughness = 0.24
+		var drops := _sphere(0.09, 8, 4)
+		for index in 24:
+			var angle := TAU * index / 24.0
+			var speed := randf_range(3.1, 8.0)
+			var velocity := Vector3(cos(angle) * speed, randf_range(-0.7, 4.0), sin(angle) * speed)
+			var start := Vector3.DOWN * 1.65
+			var drop := _mesh(blast, drops, blood, start)
+			drop.scale = Vector3(0.60, randf_range(1.3, 2.1), 0.60)
+			var duration := randf_range(0.48, 0.68)
+			motion.tween_method(func(time: float) -> void:
+				var tangent := velocity - Vector3.UP * (13.0 * time)
+				drop.position = start + velocity * time - Vector3.UP * (6.5 * time * time)
+				drop.quaternion = Quaternion(Vector3.UP, tangent.normalized()),
+				0.0, duration, duration)
+			motion.tween_property(drop, "scale", Vector3.ZERO, 0.20).set_delay(duration - 0.20)
 	motion.chain().tween_callback(blast.queue_free)
 
 
@@ -1486,7 +1535,6 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 			attack.queue_free()
 		_hand_attacks.clear()
 		_hands_wave = stamp
-		_hands_chops_played = 0
 		_hands_slam_played = false
 		_own_hand_attack = null
 		if not wave.is_empty():
@@ -1498,7 +1546,6 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 				_hand_attacks.append(attack)
 			if not wave.resolved and now < int(wave.grabAt):
 				_play_sfx("countdown", 0.05)
-	var caught_someone := false
 	var own_focus := Vector3.INF
 	var nearby_focus := Vector3.INF
 	var local_id := _local_shoulder_id()
@@ -1506,7 +1553,6 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 		var grab: Dictionary = wave.grabs[index]
 		var attack := _hand_attacks[index]
 		if wave.resolved and grab.has("caught"):
-			caught_someone = true
 			var caught_id := int(grab.caught.id)
 			_capture_racer(attack, caught_id)
 			attack.animate(now, stamp, int(wave.grabAt), grab, true)
@@ -1527,11 +1573,6 @@ func _show_hand_wave(now: int, wave: Dictionary) -> Vector3:
 		_hands_slam_played = true
 		if since_slam < 290:
 			_play_sfx("land", 0.08)
-	if caught_someone:
-		while _hands_chops_played < HandAttack.CHOP_TIMES_MS.size() and elapsed >= HandAttack.CHOP_TIMES_MS[_hands_chops_played]:
-			if elapsed < HandAttack.CHOP_TIMES_MS[_hands_chops_played] + 200:
-				_play_sfx("bonk", 0.1)
-			_hands_chops_played += 1
 	return own_focus if own_focus.is_finite() else nearby_focus
 
 
@@ -1901,6 +1942,8 @@ func _play_sfx(sfx_name: String, pitch_spread := 0.0) -> void:
 
 ## Звуки кат-сцены привязаны к её таймингам: играют, когда время перешло отметку
 func _play_cues(from: float, to: float) -> void:
+	if from < BUN_CONTACT and BUN_CONTACT <= to:
+		_bun_contact()
 	var cues := {
 		BOTTLE_IN_END: "mayo",
 		BOTTLE_IN_END + 0.4: "giggle",
@@ -1909,6 +1952,38 @@ func _play_cues(from: float, to: float) -> void:
 	for time: float in cues:
 		if from < time and time <= to:
 			_play_sfx(cues[time])
+
+
+func _bun_contact() -> void:
+	var level := GameSettings.violence
+	_play_sfx(BUN_SOUNDS[level])
+	if level == GameSettings.Violence.MEDIUM:
+		return
+	var cartoon := level == GameSettings.Violence.CARTOON
+	var crumbs := CPUParticles3D.new()
+	crumbs.one_shot = true
+	crumbs.emitting = false
+	crumbs.amount = 8 if cartoon else 20
+	crumbs.lifetime = 0.48
+	crumbs.explosiveness = 1.0
+	crumbs.direction = Vector3(signf(_slide_entry().x) * 0.7, 0.7, 0.0)
+	crumbs.spread = 65.0
+	crumbs.initial_velocity_min = 0.8
+	crumbs.initial_velocity_max = 2.2 if cartoon else 3.0
+	crumbs.gravity = Vector3.DOWN * 9.0
+	crumbs.scale_amount_min = 0.55
+	crumbs.scale_amount_max = 1.4
+	var fade := Curve.new()
+	fade.add_point(Vector2(0.0, 1.0))
+	fade.add_point(Vector2(0.5, 1.0))
+	fade.add_point(Vector2(1.0, 0.0))
+	crumbs.scale_amount_curve = fade
+	crumbs.mesh = _sphere(0.045 if cartoon else 0.028, 5, 3)
+	crumbs.material_override = _toon(Color("#ffda8b"), false)
+	crumbs.position = Vector3(signf(_slide_entry().x) * BUN_LENGTH * 0.5, 0.39, 0.0)
+	add_child(crumbs)
+	crumbs.finished.connect(crumbs.queue_free)
+	crumbs.emitting = true
 
 
 # --- Анимация ---
@@ -1947,11 +2022,25 @@ func _animate_sausage(t: float) -> void:
 		var rise := smoothstep(0.0, 0.7, s)
 		var bend := sin(PI * s) ** 2.0
 		var twist := direction * 0.2 * bend
+		var height := lerpf(entry.y, LIE_POS.y, rise)
+		var stretch := lerpf(0.88, 1.0, smoothstep(0.0, 1.0, s)) + 0.13 * bend
+		match GameSettings.violence:
+			GameSettings.Violence.CARTOON:
+				var spring := sin(TAU * s) * bend
+				height += 0.35 * bend
+				twist += direction * 0.48 * spring
+				stretch += 0.38 * spring
+			GameSettings.Violence.REALISTIC:
+				var hit := smoothstep(0.0, 0.20, s) * (1.0 - smoothstep(0.24, 0.66, s))
+				glide += 3.3 * s * s * (1.0 - s) ** 2.0
+				height -= 0.11 * hit
+				twist = direction * -0.22 * hit
+				stretch -= 0.24 * hit
 		_sausage.position = Vector3(entry.x * (1.0 - glide),
-			lerpf(entry.y, LIE_POS.y, rise), twist * 0.13)
+			height, twist * 0.13)
 		var tilt := -direction * 0.1 * bend
 		_sausage.quaternion = Quaternion(Vector3.BACK, tilt) * Quaternion(Vector3.RIGHT, twist) * _q_lie
-		_set_squash(lerpf(0.88, 1.0, smoothstep(0.0, 1.0, s)) + 0.13 * bend)
+		_set_squash(stretch)
 		var tuck := 0.35 * (1.0 - smoothstep(0.0, 0.46, s))
 		for limb in _limbs:
 			limb.visible = tuck > 0.01
@@ -2024,9 +2113,17 @@ func _set_squash(stretch: float) -> void:
 
 
 func _animate_bun(t: float) -> void:
-	var s := inverse_lerp(SLIDE_START, SLIDE_END, t)
+	var s := clampf(inverse_lerp(SLIDE_START, SLIDE_END, t), 0.0, 1.0)
 	var open := smoothstep(0.02, 0.46, s) * (1.0 - smoothstep(0.58, 1.0, s))
-	_pose_bun(0.11 * open, 0.0)
+	match GameSettings.violence:
+		GameSettings.Violence.CARTOON:
+			_pose_bun(0.17 * open, 0.62 * open * sin(TAU * 1.5 * s))
+		GameSettings.Violence.MEDIUM:
+			_pose_bun(0.11 * open, 0.0)
+		GameSettings.Violence.REALISTIC:
+			var hit := smoothstep(0.0, 0.20, s) * (1.0 - smoothstep(0.24, 0.66, s))
+			var shudder := sin(s * 42.0) * open * exp(-3.0 * s)
+			_pose_bun(0.08 * open + 0.06 * hit, 0.74 * hit + 0.38 * shudder)
 
 
 func _pose_bun(spread: float, wobble: float) -> void:

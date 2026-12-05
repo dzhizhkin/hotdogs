@@ -1,6 +1,9 @@
 extends Node
 
+enum Violence { CARTOON, MEDIUM, REALISTIC }
+
 const SETTINGS_PATH := "user://settings.cfg"
+const VIOLENCE_NAMES := ["Мультяшная", "Средняя", "Реалистичная"]
 const AUTO := "auto"
 const FAST := "fast"
 const BALANCED := "balanced"
@@ -16,6 +19,7 @@ const PIXEL_BUDGETS := {
 var mode := AUTO
 var detected_quality := FAST
 var nickname := ""
+var violence := Violence.MEDIUM
 var bot_count := 3
 var bot_difficulty := RaceBot.Difficulty.NORMAL
 var _config := ConfigFile.new()
@@ -29,6 +33,9 @@ var _fast_seconds := 0.0
 func _ready() -> void:
 	_config.load(SETTINGS_PATH)
 	nickname = str(_config.get_value("player", "nick", ""))
+	var saved_violence = _config.get_value("gameplay", "violence", Violence.MEDIUM)
+	if saved_violence is int and saved_violence in Violence.values():
+		violence = saved_violence as Violence
 	var saved_difficulty = _config.get_value("solo", "difficulty", RaceBot.Difficulty.NORMAL)
 	if saved_difficulty is int and saved_difficulty >= 1 and saved_difficulty < RaceBot.DIFFICULTY_NAMES.size():
 		bot_difficulty = saved_difficulty as RaceBot.Difficulty
@@ -60,6 +67,16 @@ func save_nickname(value: String) -> Error:
 	nickname = value
 	_config.set_value("player", "nick", nickname)
 	return _config.save(SETTINGS_PATH)
+
+
+func set_violence(value: Violence) -> Error:
+	_config.set_value("gameplay", "violence", value)
+	var error := _config.save(SETTINGS_PATH)
+	if error == OK:
+		violence = value
+	else:
+		_config.set_value("gameplay", "violence", violence)
+	return error
 
 
 func set_solo_bots(count: int, difficulty: RaceBot.Difficulty) -> Error:

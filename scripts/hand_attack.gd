@@ -35,12 +35,23 @@ void fragment() {
 
 const SLAM_MS := 200
 const CHOP_TIMES_MS := [1090, 1660]
+const CUT_SOUNDS := [
+	preload("res://assets/audio/sfx/cut_cartoon.wav"),
+	preload("res://assets/audio/sfx/cut_medium.wav"),
+	preload("res://assets/audio/sfx/cut_realistic.wav"),
+]
+const STARTLED_VOICE := preload("res://assets/audio/sfx/voice_startled.wav")
+const CUT_VOICES := [
+	preload("res://assets/audio/sfx/voice_cut_first.wav"),
+	preload("res://assets/audio/sfx/voice_cut_second.wav"),
+]
+const CUT_VOICE_VOLUME := [-17.0, -13.0, -8.0]
 
 var over_edge := false
 var _voice: AudioStreamPlayer3D
-var _cried := false
-var _edge_bonk: AudioStreamPlayer3D
-var _edge_chops := 0
+var _cut_sound: AudioStreamPlayer3D
+var _chops_played := 0
+var _violence: GameSettings.Violence
 var capture_focus := Vector3.INF
 var _victim_yaw := 0.0
 
@@ -55,7 +66,7 @@ var _knife: Node3D
 var _victim: Node3D
 var _caps: Array[MeshInstance3D] = []
 var _slices: Array[Node3D] = []
-var _crumbs: Array[MeshInstance3D] = []
+var _cut_particles: Array[MeshInstance3D] = []
 var _skin := _material(Color("#eeb08e"))
 var _nails := _material(Color("#f5c5b1"))
 var _folds := _material(Color("#d89579"))
@@ -245,24 +256,37 @@ func animate(now: int, warn_at: int, grab_at: int, grab: Dictionary, resolved: b
 
 	var first := CHOP_TIMES_MS[0] / 1000.0
 	var second := CHOP_TIMES_MS[1] / 1000.0
-	if not _cried and elapsed >= 0.46:
-		_cried = true
-		if elapsed - 0.46 < _voice.stream.get_length():
-			_voice.play(elapsed - 0.46)
-	if over_edge:
-		while _edge_chops < CHOP_TIMES_MS.size() and now - grab_at >= CHOP_TIMES_MS[_edge_chops]:
-			if now - grab_at < CHOP_TIMES_MS[_edge_chops] + 180:
-				_edge_bonk.play()
-			_edge_chops += 1
+	while _chops_played < CHOP_TIMES_MS.size() and now - grab_at >= CHOP_TIMES_MS[_chops_played]:
+		if now - grab_at < CHOP_TIMES_MS[_chops_played] + 180:
+			_cut_sound.pitch_scale = 1.0 - 0.05 * _chops_played
+			_cut_sound.play()
+			if _violence != GameSettings.Violence.CARTOON:
+				_voice.stream = CUT_VOICES[_chops_played]
+				_voice.play()
+			elif _chops_played == 0:
+				_voice.play()
+		_chops_played += 1
 	var second_strike := elapsed > first + 0.25
 	var impact := second if second_strike else first
 	var cut_height := lerpf(-SausageCut.CUT_HEIGHT, SausageCut.CUT_HEIGHT,
 			smoothstep(first + 0.17, second - 0.22, elapsed))
-	var thrust := smoothstep(impact - 0.16, impact + 0.035, elapsed) - smoothstep(impact + 0.05, impact + 0.22, elapsed)
+	var windup := 0.16
+	var follow_through := 0.035
+	var recoil := 0.0
+	match _violence:
+		GameSettings.Violence.CARTOON:
+			windup = 0.22
+			var spring := clampf((elapsed - impact) / 0.24, 0.0, 1.0)
+			recoil = sin(TAU * spring) * (1.0 - spring) * 0.44
+		GameSettings.Violence.REALISTIC:
+			windup = 0.095
+			follow_through = 0.008
+	var thrust := smoothstep(impact - windup, impact + follow_through, elapsed) \
+			- smoothstep(impact + 0.05, impact + 0.22, elapsed)
 	var enter := smoothstep(0.60, 0.88, elapsed) - smoothstep(second + 0.20, second + 0.50, elapsed)
 	_knife.visible = enter > 0.0
-	_knife.rotation.x = PI * 0.5
-	_knife.position = held_center + Vector3(2.10 + 3.0 * (1.0 - enter), cut_height, 2.0 - 2.4 * thrust)
+	_knife.rotation.x = PI * 0.5 + recoil
+	_knife.position = held_center + Vector3(2.10 + 3.0 * (1.0 - enter), cut_height + recoil, 2.0 - 2.4 * thrust)
 	for index in _slices.size():
 		var freed_at: float = [first, second, 1.99][index]
 		var t := maxf(0.0, elapsed - freed_at)
@@ -272,6 +296,15 @@ func animate(now: int, warn_at: int, grab_at: int, grab: Dictionary, resolved: b
 			offset.y = maxf(offset.y, -held_center.y + 1.14 - index * 0.67)
 		piece.position = tilt.inverse() * offset
 		piece.rotation = Vector3(0.0, 0.0, minf(t, 0.5) * (index - 0.6))
+		match _violence:
+			GameSettings.Violence.CARTOON:
+				var bounce := sin(PI * clampf(t / 0.38, 0.0, 1.0))
+				piece.position += tilt.inverse() * Vector3.UP * (0.55 * bounce)
+				piece.scale = Vector3(1.0 + 0.19 * bounce, 1.0 - 0.27 * bounce, 1.0 + 0.19 * bounce)
+			GameSettings.Violence.REALISTIC:
+				var kick := smoothstep(0.0, 0.22, t)
+				piece.position += tilt.inverse() * Vector3(0.20, 0.0, -0.54) * kick
+				piece.rotation.x = kick * 0.75
 		if elapsed < freed_at:
 			# Pivot around the pinch and settle briefly as the blade crosses.
 			var struggle := pinch * smoothstep(0.0, 0.09, minf(absf(elapsed - first), absf(elapsed - second)))
@@ -284,14 +317,35 @@ func animate(now: int, warn_at: int, grab_at: int, grab: Dictionary, resolved: b
 		_caps[index].visible = elapsed >= (first if index < 2 else second)
 
 	var last_hit := second if elapsed >= second else first
-	var spray := clampf((elapsed - last_hit) / 0.29, 0.0, 1.0)
-	for index in _crumbs.size():
-		var crumb := _crumbs[index]
-		var angle := TAU * index / _crumbs.size()
-		crumb.visible = spray > 0.0 and spray < 1.0
-		crumb.position = held_center + Vector3(cos(angle) * spray * 0.76,
-			cut_height + sin(spray * PI) * (0.24 + 0.09 * (index % 3)), sin(angle) * spray * 0.67)
-		crumb.scale = Vector3.ONE * (1.0 - spray)
+	var seam := SausageCut.CUT_HEIGHT if last_hit == second else -SausageCut.CUT_HEIGHT
+	_animate_cut_particles(held_center + tilt * Vector3.UP * seam, elapsed - last_hit)
+
+
+func _animate_cut_particles(origin: Vector3, elapsed: float) -> void:
+	var duration := 0.46 if _violence == GameSettings.Violence.REALISTIC else 0.29
+	var progress := clampf(elapsed / duration, 0.0, 1.0)
+	for index in _cut_particles.size():
+		var particle := _cut_particles[index]
+		particle.visible = elapsed >= 0.0 and progress < 1.0
+		if not particle.visible:
+			continue
+		var angle := TAU * index / _cut_particles.size()
+		var direction := Vector3(cos(angle), 0.0, sin(angle))
+		var scale_down := 1.0 - smoothstep(0.45, 1.0, progress)
+		match _violence:
+			GameSettings.Violence.CARTOON:
+				var spread := 1.0 - (1.0 - progress) ** 2.0
+				particle.position = origin + direction * (0.30 + 0.90 * spread) + Vector3.UP * spread * 0.54
+				particle.rotation = Vector3(angle, progress * 5.0, angle)
+			GameSettings.Violence.MEDIUM:
+				particle.position = origin + direction * progress * 0.76 \
+						+ Vector3.UP * sin(PI * progress) * (0.24 + 0.09 * (index % 3))
+			GameSettings.Violence.REALISTIC:
+				var velocity := direction * (2.8 + 0.68 * (index % 5)) + Vector3.UP * (1.0 + 0.55 * (index % 4))
+				particle.position = origin + velocity * elapsed - Vector3.UP * (5.8 * elapsed * elapsed)
+				var axis := velocity - Vector3.UP * 11.6 * elapsed
+				particle.quaternion = Quaternion(Vector3.UP, axis.normalized())
+		particle.scale = Vector3.ONE * scale_down
 
 
 func has_capture() -> bool:
@@ -306,9 +360,10 @@ func capture(model: Node3D) -> void:
 	_victim = Node3D.new()
 	_chop.add_child(_victim)
 	_slices = SausageCut.split(model, _victim)
-	_voice = _spatial_sound(preload("res://assets/audio/sfx/scream.wav"), -6.0)
-	if over_edge:
-		_edge_bonk = _spatial_sound(preload("res://assets/audio/sfx/bonk.wav"), -4.0)
+	_violence = GameSettings.violence
+	_cut_sound = _spatial_sound(CUT_SOUNDS[_violence], -5.0)
+	_voice = _spatial_sound(STARTLED_VOICE if _violence == GameSettings.Violence.CARTOON else CUT_VOICES[0],
+			CUT_VOICE_VOLUME[_violence])
 	_knife = Node3D.new()
 	_chop.add_child(_knife)
 	_knife.scale = Vector3.ONE * 0.76
@@ -324,7 +379,8 @@ func capture(model: Node3D) -> void:
 	_segment(_knife, Vector3(0.35, 0.84, 0.0), Vector3(2.52, 0.84, 0.0), 0.28, _coat)
 	for x in [0.70, 1.43, 2.14]:
 		_oval(_knife, Vector3(x, 0.84, 0.25), Vector3(0.09, 0.09, 0.055), _trim)
-	var interior := _material(Color("#ffc58a"))
+	var realistic := _violence == GameSettings.Violence.REALISTIC
+	var interior := _material(Color("#9d2d32") if realistic else Color("#ffc58a"))
 	var cap := CylinderMesh.new()
 	cap.top_radius = SausagePuppet.SAUSAGE_RADIUS
 	cap.bottom_radius = cap.top_radius
@@ -333,8 +389,28 @@ func capture(model: Node3D) -> void:
 		var y := -SausageCut.CUT_HEIGHT if seam == 0 else SausageCut.CUT_HEIGHT
 		for section in [seam, seam + 1]:
 			_caps.append(_mesh(_slices[section], cap, interior, Vector3.UP * y))
-	for index in 9:
-		_crumbs.append(_box(_chop, Vector3.ONE * (0.06 + 0.022 * (index % 3)), Vector3.ZERO, interior))
+	_build_cut_particles(interior)
+
+
+func _build_cut_particles(interior: StandardMaterial3D) -> void:
+	match _violence:
+		GameSettings.Violence.CARTOON:
+			var confetti := [_material(Color("#ffe36c")), _material(Color("#8acfd6")), _material(Color("#fff2cf"))]
+			for index in 10:
+				_cut_particles.append(_box(_chop, Vector3(0.14, 0.045, 0.075), Vector3.ZERO, confetti[index % 3]))
+		GameSettings.Violence.MEDIUM:
+			for index in 9:
+				_cut_particles.append(_box(_chop, Vector3.ONE * (0.06 + 0.022 * (index % 3)), Vector3.ZERO, interior))
+		GameSettings.Violence.REALISTIC:
+			var blood := _material(Color("#a01324"))
+			blood.roughness = 0.28
+			var droplet := SphereMesh.new()
+			droplet.radius = 0.035
+			droplet.height = 0.17
+			droplet.radial_segments = 8
+			droplet.rings = 4
+			for index in 21:
+				_cut_particles.append(_mesh(_chop, droplet, blood if index % 3 else interior, Vector3.ZERO))
 
 
 func _spatial_sound(stream: AudioStream, volume: float) -> AudioStreamPlayer3D:
